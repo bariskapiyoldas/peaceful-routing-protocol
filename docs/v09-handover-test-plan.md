@@ -1,0 +1,47 @@
+# PRP v0.9 — Coordinator handover and restart verification
+
+Status: test design; **not executed**. Research branch only. No Datatracker submission.
+
+## Hypothesis
+A successor must not admit dependent traffic until all relevant ingress devices have durably fenced the predecessor and unresolved installation/drain claims have been reconciled. Merely observing the selected new path is insufficient.
+
+## Mandatory scenarios
+
+| ID | Injection | Expected invariant |
+| --- | --- | --- |
+| H01 | Two live coordinators attempt distinct generations with delayed PREPARE | Only commands for each ingress's highest durably promised generation may apply; no conflicting admission |
+| H02 | Kill coordinator after COMMIT transmission but before reply | Successor learns active and pending operations, retains outstanding claims |
+| H03 | Kill coordinator after forwarding switch but before old-path drain | New-path delivery must not release old-path capacity |
+| H04 | Restart coordinator from persisted journal with duplicate COMMIT | Duplicate cannot apply twice or bypass drain |
+| H05 | Restart ingress after persisting generation but before sending PROMISE | Earlier-generation COMMIT remains fenced |
+| H06 | Delay predecessor COMMIT until after successor PREPARE | Old COMMIT rejected even if network later delivers it |
+| H07 | Withhold one ingress report during handover | Dependent admission blocks unless independently bounded |
+| H08 | Reuse path ID for later operation; replay earlier drain evidence | Earlier evidence cannot release newer claim |
+| H09 | Crash between durable journal write and hardware completion | Successor identifies pending installation rather than assuming completion |
+| H10 | Partition coordinators while both remain running | No split-brain admission; explicit fail-closed outcome |
+
+## Required evidence
+- Run separate OS processes for both coordinators and ingress participants; isolate transport and persistent state.
+- Inject process termination at each transition boundary, including before and after durable writes.
+- Persist generation, operation identifier, accepted commands, active forwarding, pending installation, and outstanding claims with explicit recovery semantics.
+- Record monotonic event identifiers, message source, generation, operation ID, process ID, restart count, and forwarding observations.
+- Assert **at every step**: resource offered-load upper bound <= capacity; no old-generation application after a durable promise; no release based on mismatched drain evidence; no dependent admission with unresolved relevant ingress.
+- Produce machine-readable trace, seeds, environment, pass/fail summary, and negative controls. Do not claim physical queue-drain guarantees from loopback packet observations.
+
+## Important model gaps (verified against main commit.py)
+1. `Ingress` is an in-memory NamedTuple; durable storage and recovery are not implemented in that model.
+2. `on_commit` uses the highest applied step index but does not persist an operation payload fingerprint for idempotency across restart.
+3. `on_drained` is driven by trusted positive evidence in the model; independent cross-device drain evidence is not implemented.
+4. `verify_commit.py` explores message interleavings, not actual coordinator process crash/restart.
+5. The existing UDP lab runs forwarding sockets in one process and does not demonstrate independent device queues.
+
+These are validation gaps, not confirmed production vulnerabilities.
+
+## Publication gates
+- [ ] H01–H10 implemented and executed, including failing negative controls.
+- [ ] Reproducible logs and exact version/commit documented.
+- [ ] RFC 3209, 8231, 8232 and the related recovery-admission Internet-Draft compared claim-by-claim; avoid claiming novelty where prior mechanisms suffice.
+- [ ] Draft scope remains Informational, with no PRP wire protocol specification.
+- [ ] Seek technical feedback from TEAS/PCE contributors; distinguish informal review from WG adoption.
+- [ ] Verify RFCXML rendering, idnits, references and submission metadata.
+- [ ] Explicit author approval **before** any Datatracker submission.
