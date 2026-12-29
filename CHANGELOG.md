@@ -2,6 +2,10 @@
 
 The original laboratory working name was UTSR. The repository uses Peaceful Routing Protocol (PRP) throughout. Earlier results refer to the same experiments. The topology has 21 directed links, correcting the count of 18 in early notes.
 
+## 0.6
+
+Added a model of plan execution: unique epochs, promises from every ingress, one step at a time and no capacity release before drain confirmation. An exhaustive message-interleaving check covers small recovery cases. Not wired into the UDP daemon; wire version remains 5.
+
 ## 0.5
 
 [Source snapshot](https://github.com/bariskapiyoldas/peaceful-routing-protocol/tree/3818856fd2c3fbdba21036d785834840940f5306)
