@@ -2,13 +2,9 @@
 
 PRP is an experimental routing control plane by Barış Kapıyoldaş. Each router builds a shared view of traffic demands and link measurements, then computes a path proposal locally. The experiment asks whether a router can move traffic safely when another router has yet to leave a congested link.
 
-**Latest implemented lab · v0.8** — Ten local processes exchange authenticated control messages. The optional [UDP forwarding experiment](docs/v08.md) uses real loopback datagrams and a user-space relay table. The coordinator waits for the complete old sequence and a delivery on the new path before reusing capacity for a move. The lab does not install kernel routes. Use it only on an isolated host.
+**Internet-Draft:** [Reusing Link Capacity after a Change of Traffic Engineering Coordinator](https://datatracker.ietf.org/doc/draft-kapiyoldas-teas-recovery-capacity/) — individual submission, revision 00 (29 December 2026). This is a published Internet-Draft, not an RFC or an IETF working-group specification.
 
-**Published individual Internet-Draft (-00, 29 December 2026)** — [IETF Datatracker](https://datatracker.ietf.org/doc/draft-kapiyoldas-teas-recovery-capacity/) · [Repository text](draft/draft-kapiyoldas-teas-recovery-capacity-00.txt) · [RFCXML source](draft/draft-kapiyoldas-teas-recovery-capacity-00.xml) · [Review notes](draft/README.md). Publication as an Internet-Draft does not imply RFC status, IETF consensus or working-group adoption.
-
-**v0.9 verification plan (not yet implemented or executed)** — [Coordinator handover, crash/restart and split-brain test plan](docs/v09-handover-test-plan.md). This document specifies ten planned scenarios and publication gates; it is not evidence of successful execution. The current in-memory commit model does not implement durable restart recovery. The plan is on `main`.
-
-**Publication scope** — The published individual Internet-Draft targets *Informational* status and describes capacity accounting and coordinator-handover safety considerations without defining a new wire protocol. A complete PRP protocol specification, if pursued, will be a separate work item. The -00 individual Internet-Draft was posted on 29 December 2026; no TEAS working-group endorsement or RFC status is claimed.
+The repository contains a research implementation, tests, bounded verification, packet experiments, and reproducibility records. The latest implemented laboratory work is [v0.8](docs/v08.md); [v0.9](docs/v09-handover-test-plan.md) describes planned handover and restart tests, not completed results. The lab uses loopback traffic and does not install kernel routes.
 
 ## Run the lab
 
@@ -35,7 +31,7 @@ Use `python3 run.py lab --pause` to inspect each process after startup. The harn
 - `draft/` — Informational Internet-Draft source and example checks.
 - `docs/` and `results/` — methodology and retained reproducibility evidence.
 
-The directory refactor has not yet been independently regression-tested in a clean Python environment. Historical docs may show pre-refactor script paths; use the commands above for the current layout.
+The directory refactor requires a clean-environment regression run; do not infer a passing test suite from archived results. Historical documents may show pre-refactor paths; use the commands above for the current layout.
 
 ## Architecture
 
@@ -71,7 +67,7 @@ The detailed lab notes are in Turkish. Run the current lab from the repository r
 | [0.4](docs/v04.md) | Single transit repair and generation-bound READY | [Five runs](results/v04-run.txt) · [22 tests](results/v04-tests.txt) · [2,751 cases](results/v04-repair.csv) |
 | [0.5](docs/v05.md) | Ordered transfers, partial recovery and replay | [Five runs](results/v05-run.txt) · [29 tests](results/v05-tests.txt) · [2,751 cases](results/v05-recovery.csv) |
 | [0.6](docs/v06.md) | Epoch-fenced, drain-confirmed execution (model only) | [Interleaving check](results/v06-commit.txt) · [35 tests](results/v06-tests.txt) |
-| [0.7](docs/v07.md) | UDP execution and delayed commands | [UDP log](results/udp-preview.txt) · [45 tests](results/udp-tests.txt) · [Epoch example](verify_epoch.py) |
+| [0.7](docs/v07.md) | UDP execution and delayed commands | [UDP log](results/udp-preview.txt) · [45 tests](results/udp-tests.txt) · [Epoch example](verification/verify_epoch.py) |
 | [0.8](docs/v08.md) | Sequence-based drain check on loopback | [12 trials](results/v08-packets.json) · [51 tests](results/v08-tests.txt) |
 | [0.9 — planned](docs/v09-handover-test-plan.md) | Independent coordinator handover and crash/restart verification | Test design only; no execution results |
 

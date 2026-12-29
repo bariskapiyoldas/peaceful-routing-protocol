@@ -1,5 +1,7 @@
 __pycache__/
-*.pyc
+*.py[cod]
+.pytest_cache/
+.venv/
 /events.json
 /results/*.tmp
 /repair.csv

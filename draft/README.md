@@ -2,7 +2,7 @@
 
 [Read the draft](draft-kapiyoldas-teas-recovery-capacity-00.txt) · [Standalone RFCXML](draft-kapiyoldas-teas-recovery-capacity-00.xml)
 
-Individual contribution under preparation for technical review in [TEAS](https://datatracker.ietf.org/wg/teas/about/). Intended status is Informational. This repository records a proposal. No IETF submission, adoption or publication is claimed.
+[Published as individual Internet-Draft revision 00 on 29 December 2026](https://datatracker.ietf.org/doc/draft-kapiyoldas-teas-recovery-capacity/). Intended status: Informational. This publication does not imply TEAS working-group adoption, IETF consensus or RFC status. Technical feedback from [TEAS](https://datatracker.ietf.org/wg/teas/about/) is welcome.
 
 ## Review questions
 
@@ -29,27 +29,27 @@ The draft asks when an operator can reuse capacity across a handover. It neither
 Run these checks from the repository root.
 
 ```sh
-python3 -m unittest -q
+python3 -m unittest discover -s tests -t . -q
 python3 draft/check_examples.py
-python3 verify_epoch.py
-PYTHONHASHSEED=0 python3 verify_commit.py
+python3 run.py verify_epoch
+PYTHONHASHSEED=0 python3 run.py verify_commit
 ```
 
 | Evidence | Result | Limit |
 |---|---|---|
-| 54 unit tests, including [handover cases](../test_commit.py) | Mixed generations, conflicting replies and incorrect owners rejected. A predecessor drain cannot complete a successor step. | Callers still check the expected epoch. The model receives trusted drain events. |
+| 54 unit tests, including [handover cases](../tests/test_commit.py) | Mixed generations, conflicting replies and incorrect owners rejected. A predecessor drain cannot complete a successor step. | Callers still check the expected epoch. The model receives trusted drain events. |
 | Two [document checks](check_examples.py) | Table arithmetic at 23 and 24 Gbit/s and three withheld-packet runs matched the text. | Checks stored data, without repeating packet trials. |
-| [Delayed command](../verify_epoch.py) | 70 Gbit/s with the promise and 110 when deliberately forgotten. | Alternative assignments in a constructed topology. |
-| [Bounded exploration](../verify_commit.py) | No overload in runs of 219476, 28985 and 518211 states. Disabling drain wait or ignoring outstanding claims yielded 115 and 133 Gbit/s respectively. | Finite model with fixed demands, membership and a single failed transit. |
+| [Delayed command](../verification/verify_epoch.py) | 70 Gbit/s with the promise and 110 when deliberately forgotten. | Alternative assignments in a constructed topology. |
+| [Bounded exploration](../verification/verify_commit.py) | No overload in runs of 219476, 28985 and 518211 states. Disabling drain wait or ignoring outstanding claims yielded 115 and 133 Gbit/s respectively. | Finite model with fixed demands, membership and a single failed transit. |
 | [Packet experiment](../docs/v08.md) | New delivery observed while old sequence incomplete in three negative controls. | One host. Missing packets do not prove queues are occupied. |
 
 The live lab defers a new generation while draining. The abstract model allows a new promise while retaining the old claim. Neither validates hardware queue bounds. A useful follow-up would restart a coordinator with an installation already accepted, delay its completion and compare admissions before and after confirmed cancellation. This scenario remains a proposed test.
 
-## Before posting
+## For future revisions
 
 - Ask an independent TEAS or PCE reviewer whether an existing report already gives the required guarantees. If it does, document the mapping and reconsider a separate draft.
 - Recheck references, author details, date and contribution rights. Update the source and regenerate the text if needed.
-- Check the revision and stream with the [submission tool](https://datatracker.ietf.org/submit/) following the [author instructions](https://authors.ietf.org/submitting-your-internet-draft). A successful format check says nothing about working group adoption.
+- Check the revision and stream for any future update with the [submission tool](https://datatracker.ietf.org/submit/) following the [author instructions](https://authors.ietf.org/submitting-your-internet-draft). A successful format check says nothing about working group adoption.
 
 Suggested review question for discussion
 
