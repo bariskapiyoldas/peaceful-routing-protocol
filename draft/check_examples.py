@@ -9,7 +9,12 @@ HERE = Path(__file__).resolve().parent
 
 class ReviewExamples(unittest.TestCase):
     def test_admission_table(self):
-        document = ET.parse(HERE / "draft-kapiyoldas-teas-recovery-capacity-00.xml")
+        for revision in ("00", "01"):
+            with self.subTest(revision=revision):
+                self.check_admission_table(revision)
+
+    def check_admission_table(self, revision):
+        document = ET.parse(HERE / f"draft-kapiyoldas-teas-recovery-capacity-{revision}.xml")
         table = document.find(".//section[@anchor='tests']//table")
         self.assertEqual(table.findtext("name"), "Admission with B = 57, N = 20, and C = 100")
         background, incoming, capacity = 95 - 38, 20, 100
@@ -20,6 +25,19 @@ class ReviewExamples(unittest.TestCase):
             self.assertEqual(evidence.split()[-1], str(residual) if residual else "zero")
             self.assertEqual(int(total), background + residual + incoming)
             self.assertEqual(choice, "Admit" if residual <= capacity - background - incoming else "Defer")
+
+    def test_candidate_revision_metadata_and_scope(self):
+        source = HERE / "draft-kapiyoldas-teas-recovery-capacity-01.xml"
+        root = ET.parse(source).getroot()
+        self.assertEqual(root.attrib["docName"], source.stem)
+        self.assertEqual(root.attrib["category"], "info")
+        self.assertEqual(root.findtext("./middle/section[@anchor='iana']/t"), None)
+        self.assertEqual(len(root.findall("./front/author")), 1)
+        abstract = " ".join(root.find("./front/abstract").itertext())
+        self.assertIn("no protocol extensions", abstract)
+        text = " ".join(root.itertext())
+        self.assertIn("Conditional recovery admission", text)
+        self.assertIn("This document has no IANA actions.", text)
 
     def test_stored_negative_controls(self):
         runs = json.loads((HERE.parent / "results/v08-packets.json").read_text())
