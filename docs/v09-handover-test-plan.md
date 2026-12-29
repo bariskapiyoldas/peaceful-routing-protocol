@@ -49,3 +49,9 @@ These are validation gaps, not confirmed production vulnerabilities.
 ## Model-level precursor checks
 
 `tests/test_handover_model.py` exercises selected H01, H06 and H07 invariants in the existing deterministic ingress model. These are **not** process-kill, durable-restart, partition or packet-drain tests and do not satisfy the H01–H10 publication gate. Run `python3 -m unittest tests.test_handover_model -v` from the repository root.
+
+## Persistent-ingress precursor checks (H02–H05)
+
+`tests/test_handover_persistence.py` tests file-backed ingress state through endpoint object re-instantiation: pending claim retention, no release from new-path state alone, duplicate command handling after a trusted lab drain, and persistence of a higher promised epoch. These are **endpoint restart simulations**, not OS process-kill tests, coordinator journal recovery, durable hardware acknowledgments, or independent drain evidence. In particular, H03 uses state assertions rather than physical forwarding observations. The H02–H05 full acceptance gates remain unchecked.
+
+Run `python3 -m unittest tests.test_handover_persistence -v`.
