@@ -69,3 +69,7 @@ Run `python3 -m unittest tests.test_process_restart -v`.
 ## H09 coordinator journal precursor
 
 `src/journal.py` and `tests/test_journal.py` introduce a file-backed **intent journal**. An operation written before hardware action remains `PENDING` after object restart; only an explicit independent verification flag may mark `INSTALLED_UNDRAINED`. Duplicate operation IDs with conflicting payloads are rejected. This does **not** implement actual hardware verification, coordinator leader election, atomicity across the journal and a device, or crash injection during writes. H09 full acceptance remains open.
+
+## Journal fault-injection precursor (H09)
+
+`tests/test_journal_crash.py` uses child-process `os._exit` injection immediately before and after the journal's atomic file replacement. The parent verifies that the pre-replacement crash preserves the old journal, while a post-replacement crash exposes the new operation as `PENDING`, never as confirmed hardware installation. These checks cover process termination at two local filesystem boundaries, **not** storage power-loss durability, concurrent writers, partial hardware updates, or a full multi-coordinator recovery. H09 remains open.
