@@ -3,7 +3,7 @@ from protocol import stress
 from recovery import search
 from verify_recovery import replay, reference
 from router import decision, solve, ballot
-from test_repair import fixture
+from tests.test_repair import fixture
 
 
 class TestRecovery(unittest.TestCase):
