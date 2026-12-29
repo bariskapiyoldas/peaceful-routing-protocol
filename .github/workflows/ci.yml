@@ -38,6 +38,8 @@ jobs:
         run: python -m research.verify_paper_results --output-dir /tmp/research-tables
       - name: Run finite-backlog experiment
         run: python -m research.queue_experiment --output /tmp/research-tables/queue-experiment.csv
+      - name: Generate paired comparison statistics
+        run: python -m research.paired_analysis --output /tmp/research-tables/paired-comparisons.csv
       - name: Archive research tables
         uses: actions/upload-artifact@v4
         with:
