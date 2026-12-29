@@ -16,3 +16,15 @@
 5. Confirm author approves the precise -01 content before any Datatracker upload.
 
 No outreach or upload has been performed by creating this file.
+
+## Evidence provenance audit
+
+- The capacity arithmetic in the draft's admission table is checked against both `-00` and `-01` by `python draft/check_examples.py`.
+- The twelve packet trials and three injected negative controls are checked against committed `results/v08-packets.json` by the same script. This validates **archived record consistency**, not independent re-execution of packet trials.
+- The 70/110 Gbit/s delayed-command comparison is a constructed model counterexample; it is **not** a measured router throughput result.
+- The current `xml2rfc` CI step verifies successful text rendering, **not** idnits acceptance, IETF technical consensus, or independent experimental reproducibility.
+- Before external circulation, a reviewer should verify the 70/110 Gbit/s claim against the executable model and the provenance of the twelve recorded packet trials. Claims unsupported by retained evidence should be removed or explicitly labeled illustrative.
+
+## Outstanding external gates
+
+Independent technical review and author-approved Datatracker submission remain outstanding. Neither can be represented as completed by repository CI alone.
