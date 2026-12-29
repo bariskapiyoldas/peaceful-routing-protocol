@@ -28,3 +28,11 @@ No outreach or upload has been performed by creating this file.
 ## Outstanding external gates
 
 Independent technical review and author-approved Datatracker submission remain outstanding. Neither can be represented as completed by repository CI alone.
+
+## Reviewable rendering artifact
+
+GitHub Actions now renders the candidate using `xml2rfc --text --no-network` and archives `recovery-capacity-01-rendered` for 30 days. Inspect the artifact from the latest successful CI run, including the title page, author, pagination, references, and table layout. Successful rendering does not imply successful idnits or technical acceptance.
+
+## External action boundary
+
+The reviewer outreach draft in `rfc-publication-review-package.md` has **not** been sent. The author must explicitly approve outreach and any Datatracker upload. Until then, all actions are limited to GitHub source and CI.
