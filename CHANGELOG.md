@@ -6,6 +6,10 @@ The original laboratory working name was UTSR. The repository uses Peaceful Rout
 
 Added a capacity boundary example, clarified prior work and linked the packet evidence to the [review record](draft/README.md). The model rejects inconsistent promise sets and no longer attributes a predecessor drain to a successor step.
 
+## 0.9 (verification plan only)
+
+Added the [coordinator handover and restart verification plan](docs/v09-handover-test-plan.md) to `main`. The ten scenarios are proposed, not implemented or executed. The initial Informational Internet-Draft remains an individual draft in preparation, not an IETF submission. Removed a redundant v0.6 recheck log; retained original evidence and historical version notes.
+
 ## 0.8
 
 Added optional loopback packet forwarding, sequence tracking and an RX_DRAIN control signal. A missing old-path datagram blocks the next step even when the new path works. The original lab mode still uses LAB_DRAIN. [Measurement definitions and limitations](docs/v08.md).
