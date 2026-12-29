@@ -15,16 +15,27 @@ PRP is an experimental routing control plane by Barış Kapıyoldaş. Each route
 From the repository root with Python 3.12 and no external dependencies, run
 
 ```sh
-python3 -m unittest -v
-python3 lab.py --execute 7 --packets
-python3 lab.py --execute 7 --packets --drop-last-old
-python3 packet_trials.py
-python3 verify_epoch.py
-python3 verify_recovery.py
-python3 verify_commit.py
+python3 -m unittest discover -s tests -t . -v
+python3 run.py lab --execute 7 --packets
+python3 run.py lab --execute 7 --packets --drop-last-old
+python3 run.py packet_trials
+python3 run.py verify_epoch
+python3 run.py verify_recovery
+python3 run.py verify_commit
 ```
 
-Use `python3 lab.py --pause` to inspect each process after startup. The harness prints the temporary directory. Inspect `status1.json` through `status10.json` before pressing Enter. The completed run writes `events.json` in the working directory.
+Use `python3 run.py lab --pause` to inspect each process after startup. The harness prints the temporary directory. Inspect `status1.json` through `status10.json` before pressing Enter. The completed run writes `events.json` in the working directory.
+
+## Repository layout
+
+- `src/` — routing, simulation, coordination and packet-lab modules.
+- `tests/` — unit tests; discover using the command above.
+- `verification/` — bounded model-checking and independent verification scripts.
+- `run.py` — repository-root launcher that preserves the original script imports.
+- `draft/` — Informational Internet-Draft source and example checks.
+- `docs/` and `results/` — methodology and retained reproducibility evidence.
+
+The directory refactor has not yet been independently regression-tested in a clean Python environment. Historical docs may show pre-refactor script paths; use the commands above for the current layout.
 
 ## Architecture
 
