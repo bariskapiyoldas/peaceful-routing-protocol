@@ -38,7 +38,7 @@ def on_prepare(s, epoch):
 
 
 def on_commit(s, epoch, index, flow, old, new):
-    if epoch != s.promised or flow[0] != s.id:
+    if index < 0 or epoch != s.promised or flow[0] != s.id:
         return s, None
     if index == s.applied:                       # retransmission
         return s, None if s.draining else ('DONE', epoch, index)
@@ -54,20 +54,34 @@ def on_drained(s):
     """Call only on positive evidence that the old path is empty. No timeouts."""
     if not s.draining:
         return s, None
-    return s._replace(draining=()), ('DONE', s.promised, s.applied)
+    # A later PREPARE reset the step cursor. Reconcile via a fresh
+    # PROMISE rather than crediting this drain to a successor's step.
+    reply = None if s.applied < 0 else ('DONE', s.promised, s.applied)
+    return s._replace(draining=()), reply
 
 
 def view(promises, failed):
     """Combine PROMISE replies. None means this epoch must not issue steps."""
-    if {p[2] for p in promises} != set(I):
-        return None
+    reports = {}
     current = {}
-    for _, _, _, paths, draining in promises:
-        # A drain from a failed transit uses no surviving link.
-        if any(old != failed for _, old in draining):
+    epoch = None
+    for report in promises:
+        kind, generation, owner, paths, draining = report
+        if kind != 'PROMISE' or owner not in I or not generation:
             return None
-        current.update(paths)
-    return current if set(current) == set(F) else None
+        if epoch is None:
+            epoch = generation
+        if generation != epoch or reports.setdefault(owner, report) != report:
+            return None
+        local = dict(paths)
+        if len(local) != len(paths) or any(f[0] != owner for f in local):
+            return None
+        # Only in this fixed topology does a failed transit leave
+        # no shared surviving link on its two-hop path.
+        if any(f not in local or old != failed for f, old in draining):
+            return None
+        current.update(local)
+    return current if set(reports) == set(I) and set(current) == set(F) else None
 
 
 def occupancy(links, demand, states, failed):

@@ -1,0 +1,40 @@
+"""Check the rendered examples' inputs against the RFCXML and archived lab data."""
+import json
+import unittest
+from pathlib import Path
+from xml.etree import ElementTree as ET
+
+HERE = Path(__file__).resolve().parent
+
+
+class ReviewExamples(unittest.TestCase):
+    def test_admission_table(self):
+        document = ET.parse(next(HERE.glob("draft-*.xml")))
+        table = document.find(".//section[@anchor='tests']//table")
+        self.assertEqual(table.findtext("name"), "Admission with B = 57, N = 20, and C = 100")
+        background, incoming, capacity = 95 - 38, 20, 100
+        rows = table.findall("./tbody/tr")
+        self.assertEqual(len(rows), 4)
+        for row, residual in zip(rows, [38, 24, 23, 0]):
+            evidence, total, choice = [cell.text for cell in row.findall("td")]
+            self.assertEqual(evidence.split()[-1], str(residual) if residual else "zero")
+            self.assertEqual(int(total), background + residual + incoming)
+            self.assertEqual(choice, "Admit" if residual <= capacity - background - incoming else "Defer")
+
+    def test_stored_negative_controls(self):
+        runs = json.loads((HERE.parent / "results/v08-packets.json").read_text())
+        self.assertEqual(len(runs), 12)
+        controls = [run for run in runs if run["inject"]]
+        self.assertEqual(len(controls), 3)
+        for run in controls:
+            self.assertEqual(len(run["steps"]), 1)
+            move = run["steps"][0]
+            self.assertNotEqual(move["old"], run["failed"])
+            self.assertGreater(move["first_new_ms"], 0)
+            self.assertEqual(move["missing"], 1)
+            self.assertFalse(move["verified"])
+            self.assertIsNone(move["drain_ms"])
+
+
+if __name__ == "__main__":
+    unittest.main()

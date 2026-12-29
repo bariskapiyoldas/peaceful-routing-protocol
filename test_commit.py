@@ -47,3 +47,30 @@ class TestCommit(unittest.TestCase):
 
     def test_checker_catches_early_advance(self):
         self.assertFalse(explore(0, 7, 'no_drain_wait', EPOCHS[:2])['safe'])
+
+    def test_reconcile_generation_and_duplicates(self):
+        replies = [c.on_prepare(c.ingress(i, self.current), (2, 8))[1] for i in I]
+        first = replies[0]
+        self.assertEqual(c.view(replies + [first], 7), self.current)
+        self.assertIsNone(c.view(replies[1:] + [replies[1]], 7))
+        stale = ('PROMISE', (1, 5), *first[2:])
+        self.assertIsNone(c.view([stale] + replies[1:], 7))
+        conflict = (*first[:3], first[3][1:], ())
+        self.assertIsNone(c.view(replies + [conflict], 7))
+
+    def test_wrong_owner_even_if_all_flows_present(self):
+        replies = [c.on_prepare(c.ingress(i, self.current), (2, 8))[1] for i in I]
+        a, b = replies[:2]
+        replies[:2] = [(*a[:3], b[3], ()), (*b[:3], a[3], ())]
+        self.assertIsNone(c.view(replies, 7))
+
+    def test_predecessor_drain_cannot_complete_successor_step(self):
+        moved, _ = self.commit(self.s)
+        pending, _ = c.on_prepare(moved, (2, 8))
+        self.assertTrue(pending.draining)
+        cleared, reply = c.on_drained(pending)
+        self.assertIsNone(reply)
+        self.assertFalse(cleared.draining)
+        self.assertEqual(self.commit(cleared, (2, 8), -1), (cleared, None))
+        _, report = c.on_prepare(cleared, (2, 8))
+        self.assertEqual(report, ('PROMISE', (2, 8), 1, moved.paths, ()))

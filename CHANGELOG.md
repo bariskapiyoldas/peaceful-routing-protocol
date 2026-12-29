@@ -2,6 +2,10 @@
 
 The original laboratory working name was UTSR. The repository uses Peaceful Routing Protocol (PRP) throughout. Earlier results refer to the same experiments. The topology has 21 directed links, correcting the count of 18 in early notes.
 
+## Technical review of the individual draft
+
+Added a capacity boundary example, clarified prior work and linked the packet evidence to the [review record](draft/README.md). The model rejects inconsistent promise sets and no longer attributes a predecessor drain to a successor step.
+
 ## 0.8
 
 Added optional loopback packet forwarding, sequence tracking and an RX_DRAIN control signal. A missing old-path datagram blocks the next step even when the new path works. The original lab mode still uses LAB_DRAIN. [Measurement definitions and limitations](docs/v08.md).

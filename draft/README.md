@@ -1,6 +1,6 @@
 # Capacity reuse after coordinator change
 
-[Read the eight-page draft](draft-kapiyoldas-teas-recovery-capacity-00.txt) · [Standalone RFCXML](draft-kapiyoldas-teas-recovery-capacity-00.xml)
+[Read the draft](draft-kapiyoldas-teas-recovery-capacity-00.txt) · [Standalone RFCXML](draft-kapiyoldas-teas-recovery-capacity-00.xml)
 
 Individual contribution under preparation for technical review in [TEAS](https://datatracker.ietf.org/wg/teas/about/). Intended status is Informational. This repository records a proposal. No IETF submission, adoption or publication is claimed.
 
@@ -20,6 +20,37 @@ idnits --mode submission draft-kapiyoldas-teas-recovery-capacity-00.xml
 idnits --mode submission draft-kapiyoldas-teas-recovery-capacity-00.txt
 ```
 
-The local render completed without warnings. Submission-mode checks reported comments only. Datatracker lookups returned HTTP 403, leaving revision and stream checks outstanding. Non-ASCII characters in the text are in the author's name. Validate the XML again in the [submission tool](https://datatracker.ietf.org/submit/) before posting. Confirm author details, date, contribution rights and technical claims. [Submission instructions](https://authors.ietf.org/submitting-your-internet-draft).
+Local rendering to text and HTML succeeded on 29 December 2026. Both submission-mode runs printed FAIL with comments only, without error or warning findings. The XML lookup timed out and the text lookup returned HTTP 403. Revision and stream checks remain open. The other comment concerned the author's Turkish name.
 
-The delayed-command example is executable in [verify_epoch.py](../verify_epoch.py). [Lab notes](../docs/v07.md) separate simulated evidence from forwarding-plane measurements.
+## Technical review record
+
+The draft asks when an operator can reuse capacity across a handover. It neither defines a routing protocol on the wire nor proposes a recovery time objective. [RFC 8231](https://www.rfc-editor.org/rfc/rfc8231.html) describes delegation. [Conditional recovery admission](https://datatracker.ietf.org/doc/html/draft-zhao-pce-recovery-admission-00) covers overlapping reservations and reconciliation. A useful review would determine whether the paired histories and the distinction between pending installation and residual packets add enough operational guidance for a standalone document.
+
+Run these checks from the repository root.
+
+```sh
+python3 -m unittest -q
+python3 draft/check_examples.py
+python3 verify_epoch.py
+PYTHONHASHSEED=0 python3 verify_commit.py
+```
+
+| Evidence | Result | Limit |
+|---|---|---|
+| 54 unit tests, including [handover cases](../test_commit.py) | Mixed generations, conflicting replies and incorrect owners rejected. A predecessor drain cannot complete a successor step. | Callers still check the expected epoch. The model receives trusted drain events. |
+| Two [document checks](check_examples.py) | Table arithmetic at 23 and 24 Gbit/s and three withheld-packet runs matched the text. | Checks stored data, without repeating packet trials. |
+| [Delayed command](../verify_epoch.py) | 70 Gbit/s with the promise and 110 when deliberately forgotten. | Alternative assignments in a constructed topology. |
+| [Bounded exploration](../verify_commit.py) | No overload in runs of 219476, 28985 and 518211 states. Disabling drain wait or ignoring outstanding claims yielded 115 and 133 Gbit/s respectively. | Finite model with fixed demands, membership and a single failed transit. |
+| [Packet experiment](../docs/v08.md) | New delivery observed while old sequence incomplete in three negative controls. | One host. Missing packets do not prove queues are occupied. |
+
+The live lab defers a new generation while draining. The abstract model allows a new promise while retaining the old claim. Neither validates hardware queue bounds. A useful follow-up would restart a coordinator with an installation already accepted, delay its completion and compare admissions before and after confirmed cancellation. This scenario remains a proposed test.
+
+## Before posting
+
+- Ask an independent TEAS or PCE reviewer whether an existing report already gives the required guarantees. If it does, document the mapping and reconsider a separate draft.
+- Recheck references, author details, date and contribution rights. Update the source and regenerate the text if needed.
+- Check the revision and stream with the [submission tool](https://datatracker.ietf.org/submit/) following the [author instructions](https://authors.ietf.org/submitting-your-internet-draft). A successful format check says nothing about working group adoption.
+
+Suggested review question for discussion
+
+> After a coordinator change, two routers may report the same active path even though one still has a pending installation or queued traffic on the old path. Which existing report or implementation guarantee would let you safely reuse that capacity? I'd welcome pointers to any procedure that already covers both cases.
