@@ -2,7 +2,9 @@
 
 PRP is an experimental routing control plane by Barış Kapıyoldaş. Each router builds a shared view of traffic demands and link measurements, then computes a path proposal locally. The experiment asks whether a router can move traffic safely when another router has yet to leave a congested link.
 
-**Current scope** — v0.6 adds a model of plan execution ([commit.py](commit.py)). The live lab remains v0.5: ten Python processes exchange UDP messages over loopback on one Linux host. The lab does not install routes or forward application packets. Do not expose the unauthenticated protocol to a production network.
+**Current scope · v0.7 lab** — Ten local processes exchange authenticated UDP messages. A test driver can execute one recovery plan against persistent ingress records within a run. Drain evidence is synthetic. The lab does not install routes or forward application packets. Use it only on an isolated host.
+
+**Individual Internet-Draft in preparation** — [Read the text](draft/draft-kapiyoldas-teas-recovery-capacity-00.txt) · [RFCXML source](draft/draft-kapiyoldas-teas-recovery-capacity-00.xml) · [Review notes](draft/README.md). No IETF submission or working group adoption is implied.
 
 ## Run the lab
 
@@ -10,7 +12,8 @@ From the repository root with Python 3.12 and no external dependencies, run
 
 ```sh
 python3 -m unittest -v
-python3 lab.py --runs 5
+python3 lab.py --execute 7
+python3 verify_epoch.py
 python3 verify_recovery.py
 python3 verify_commit.py
 ```
@@ -51,8 +54,9 @@ The detailed lab notes are in Turkish. Run the current lab from the repository r
 | [0.4](docs/v04.md) | Single transit repair and generation-bound READY | [Five runs](results/v04-run.txt) · [22 tests](results/v04-tests.txt) · [2,751 cases](results/v04-repair.csv) |
 | [0.5](docs/v05.md) | Ordered transfers, partial recovery and replay | [Five runs](results/v05-run.txt) · [29 tests](results/v05-tests.txt) · [2,751 cases](results/v05-recovery.csv) |
 | [0.6](docs/v06.md) | Epoch-fenced, drain-confirmed execution (model only) | [Interleaving check](results/v06-commit.txt) · [35 tests](results/v06-tests.txt) |
+| [0.7](docs/v07.md) | UDP execution and delayed commands | [UDP log](results/udp-preview.txt) · [45 tests](results/udp-tests.txt) · [Epoch example](verify_epoch.py) |
 
-Of 2,740 simulated failures affecting at least one flow, 977 allowed full recovery with existing paths pinned. Moving at most one healthy flow raised the count to 1,631. Allowing each healthy flow to move once raised it to 1,931. The model assumes confirmed drain before reuse. The live lab compares proposals only. See [v0.4](https://github.com/bariskapiyoldas/peaceful-routing-protocol/tree/a7c58837d5443fea4d88aadf75a366cac39d8f7a) to reproduce the earlier control plane.
+Of 2,740 simulated failures affecting at least one flow, 977 allowed full recovery with existing paths pinned. Moving at most one healthy flow raised the count to 1,631. Allowing each healthy flow to move once raised it to 1,931. The model assumes confirmed drain before reuse. The execution lab uses simulated confirmation. See [v0.4](https://github.com/bariskapiyoldas/peaceful-routing-protocol/tree/a7c58837d5443fea4d88aadf75a366cac39d8f7a) to reproduce the earlier control plane.
 
 ## Open questions
 
@@ -60,4 +64,4 @@ Of 2,740 simulated failures affecting at least one flow, 977 allowed full recove
 - How should a new decision epoch invalidate an earlier READY message?
 - When can independent forwarding observations safely release reserved capacity?
 
-PRP uses a shared monotonic clock in this lab. Independent clock synchronization, authenticated messaging, fast reroute and forwarding-table installation remain research work. See the [version history](CHANGELOG.md).
+PRP uses a shared monotonic clock in this lab. Independent clock synchronization, production key management, fast reroute and forwarding-table installation remain research work. See the [version history](CHANGELOG.md).
