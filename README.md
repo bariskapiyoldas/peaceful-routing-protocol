@@ -2,9 +2,13 @@
 
 PRP is an experimental routing control plane by Barış Kapıyoldaş. Each router builds a shared view of traffic demands and link measurements, then computes a path proposal locally. The experiment asks whether a router can move traffic safely when another router has yet to leave a congested link.
 
-**Current scope · v0.8 lab** — Ten local processes exchange authenticated control messages. The optional [UDP forwarding experiment](docs/v08.md) uses real loopback datagrams and a user-space relay table. The coordinator waits for the complete old sequence and a delivery on the new path before reusing capacity for a move. The lab does not install kernel routes. Use it only on an isolated host.
+**Latest implemented lab · v0.8** — Ten local processes exchange authenticated control messages. The optional [UDP forwarding experiment](docs/v08.md) uses real loopback datagrams and a user-space relay table. The coordinator waits for the complete old sequence and a delivery on the new path before reusing capacity for a move. The lab does not install kernel routes. Use it only on an isolated host.
 
-**Individual Internet-Draft in preparation** — [Read the text](draft/draft-kapiyoldas-teas-recovery-capacity-00.txt) · [RFCXML source](draft/draft-kapiyoldas-teas-recovery-capacity-00.xml) · [Review notes](draft/README.md). No IETF submission or working group adoption is implied.
+**Individual Internet-Draft in preparation (not submitted)** — [Read the text](draft/draft-kapiyoldas-teas-recovery-capacity-00.txt) · [RFCXML source](draft/draft-kapiyoldas-teas-recovery-capacity-00.xml) · [Review notes](draft/README.md). No IETF submission or working group adoption is implied.
+
+**v0.9 verification plan (not yet implemented or executed)** — [Coordinator handover, crash/restart and split-brain test plan](docs/v09-handover-test-plan.md). This document specifies ten planned scenarios and publication gates; it is not evidence of successful execution. The current in-memory commit model does not implement durable restart recovery. The plan is on `main`.
+
+**Publication scope** — The initial proposed Internet-Draft targets *Informational* status and describes capacity accounting and coordinator-handover safety considerations without defining a new wire protocol. A complete PRP protocol specification, if pursued, will be a separate work item. No IETF submission, TEAS working-group endorsement or RFC status is claimed.
 
 ## Run the lab
 
@@ -58,6 +62,7 @@ The detailed lab notes are in Turkish. Run the current lab from the repository r
 | [0.6](docs/v06.md) | Epoch-fenced, drain-confirmed execution (model only) | [Interleaving check](results/v06-commit.txt) · [35 tests](results/v06-tests.txt) |
 | [0.7](docs/v07.md) | UDP execution and delayed commands | [UDP log](results/udp-preview.txt) · [45 tests](results/udp-tests.txt) · [Epoch example](verify_epoch.py) |
 | [0.8](docs/v08.md) | Sequence-based drain check on loopback | [12 trials](results/v08-packets.json) · [51 tests](results/v08-tests.txt) |
+| [0.9 — planned](docs/v09-handover-test-plan.md) | Independent coordinator handover and crash/restart verification | Test design only; no execution results |
 
 Of 2,740 simulated failures affecting at least one flow, 977 allowed full recovery with existing paths pinned. Moving at most one healthy flow raised the count to 1,631. Allowing each healthy flow to move once raised it to 1,931. The model assumes confirmed drain before reuse. The original execution mode uses simulated confirmation. Packet mode observes the lab streams directly. See [v0.4](https://github.com/bariskapiyoldas/peaceful-routing-protocol/tree/a7c58837d5443fea4d88aadf75a366cac39d8f7a) to reproduce the earlier control plane.
 
