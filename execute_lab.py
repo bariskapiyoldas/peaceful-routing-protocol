@@ -8,7 +8,7 @@ from protocol import encode
 from sim import I
 
 
-def execute(sock, cfg, keys, folder, binding, plan, case):
+def execute(sock, cfg, keys, folder, binding, plan, case, forwarding=None):
     links,demand,current = case
     epoch = (1,11)
     peak = 0
@@ -70,13 +70,15 @@ def execute(sock, cfg, keys, folder, binding, plan, case):
                 break
         else:
             raise TimeoutError('not applied')
-        # Withhold evidence across an additional timeout and duplicate COMMIT.
-        send(i,('COMMIT',*args))
-        retries+=1
-        if get(i,'DONE',idx) or not inspect()[i-1].draining:
-            raise RuntimeError('timeout released capacity')
+        if forwarding:
+            forwarding.switch(f,current[f],step['via'])
+        else:
+            send(i,('COMMIT',*args))
+            retries+=1
+            if get(i,'DONE',idx) or not inspect()[i-1].draining:
+                raise RuntimeError('timeout released capacity')
         for _ in range(12):
-            send(i,('LAB_DRAIN',*args))
+            send(i,('RX_DRAIN' if forwarding else 'LAB_DRAIN',*args))
             send(i,('COMMIT',*args))  # recover a lost DONE
             if get(i,'DONE',idx):
                 break

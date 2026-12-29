@@ -1,0 +1,56 @@
+test_all_ingresses_required (test_commit.TestCommit.test_all_ingresses_required) ... ok
+test_checker_catches_early_advance (test_commit.TestCommit.test_checker_catches_early_advance) ... ok
+test_done_only_after_drain (test_commit.TestCommit.test_done_only_after_drain) ... ok
+test_draining_flow_blocks_new_epoch (test_commit.TestCommit.test_draining_flow_blocks_new_epoch) ... ok
+test_every_interleaving (test_commit.TestCommit.test_every_interleaving) ... ok
+test_stale_epoch_is_fenced (test_commit.TestCommit.test_stale_epoch_is_fenced) ... ok
+test_all_streams_accounted (test_forwarding.TestForwarding.test_all_streams_accounted) ... ok
+test_failed_transit_requires_new_delivery (test_forwarding.TestForwarding.test_failed_transit_requires_new_delivery) ... ok
+test_invalid_transition (test_forwarding.TestForwarding.test_invalid_transition) ... ok
+test_new_delivery_cannot_clear_hole (test_forwarding.TestForwarding.test_new_delivery_cannot_clear_hole) ... ok
+test_old_sequence_complete (test_forwarding.TestForwarding.test_old_sequence_complete) ... ok
+test_bad_start (test_protocol.Check.test_bad_start) ... ok
+test_counterexample (test_protocol.Check.test_counterexample) ... ok
+test_disagree (test_protocol.Check.test_disagree) ... ok
+test_duplicate_missing (test_protocol.Check.test_duplicate_missing) ... ok
+test_order (test_protocol.Check.test_order) ... ok
+test_partial (test_protocol.Check.test_partial) ... ok
+test_stale (test_protocol.Check.test_stale) ... ok
+test_budgets (test_recovery.TestRecovery.test_budgets) ... ok
+test_five_moves (test_recovery.TestRecovery.test_five_moves) ... ok
+test_move_then_restore (test_recovery.TestRecovery.test_move_then_restore) ... ok
+test_no_gain (test_recovery.TestRecovery.test_no_gain) ... ok
+test_partial_vote (test_recovery.TestRecovery.test_partial_vote) ... ok
+test_permutation (test_recovery.TestRecovery.test_permutation) ... ok
+test_reversed_sequence_exceeds_capacity (test_recovery.TestRecovery.test_reversed_sequence_exceeds_capacity) ... ok
+test_edge_missing (test_repair.TestRepair.test_edge_missing) ... ok
+test_generation (test_repair.TestRepair.test_generation) ... ok
+test_incomplete_witness (test_repair.TestRepair.test_incomplete_witness) ... ok
+test_no_capacity (test_repair.TestRepair.test_no_capacity) ... ok
+test_order (test_repair.TestRepair.test_order) ... ok
+test_precomputed (test_repair.TestRepair.test_precomputed) ... ok
+test_reference (test_repair.TestRepair.test_reference) ... ok
+test_two_down (test_repair.TestRepair.test_two_down) ... ok
+test_graph (test_router.TestRouter.test_graph) ... ok
+test_invalid (test_router.TestRouter.test_invalid) ... ok
+test_metric (test_router.TestRouter.test_metric) ... ok
+test_missing (test_router.TestRouter.test_missing) ... ok
+test_one_way (test_router.TestRouter.test_one_way) ... ok
+test_packets (test_router.TestRouter.test_packets) ... ok
+test_unsafe (test_router.TestRouter.test_unsafe) ... ok
+test_binding_persisted (test_transport.TestTransport.test_binding_persisted) ... ok
+test_epoch_cross_plan (test_transport.TestTransport.test_epoch_cross_plan) ... ok
+test_no_takeover_during_drain (test_transport.TestTransport.test_no_takeover_during_drain) ... ok
+test_old_drain (test_transport.TestTransport.test_old_drain) ... ok
+test_packet_mode_rejects_synthetic_drain (test_transport.TestTransport.test_packet_mode_rejects_synthetic_drain) ... ok
+test_restart_mid_step (test_transport.TestTransport.test_restart_mid_step) ... ok
+test_stale_view (test_transport.TestTransport.test_stale_view) ... ok
+test_superseded_command (test_transport.TestTransport.test_superseded_command) ... ok
+test_unsigned_truncated_and_modified (test_transport.TestTransport.test_unsigned_truncated_and_modified) ... ok
+test_wrong_key_and_direction (test_transport.TestTransport.test_wrong_key_and_direction) ... ok
+test_wrong_step (test_transport.TestTransport.test_wrong_step) ... ok
+
+----------------------------------------------------------------------
+Ran 51 tests in 2.825s
+
+OK

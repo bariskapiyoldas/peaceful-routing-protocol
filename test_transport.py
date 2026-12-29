@@ -93,3 +93,11 @@ class TestTransport(unittest.TestCase):
         self.endpoint.accept(self.packet(self.cmd))
         self.assertIsNone(self.endpoint.accept(self.packet(('PREPARE',(2,11)))))
         self.assertEqual(read_state(self.path).promised,self.epoch)
+
+    def test_packet_mode_rejects_synthetic_drain(self):
+        self.prepare()
+        self.endpoint.drain_kind='RX_DRAIN'
+        self.endpoint.accept(self.packet(self.cmd))
+        self.assertIsNone(self.endpoint.accept(self.packet(('LAB_DRAIN',*self.cmd[1:]))))
+        self.assertTrue(read_state(self.path).draining)
+        self.assertIsNotNone(self.endpoint.accept(self.packet(('RX_DRAIN',*self.cmd[1:]))))

@@ -1,0 +1,61 @@
+boot MATCH 10 1.533 s 80
+delay_R1_R5 MATCH 10 0.73 s 83
+stop_R5 PARTIAL_MATCH 9 2.093 s 100
+execution 5 promises 4 done 6 withheld 0 peak 100 pending ['1-10']
+UDP 5 blocked False steps 6
+boot MATCH 10 1.829 s 80
+delay_R1_R5 MATCH 10 0.682 s 83
+stop_R6 REPAIR_MATCH 9 1.833 s 95
+execution 6 promises 4 done 4 withheld 0 peak 95 pending []
+UDP 6 blocked False steps 4
+boot MATCH 10 1.356 s 80
+delay_R1_R5 MATCH 10 0.771 s 83
+stop_R7 REPAIR_MATCH 9 1.881 s 93
+execution 7 promises 4 done 3 withheld 0 peak 95 pending []
+UDP 7 blocked False steps 3
+boot MATCH 10 1.518 s 80
+delay_R1_R5 MATCH 10 0.694 s 83
+stop_R7 REPAIR_MATCH 9 1.684 s 93
+UDP 7 blocked True steps 1
+boot MATCH 10 1.829 s 80
+delay_R1_R5 MATCH 10 1.414 s 83
+stop_R5 PARTIAL_MATCH 9 1.69 s 100
+execution 5 promises 4 done 6 withheld 0 peak 100 pending ['1-10']
+UDP 5 blocked False steps 6
+boot MATCH 10 1.857 s 80
+delay_R1_R5 MATCH 10 0.703 s 83
+stop_R6 REPAIR_MATCH 9 1.753 s 95
+execution 6 promises 4 done 4 withheld 0 peak 95 pending []
+UDP 6 blocked False steps 4
+boot MATCH 10 1.978 s 80
+delay_R1_R5 MATCH 10 1.031 s 83
+stop_R7 REPAIR_MATCH 9 1.82 s 93
+execution 7 promises 4 done 3 withheld 0 peak 95 pending []
+UDP 7 blocked False steps 3
+boot MATCH 10 1.616 s 80
+delay_R1_R5 MATCH 10 0.514 s 83
+stop_R7 REPAIR_MATCH 9 1.745 s 93
+UDP 7 blocked True steps 1
+boot MATCH 10 1.291 s 80
+delay_R1_R5 MATCH 10 0.831 s 83
+stop_R5 PARTIAL_MATCH 9 1.721 s 100
+execution 5 promises 4 done 6 withheld 0 peak 100 pending ['1-10']
+UDP 5 blocked False steps 6
+boot MATCH 10 1.372 s 80
+delay_R1_R5 MATCH 10 0.633 s 83
+stop_R6 REPAIR_MATCH 9 1.975 s 95
+execution 6 promises 4 done 4 withheld 0 peak 95 pending []
+UDP 6 blocked False steps 4
+boot MATCH 10 1.026 s 80
+delay_R1_R5 MATCH 10 0.767 s 83
+stop_R7 REPAIR_MATCH 9 1.89 s 93
+execution 7 promises 4 done 3 withheld 0 peak 95 pending []
+UDP 7 blocked False steps 3
+boot MATCH 10 1.088 s 80
+delay_R1_R5 MATCH 10 0.793 s 83
+stop_R7 REPAIR_MATCH 9 1.958 s 93
+UDP 7 blocked True steps 1
+5 False 3 14460 8223 6237 0 15 2635.13 36.346
+6 False 3 12912 9250 3662 0 12 2296.3785 None
+7 False 3 13338 11265 2073 0 6 2320.772 37.606
+7 True 3 14910 12453 2454 3 0 None None

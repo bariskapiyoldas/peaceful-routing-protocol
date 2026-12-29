@@ -86,7 +86,8 @@ class Node:
         self.coord=cfg['coord']
         self.endpoint=None
         if i in range(1,5):
-            self.endpoint=Endpoint(folder,i,self.run,bytes.fromhex(os.environ.pop('PRP_INGRESS')))
+            self.endpoint=Endpoint(folder,i,self.run,bytes.fromhex(os.environ.pop('PRP_INGRESS')),
+                                   'RX_DRAIN' if cfg.get('packets') else 'LAB_DRAIN')
         self.sock=socket.socket(socket.AF_INET,socket.SOCK_DGRAM)
         self.sock.bind((HOST,cfg['ports'][str(i)]))
         self.last_local=None;self.live={};self.records={};self.high={};self.tx=self.rx=0

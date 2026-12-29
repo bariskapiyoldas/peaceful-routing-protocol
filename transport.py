@@ -45,7 +45,8 @@ def store(path, state, token=None):
 
 class Endpoint:
     """One recovery transaction per lab. Coordinator 11 is the test harness."""
-    def __init__(self,folder,i,run,secret):
+    def __init__(self,folder,i,run,secret,drain_kind="LAB_DRAIN"):
+        self.drain_kind = drain_kind
         self.path = Path(folder)/f'ingress-{i}.json'
         self.s = read_state(self.path)
         self.token = json.loads(self.path.read_bytes())['token']
@@ -86,7 +87,7 @@ class Endpoint:
                     return None
                 if kind=='COMMIT':
                     new,reply = c.on_commit(s,epoch,idx,flow,old,via)
-                elif kind=='LAB_DRAIN' and idx==s.applied and s.draining==((flow,old),):
+                elif kind==self.drain_kind and idx==s.applied and s.draining==((flow,old),):
                     new,reply = c.on_drained(s)
                 else:
                     return None

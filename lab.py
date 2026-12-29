@@ -4,14 +4,16 @@ from sim import I
 from commit import ingress
 from transport import store
 from execute_lab import execute
+from forwarding import Forwarding, MissingEvidence
+from transport import read_state
 from protocol import stress
 import tempfile,secrets,subprocess,argparse
-def lab(folder,pause=False,down=None):
+def lab(folder,pause=False,down=None,packets=False,inject=False):
     sockets=[socket.socket(socket.AF_INET,socket.SOCK_DGRAM) for i in R]
     for s in sockets:s.bind((HOST,0))
     coord=socket.socket(socket.AF_INET,socket.SOCK_DGRAM)
     coord.bind((HOST,0))
-    cfg=dict(run=secrets.token_hex(8),ports={i:s.getsockname()[1] for i,s in zip(R,sockets)},
+    cfg=dict(packets=packets,run=secrets.token_hex(8),ports={i:s.getsockname()[1] for i,s in zip(R,sockets)},
              coord=coord.getsockname()[1])
     save(folder/'network.json',cfg)
     group=secrets.token_hex(32)
@@ -23,7 +25,7 @@ def lab(folder,pause=False,down=None):
             flows={str(b):[v,p[a,b]] for (a,b),v in d.items() if a==i}))
     for i in I:
         store(folder/f'ingress-{i}.json',ingress(i,p))
-    ps={};events=[]
+    ps={};events=[];data=None
     def start(i):
         env=dict(os.environ,PRP_GROUP=group)
         if i in I:env['PRP_INGRESS']=keys[i].hex()
@@ -64,6 +66,9 @@ def lab(folder,pause=False,down=None):
             if down and down!=failed:continue
             expected = after['backups'][str(failed)]
             generation = events[-1]['routers'][0]['versions'][str(failed)]
+            if packets:
+                data=Forwarding(p,inject=inject)
+                data.fail(failed)
             stop(failed)
             result = wait(f'stop_R{failed}',state)
             assert result['failed'] == failed and failed not in result['paths'].values()
@@ -72,7 +77,24 @@ def lab(folder,pause=False,down=None):
             if down:
                 row=events[-1]['routers'][0]
                 versions={int(k):v for k,v in row['versions'].items()}
-                execute(coord,cfg,keys,folder,ballot(result,versions),result,(l,d,p))
+                blocked=False
+                try:
+                    execute(coord,cfg,keys,folder,ballot(result,versions),result,(l,d,p),data)
+                except MissingEvidence:
+                    if not inject or data.drop is None:
+                        raise
+                    f,_=data.drop
+                    state=read_state(folder/f'ingress-{f[0]}.json')
+                    if state.draining!=((f,p[f]),) or len(data.steps)!=1:
+                        raise RuntimeError('unexpected release or advance')
+                    blocked=True
+                if data:
+                    if blocked != inject:
+                        raise RuntimeError('unexpected drain outcome')
+                    report=data.finish()
+                    report['blocked']=blocked
+                    events[-1]['packets']=report
+                    print('UDP',failed,'blocked',blocked,'steps',len(data.steps),flush=True)
                 return events
             start(failed)
             restored = wait(f'restart_R{failed}','MATCH')
@@ -80,14 +102,20 @@ def lab(folder,pause=False,down=None):
             assert events[-1]['routers'][0]['versions'][str(failed)] != generation
         return events
     finally:
+        if data:data.close()
         coord.close()
         for i in list(ps):stop(i)
 if __name__=='__main__':
     if not __debug__:raise RuntimeError('disable optimization')
     ap=argparse.ArgumentParser();ap.add_argument('--pause',action='store_true')
     ap.add_argument('--execute',type=int,choices=[5,6,7])
+    ap.add_argument('--packets',action='store_true')
+    ap.add_argument('--drop-last-old',action='store_true')
     ap.add_argument('--runs',type=int,default=1);args=ap.parse_args()
+    if args.packets and not args.execute:ap.error('--packets needs --execute')
+    if args.drop_last_old and (not args.packets or args.execute not in (5,7)):
+        ap.error('drop experiment needs --packets and --execute 5 or 7')
     runs=[]
     for _ in range(args.runs):
-        with tempfile.TemporaryDirectory() as folder:runs.append(lab(Path(folder),args.pause,args.execute))
+        with tempfile.TemporaryDirectory() as folder:runs.append(lab(Path(folder),args.pause,args.execute,args.packets,args.drop_last_old))
     save(Path('events.json'),runs)

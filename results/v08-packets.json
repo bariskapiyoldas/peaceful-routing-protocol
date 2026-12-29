@@ -1,0 +1,1904 @@
+[
+  {
+    "run": 1,
+    "failed": 5,
+    "delay_ms": 35.0,
+    "inject": false,
+    "duplicates": 0,
+    "steps": [
+      {
+        "flow": "4-8",
+        "old": 6,
+        "new": 7,
+        "last_old": 299,
+        "required": 300,
+        "missing": 0,
+        "verified": true,
+        "first_new_ms": 41.13,
+        "drain_ms": 41.127
+      },
+      {
+        "flow": "2-8",
+        "old": 5,
+        "new": 6,
+        "last_old": 323,
+        "required": 0,
+        "missing": 0,
+        "verified": true,
+        "first_new_ms": 43.797,
+        "drain_ms": null
+      },
+      {
+        "flow": "4-10",
+        "old": 5,
+        "new": 6,
+        "last_old": 350,
+        "required": 0,
+        "missing": 0,
+        "verified": true,
+        "first_new_ms": 38.518,
+        "drain_ms": null
+      },
+      {
+        "flow": "1-9",
+        "old": 5,
+        "new": 7,
+        "last_old": 376,
+        "required": 0,
+        "missing": 0,
+        "verified": true,
+        "first_new_ms": 36.244,
+        "drain_ms": null
+      },
+      {
+        "flow": "2-9",
+        "old": 5,
+        "new": 6,
+        "last_old": 404,
+        "required": 0,
+        "missing": 0,
+        "verified": true,
+        "first_new_ms": 38.682,
+        "drain_ms": null
+      },
+      {
+        "flow": "4-9",
+        "old": 5,
+        "new": 7,
+        "last_old": 433,
+        "required": 0,
+        "missing": 0,
+        "verified": true,
+        "first_new_ms": 36.737,
+        "drain_ms": null
+      }
+    ],
+    "flows": [
+      {
+        "flow": "1-8",
+        "sent": 440,
+        "received": 440,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 38.342,
+        "max_gap_ms": 109.439
+      },
+      {
+        "flow": "1-9",
+        "sent": 442,
+        "received": 70,
+        "lost_failed": 372,
+        "lost_other": 0,
+        "first_after_ms": 2843.072,
+        "max_gap_ms": 2843.247
+      },
+      {
+        "flow": "1-10",
+        "sent": 440,
+        "received": 5,
+        "lost_failed": 435,
+        "lost_other": 0,
+        "first_after_ms": null,
+        "max_gap_ms": 9.436
+      },
+      {
+        "flow": "2-8",
+        "sent": 442,
+        "received": 123,
+        "lost_failed": 319,
+        "lost_other": 0,
+        "first_after_ms": 2511.004,
+        "max_gap_ms": 2511.224
+      },
+      {
+        "flow": "2-9",
+        "sent": 442,
+        "received": 42,
+        "lost_failed": 400,
+        "lost_other": 0,
+        "first_after_ms": 3003.658,
+        "max_gap_ms": 3003.83
+      },
+      {
+        "flow": "2-10",
+        "sent": 440,
+        "received": 440,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 38.365,
+        "max_gap_ms": 109.461
+      },
+      {
+        "flow": "3-8",
+        "sent": 440,
+        "received": 440,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 38.347,
+        "max_gap_ms": 109.438
+      },
+      {
+        "flow": "3-9",
+        "sent": 440,
+        "received": 440,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 38.372,
+        "max_gap_ms": 109.479
+      },
+      {
+        "flow": "3-10",
+        "sent": 440,
+        "received": 440,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 38.368,
+        "max_gap_ms": 109.462
+      },
+      {
+        "flow": "4-8",
+        "sent": 442,
+        "received": 442,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 38.35,
+        "max_gap_ms": 109.439
+      },
+      {
+        "flow": "4-9",
+        "sent": 442,
+        "received": 13,
+        "lost_failed": 429,
+        "lost_other": 0,
+        "first_after_ms": 3178.305,
+        "max_gap_ms": 3178.391
+      },
+      {
+        "flow": "4-10",
+        "sent": 442,
+        "received": 96,
+        "lost_failed": 346,
+        "lost_other": 0,
+        "first_after_ms": 2684.962,
+        "max_gap_ms": 2685.147
+      }
+    ],
+    "blocked": false
+  },
+  {
+    "run": 1,
+    "failed": 6,
+    "delay_ms": 35.0,
+    "inject": false,
+    "duplicates": 0,
+    "steps": [
+      {
+        "flow": "4-8",
+        "old": 6,
+        "new": 7,
+        "last_old": 341,
+        "required": 0,
+        "missing": 0,
+        "verified": true,
+        "first_new_ms": 40.836,
+        "drain_ms": null
+      },
+      {
+        "flow": "3-8",
+        "old": 6,
+        "new": 5,
+        "last_old": 363,
+        "required": 0,
+        "missing": 0,
+        "verified": true,
+        "first_new_ms": 36.127,
+        "drain_ms": null
+      },
+      {
+        "flow": "3-9",
+        "old": 6,
+        "new": 7,
+        "last_old": 391,
+        "required": 0,
+        "missing": 0,
+        "verified": true,
+        "first_new_ms": 35.519,
+        "drain_ms": null
+      },
+      {
+        "flow": "3-10",
+        "old": 6,
+        "new": 7,
+        "last_old": 419,
+        "required": 0,
+        "missing": 0,
+        "verified": true,
+        "first_new_ms": 35.528,
+        "drain_ms": null
+      }
+    ],
+    "flows": [
+      {
+        "flow": "1-8",
+        "sent": 429,
+        "received": 429,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 40.532,
+        "max_gap_ms": 28.064
+      },
+      {
+        "flow": "1-9",
+        "sent": 429,
+        "received": 429,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 40.572,
+        "max_gap_ms": 28.129
+      },
+      {
+        "flow": "1-10",
+        "sent": 429,
+        "received": 429,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 40.562,
+        "max_gap_ms": 28.121
+      },
+      {
+        "flow": "2-8",
+        "sent": 429,
+        "received": 429,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 40.538,
+        "max_gap_ms": 28.111
+      },
+      {
+        "flow": "2-9",
+        "sent": 429,
+        "received": 429,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 40.576,
+        "max_gap_ms": 28.129
+      },
+      {
+        "flow": "2-10",
+        "sent": 429,
+        "received": 429,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 40.558,
+        "max_gap_ms": 28.121
+      },
+      {
+        "flow": "3-8",
+        "sent": 431,
+        "received": 72,
+        "lost_failed": 359,
+        "lost_other": 0,
+        "first_after_ms": 2163.522,
+        "max_gap_ms": 2163.666
+      },
+      {
+        "flow": "3-9",
+        "sent": 431,
+        "received": 44,
+        "lost_failed": 387,
+        "lost_other": 0,
+        "first_after_ms": 2324.923,
+        "max_gap_ms": 2324.95
+      },
+      {
+        "flow": "3-10",
+        "sent": 431,
+        "received": 16,
+        "lost_failed": 415,
+        "lost_other": 0,
+        "first_after_ms": 2484.548,
+        "max_gap_ms": 2484.634
+      },
+      {
+        "flow": "4-8",
+        "sent": 431,
+        "received": 94,
+        "lost_failed": 337,
+        "lost_other": 0,
+        "first_after_ms": 2000.252,
+        "max_gap_ms": 2000.385
+      },
+      {
+        "flow": "4-9",
+        "sent": 429,
+        "received": 429,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 40.58,
+        "max_gap_ms": 28.129
+      },
+      {
+        "flow": "4-10",
+        "sent": 429,
+        "received": 429,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 40.566,
+        "max_gap_ms": 28.121
+      }
+    ],
+    "blocked": false
+  },
+  {
+    "run": 1,
+    "failed": 7,
+    "delay_ms": 35.0,
+    "inject": false,
+    "duplicates": 0,
+    "steps": [
+      {
+        "flow": "1-9",
+        "old": 5,
+        "new": 6,
+        "last_old": 308,
+        "required": 309,
+        "missing": 0,
+        "verified": true,
+        "first_new_ms": 47.207,
+        "drain_ms": 47.192
+      },
+      {
+        "flow": "2-10",
+        "old": 7,
+        "new": 6,
+        "last_old": 334,
+        "required": 0,
+        "missing": 0,
+        "verified": true,
+        "first_new_ms": 35.528,
+        "drain_ms": null
+      },
+      {
+        "flow": "1-8",
+        "old": 7,
+        "new": 5,
+        "last_old": 359,
+        "required": 0,
+        "missing": 0,
+        "verified": true,
+        "first_new_ms": 36.344,
+        "drain_ms": null
+      }
+    ],
+    "flows": [
+      {
+        "flow": "1-8",
+        "sent": 368,
+        "received": 13,
+        "lost_failed": 355,
+        "lost_other": 0,
+        "first_after_ms": 2409.289,
+        "max_gap_ms": 2409.367
+      },
+      {
+        "flow": "1-9",
+        "sent": 368,
+        "received": 368,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 80.451,
+        "max_gap_ms": 58.37
+      },
+      {
+        "flow": "1-10",
+        "sent": 366,
+        "received": 366,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 80.52,
+        "max_gap_ms": 58.439
+      },
+      {
+        "flow": "2-8",
+        "sent": 366,
+        "received": 366,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 80.612,
+        "max_gap_ms": 58.576
+      },
+      {
+        "flow": "2-9",
+        "sent": 366,
+        "received": 366,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 80.454,
+        "max_gap_ms": 58.375
+      },
+      {
+        "flow": "2-10",
+        "sent": 368,
+        "received": 38,
+        "lost_failed": 330,
+        "lost_other": 0,
+        "first_after_ms": 2239.695,
+        "max_gap_ms": 2239.749
+      },
+      {
+        "flow": "3-8",
+        "sent": 366,
+        "received": 366,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 80.615,
+        "max_gap_ms": 58.576
+      },
+      {
+        "flow": "3-9",
+        "sent": 366,
+        "received": 366,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 80.459,
+        "max_gap_ms": 58.379
+      },
+      {
+        "flow": "3-10",
+        "sent": 366,
+        "received": 366,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 80.526,
+        "max_gap_ms": 58.44
+      },
+      {
+        "flow": "4-8",
+        "sent": 366,
+        "received": 366,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 80.618,
+        "max_gap_ms": 58.576
+      },
+      {
+        "flow": "4-9",
+        "sent": 366,
+        "received": 366,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 80.456,
+        "max_gap_ms": 58.377
+      },
+      {
+        "flow": "4-10",
+        "sent": 366,
+        "received": 366,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 80.523,
+        "max_gap_ms": 58.439
+      }
+    ],
+    "blocked": false
+  },
+  {
+    "run": 1,
+    "failed": 7,
+    "delay_ms": 35.0,
+    "inject": true,
+    "duplicates": 0,
+    "steps": [
+      {
+        "flow": "1-9",
+        "old": 5,
+        "new": 6,
+        "last_old": 316,
+        "required": 317,
+        "missing": 1,
+        "verified": false,
+        "first_new_ms": 40.022,
+        "drain_ms": null
+      }
+    ],
+    "flows": [
+      {
+        "flow": "1-8",
+        "sent": 392,
+        "received": 5,
+        "lost_failed": 387,
+        "lost_other": 0,
+        "first_after_ms": null,
+        "max_gap_ms": 6.373
+      },
+      {
+        "flow": "1-9",
+        "sent": 394,
+        "received": 393,
+        "lost_failed": 0,
+        "lost_other": 1,
+        "first_after_ms": 39.432,
+        "max_gap_ms": 52.508
+      },
+      {
+        "flow": "1-10",
+        "sent": 392,
+        "received": 392,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 39.809,
+        "max_gap_ms": 52.577
+      },
+      {
+        "flow": "2-8",
+        "sent": 392,
+        "received": 392,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 39.815,
+        "max_gap_ms": 52.555
+      },
+      {
+        "flow": "2-9",
+        "sent": 392,
+        "received": 392,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 40.098,
+        "max_gap_ms": 52.501
+      },
+      {
+        "flow": "2-10",
+        "sent": 392,
+        "received": 5,
+        "lost_failed": 387,
+        "lost_other": 0,
+        "first_after_ms": null,
+        "max_gap_ms": 6.77
+      },
+      {
+        "flow": "3-8",
+        "sent": 392,
+        "received": 392,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 40.116,
+        "max_gap_ms": 52.562
+      },
+      {
+        "flow": "3-9",
+        "sent": 392,
+        "received": 392,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 40.104,
+        "max_gap_ms": 52.508
+      },
+      {
+        "flow": "3-10",
+        "sent": 392,
+        "received": 392,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 40.112,
+        "max_gap_ms": 52.58
+      },
+      {
+        "flow": "4-8",
+        "sent": 392,
+        "received": 392,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 40.118,
+        "max_gap_ms": 52.559
+      },
+      {
+        "flow": "4-9",
+        "sent": 392,
+        "received": 392,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 40.102,
+        "max_gap_ms": 52.495
+      },
+      {
+        "flow": "4-10",
+        "sent": 392,
+        "received": 392,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 40.11,
+        "max_gap_ms": 52.574
+      }
+    ],
+    "blocked": true
+  },
+  {
+    "run": 2,
+    "failed": 5,
+    "delay_ms": 35.0,
+    "inject": false,
+    "duplicates": 0,
+    "steps": [
+      {
+        "flow": "4-8",
+        "old": 6,
+        "new": 7,
+        "last_old": 180,
+        "required": 181,
+        "missing": 0,
+        "verified": true,
+        "first_new_ms": 36.354,
+        "drain_ms": 36.346
+      },
+      {
+        "flow": "2-8",
+        "old": 5,
+        "new": 6,
+        "last_old": 199,
+        "required": 0,
+        "missing": 0,
+        "verified": true,
+        "first_new_ms": 60.652,
+        "drain_ms": null
+      },
+      {
+        "flow": "4-10",
+        "old": 5,
+        "new": 6,
+        "last_old": 224,
+        "required": 0,
+        "missing": 0,
+        "verified": true,
+        "first_new_ms": 44.382,
+        "drain_ms": null
+      },
+      {
+        "flow": "1-9",
+        "old": 5,
+        "new": 7,
+        "last_old": 253,
+        "required": 0,
+        "missing": 0,
+        "verified": true,
+        "first_new_ms": 54.692,
+        "drain_ms": null
+      },
+      {
+        "flow": "2-9",
+        "old": 5,
+        "new": 6,
+        "last_old": 276,
+        "required": 0,
+        "missing": 0,
+        "verified": true,
+        "first_new_ms": 37.244,
+        "drain_ms": null
+      },
+      {
+        "flow": "4-9",
+        "old": 5,
+        "new": 7,
+        "last_old": 296,
+        "required": 0,
+        "missing": 0,
+        "verified": true,
+        "first_new_ms": 36.693,
+        "drain_ms": null
+      }
+    ],
+    "flows": [
+      {
+        "flow": "1-8",
+        "sent": 303,
+        "received": 303,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 40.28,
+        "max_gap_ms": 143.445
+      },
+      {
+        "flow": "1-9",
+        "sent": 305,
+        "received": 58,
+        "lost_failed": 247,
+        "lost_other": 0,
+        "first_after_ms": 2629.51,
+        "max_gap_ms": 2655.735
+      },
+      {
+        "flow": "1-10",
+        "sent": 303,
+        "received": 7,
+        "lost_failed": 296,
+        "lost_other": 0,
+        "first_after_ms": null,
+        "max_gap_ms": 79.964
+      },
+      {
+        "flow": "2-8",
+        "sent": 305,
+        "received": 112,
+        "lost_failed": 193,
+        "lost_other": 0,
+        "first_after_ms": 2269.453,
+        "max_gap_ms": 2295.917
+      },
+      {
+        "flow": "2-9",
+        "sent": 305,
+        "received": 35,
+        "lost_failed": 270,
+        "lost_other": 0,
+        "first_after_ms": 2808.651,
+        "max_gap_ms": 2834.873
+      },
+      {
+        "flow": "2-10",
+        "sent": 303,
+        "received": 303,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 40.309,
+        "max_gap_ms": 143.466
+      },
+      {
+        "flow": "3-8",
+        "sent": 303,
+        "received": 303,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 40.285,
+        "max_gap_ms": 143.448
+      },
+      {
+        "flow": "3-9",
+        "sent": 303,
+        "received": 303,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 40.317,
+        "max_gap_ms": 143.474
+      },
+      {
+        "flow": "3-10",
+        "sent": 303,
+        "received": 303,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 40.312,
+        "max_gap_ms": 143.469
+      },
+      {
+        "flow": "4-8",
+        "sent": 305,
+        "received": 305,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 40.288,
+        "max_gap_ms": 143.45
+      },
+      {
+        "flow": "4-9",
+        "sent": 305,
+        "received": 15,
+        "lost_failed": 290,
+        "lost_other": 0,
+        "first_after_ms": 3070.693,
+        "max_gap_ms": 3096.912
+      },
+      {
+        "flow": "4-10",
+        "sent": 305,
+        "received": 87,
+        "lost_failed": 218,
+        "lost_other": 0,
+        "first_after_ms": 2439.145,
+        "max_gap_ms": 2465.398
+      }
+    ],
+    "blocked": false
+  },
+  {
+    "run": 2,
+    "failed": 6,
+    "delay_ms": 35.0,
+    "inject": false,
+    "duplicates": 0,
+    "steps": [
+      {
+        "flow": "4-8",
+        "old": 6,
+        "new": 7,
+        "last_old": 159,
+        "required": 0,
+        "missing": 0,
+        "verified": true,
+        "first_new_ms": 36.865,
+        "drain_ms": null
+      },
+      {
+        "flow": "3-8",
+        "old": 6,
+        "new": 5,
+        "last_old": 180,
+        "required": 0,
+        "missing": 0,
+        "verified": true,
+        "first_new_ms": 36.897,
+        "drain_ms": null
+      },
+      {
+        "flow": "3-9",
+        "old": 6,
+        "new": 7,
+        "last_old": 206,
+        "required": 0,
+        "missing": 0,
+        "verified": true,
+        "first_new_ms": 63.538,
+        "drain_ms": null
+      },
+      {
+        "flow": "3-10",
+        "old": 6,
+        "new": 7,
+        "last_old": 227,
+        "required": 0,
+        "missing": 0,
+        "verified": true,
+        "first_new_ms": 37.827,
+        "drain_ms": null
+      }
+    ],
+    "flows": [
+      {
+        "flow": "1-8",
+        "sent": 233,
+        "received": 233,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 82.572,
+        "max_gap_ms": 180.223
+      },
+      {
+        "flow": "1-9",
+        "sent": 233,
+        "received": 233,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 82.668,
+        "max_gap_ms": 180.158
+      },
+      {
+        "flow": "1-10",
+        "sent": 233,
+        "received": 233,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 82.627,
+        "max_gap_ms": 180.191
+      },
+      {
+        "flow": "2-8",
+        "sent": 233,
+        "received": 233,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 82.575,
+        "max_gap_ms": 180.225
+      },
+      {
+        "flow": "2-9",
+        "sent": 233,
+        "received": 233,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 82.67,
+        "max_gap_ms": 180.159
+      },
+      {
+        "flow": "2-10",
+        "sent": 233,
+        "received": 233,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 82.625,
+        "max_gap_ms": 180.19
+      },
+      {
+        "flow": "3-8",
+        "sent": 235,
+        "received": 72,
+        "lost_failed": 163,
+        "lost_other": 0,
+        "first_after_ms": 2097.599,
+        "max_gap_ms": 2109.726
+      },
+      {
+        "flow": "3-9",
+        "sent": 235,
+        "received": 46,
+        "lost_failed": 189,
+        "lost_other": 0,
+        "first_after_ms": 2288.044,
+        "max_gap_ms": 2291.604
+      },
+      {
+        "flow": "3-10",
+        "sent": 235,
+        "received": 25,
+        "lost_failed": 210,
+        "lost_other": 0,
+        "first_after_ms": 2448.572,
+        "max_gap_ms": 2452.109
+      },
+      {
+        "flow": "4-8",
+        "sent": 235,
+        "received": 93,
+        "lost_failed": 142,
+        "lost_other": 0,
+        "first_after_ms": 1927.687,
+        "max_gap_ms": 1931.218
+      },
+      {
+        "flow": "4-9",
+        "sent": 233,
+        "received": 233,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 82.672,
+        "max_gap_ms": 180.159
+      },
+      {
+        "flow": "4-10",
+        "sent": 233,
+        "received": 233,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 82.629,
+        "max_gap_ms": 180.192
+      }
+    ],
+    "blocked": false
+  },
+  {
+    "run": 2,
+    "failed": 7,
+    "delay_ms": 35.0,
+    "inject": false,
+    "duplicates": 0,
+    "steps": [
+      {
+        "flow": "1-9",
+        "old": 5,
+        "new": 6,
+        "last_old": 307,
+        "required": 308,
+        "missing": 0,
+        "verified": true,
+        "first_new_ms": 37.609,
+        "drain_ms": 37.606
+      },
+      {
+        "flow": "2-10",
+        "old": 7,
+        "new": 6,
+        "last_old": 330,
+        "required": 0,
+        "missing": 0,
+        "verified": true,
+        "first_new_ms": 36.897,
+        "drain_ms": null
+      },
+      {
+        "flow": "1-8",
+        "old": 7,
+        "new": 5,
+        "last_old": 358,
+        "required": 0,
+        "missing": 0,
+        "verified": true,
+        "first_new_ms": 36.437,
+        "drain_ms": null
+      }
+    ],
+    "flows": [
+      {
+        "flow": "1-8",
+        "sent": 366,
+        "received": 13,
+        "lost_failed": 353,
+        "lost_other": 0,
+        "first_after_ms": 2356.405,
+        "max_gap_ms": 2359.34
+      },
+      {
+        "flow": "1-9",
+        "sent": 366,
+        "received": 366,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 44.777,
+        "max_gap_ms": 53.646
+      },
+      {
+        "flow": "1-10",
+        "sent": 364,
+        "received": 364,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 44.804,
+        "max_gap_ms": 67.04
+      },
+      {
+        "flow": "2-8",
+        "sent": 364,
+        "received": 364,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 44.821,
+        "max_gap_ms": 67.095
+      },
+      {
+        "flow": "2-9",
+        "sent": 364,
+        "received": 364,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 44.779,
+        "max_gap_ms": 53.646
+      },
+      {
+        "flow": "2-10",
+        "sent": 366,
+        "received": 41,
+        "lost_failed": 325,
+        "lost_other": 0,
+        "first_after_ms": 2190.552,
+        "max_gap_ms": 2190.733
+      },
+      {
+        "flow": "3-8",
+        "sent": 364,
+        "received": 364,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 44.823,
+        "max_gap_ms": 67.097
+      },
+      {
+        "flow": "3-9",
+        "sent": 364,
+        "received": 364,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 44.784,
+        "max_gap_ms": 53.646
+      },
+      {
+        "flow": "3-10",
+        "sent": 364,
+        "received": 364,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 44.811,
+        "max_gap_ms": 67.043
+      },
+      {
+        "flow": "4-8",
+        "sent": 364,
+        "received": 364,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 44.825,
+        "max_gap_ms": 67.101
+      },
+      {
+        "flow": "4-9",
+        "sent": 364,
+        "received": 364,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 44.782,
+        "max_gap_ms": 53.647
+      },
+      {
+        "flow": "4-10",
+        "sent": 364,
+        "received": 364,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 44.809,
+        "max_gap_ms": 67.042
+      }
+    ],
+    "blocked": false
+  },
+  {
+    "run": 2,
+    "failed": 7,
+    "delay_ms": 35.0,
+    "inject": true,
+    "duplicates": 0,
+    "steps": [
+      {
+        "flow": "1-9",
+        "old": 5,
+        "new": 6,
+        "last_old": 318,
+        "required": 319,
+        "missing": 1,
+        "verified": false,
+        "first_new_ms": 36.4,
+        "drain_ms": null
+      }
+    ],
+    "flows": [
+      {
+        "flow": "1-8",
+        "sent": 404,
+        "received": 5,
+        "lost_failed": 399,
+        "lost_other": 0,
+        "first_after_ms": null,
+        "max_gap_ms": 6.287
+      },
+      {
+        "flow": "1-9",
+        "sent": 406,
+        "received": 405,
+        "lost_failed": 0,
+        "lost_other": 1,
+        "first_after_ms": 41.837,
+        "max_gap_ms": 23.926
+      },
+      {
+        "flow": "1-10",
+        "sent": 404,
+        "received": 404,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 41.873,
+        "max_gap_ms": 23.905
+      },
+      {
+        "flow": "2-8",
+        "sent": 404,
+        "received": 404,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 41.884,
+        "max_gap_ms": 24.681
+      },
+      {
+        "flow": "2-9",
+        "sent": 404,
+        "received": 404,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 41.843,
+        "max_gap_ms": 23.92
+      },
+      {
+        "flow": "2-10",
+        "sent": 404,
+        "received": 5,
+        "lost_failed": 399,
+        "lost_other": 0,
+        "first_after_ms": null,
+        "max_gap_ms": 6.348
+      },
+      {
+        "flow": "3-8",
+        "sent": 404,
+        "received": 404,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 41.887,
+        "max_gap_ms": 24.686
+      },
+      {
+        "flow": "3-9",
+        "sent": 404,
+        "received": 404,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 41.852,
+        "max_gap_ms": 23.916
+      },
+      {
+        "flow": "3-10",
+        "sent": 404,
+        "received": 404,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 41.879,
+        "max_gap_ms": 23.902
+      },
+      {
+        "flow": "4-8",
+        "sent": 404,
+        "received": 404,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 41.89,
+        "max_gap_ms": 24.688
+      },
+      {
+        "flow": "4-9",
+        "sent": 404,
+        "received": 404,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 41.847,
+        "max_gap_ms": 23.919
+      },
+      {
+        "flow": "4-10",
+        "sent": 404,
+        "received": 404,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 41.876,
+        "max_gap_ms": 23.903
+      }
+    ],
+    "blocked": true
+  },
+  {
+    "run": 3,
+    "failed": 5,
+    "delay_ms": 35.0,
+    "inject": false,
+    "duplicates": 0,
+    "steps": [
+      {
+        "flow": "4-8",
+        "old": 6,
+        "new": 7,
+        "last_old": 321,
+        "required": 322,
+        "missing": 0,
+        "verified": true,
+        "first_new_ms": 36.306,
+        "drain_ms": 36.317
+      },
+      {
+        "flow": "2-8",
+        "old": 5,
+        "new": 6,
+        "last_old": 346,
+        "required": 0,
+        "missing": 0,
+        "verified": true,
+        "first_new_ms": 36.212,
+        "drain_ms": null
+      },
+      {
+        "flow": "4-10",
+        "old": 5,
+        "new": 6,
+        "last_old": 370,
+        "required": 0,
+        "missing": 0,
+        "verified": true,
+        "first_new_ms": 74.366,
+        "drain_ms": null
+      },
+      {
+        "flow": "1-9",
+        "old": 5,
+        "new": 7,
+        "last_old": 397,
+        "required": 0,
+        "missing": 0,
+        "verified": true,
+        "first_new_ms": 35.263,
+        "drain_ms": null
+      },
+      {
+        "flow": "2-9",
+        "old": 5,
+        "new": 6,
+        "last_old": 423,
+        "required": 0,
+        "missing": 0,
+        "verified": true,
+        "first_new_ms": 36.267,
+        "drain_ms": null
+      },
+      {
+        "flow": "4-9",
+        "old": 5,
+        "new": 7,
+        "last_old": 452,
+        "required": 0,
+        "missing": 0,
+        "verified": true,
+        "first_new_ms": 36.328,
+        "drain_ms": null
+      }
+    ],
+    "flows": [
+      {
+        "flow": "1-8",
+        "sent": 459,
+        "received": 459,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 37.444,
+        "max_gap_ms": 69.613
+      },
+      {
+        "flow": "1-9",
+        "sent": 461,
+        "received": 68,
+        "lost_failed": 393,
+        "lost_other": 0,
+        "first_after_ms": 2474.782,
+        "max_gap_ms": 2475.35
+      },
+      {
+        "flow": "1-10",
+        "sent": 459,
+        "received": 5,
+        "lost_failed": 454,
+        "lost_other": 0,
+        "first_after_ms": null,
+        "max_gap_ms": 15.988
+      },
+      {
+        "flow": "2-8",
+        "sent": 461,
+        "received": 119,
+        "lost_failed": 342,
+        "lost_other": 0,
+        "first_after_ms": 2111.846,
+        "max_gap_ms": 2112.468
+      },
+      {
+        "flow": "2-9",
+        "sent": 461,
+        "received": 42,
+        "lost_failed": 419,
+        "lost_other": 0,
+        "first_after_ms": 2635.13,
+        "max_gap_ms": 2635.695
+      },
+      {
+        "flow": "2-10",
+        "sent": 459,
+        "received": 459,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 37.474,
+        "max_gap_ms": 69.636
+      },
+      {
+        "flow": "3-8",
+        "sent": 459,
+        "received": 459,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 37.449,
+        "max_gap_ms": 69.592
+      },
+      {
+        "flow": "3-9",
+        "sent": 459,
+        "received": 459,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 37.481,
+        "max_gap_ms": 69.613
+      },
+      {
+        "flow": "3-10",
+        "sent": 459,
+        "received": 459,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 37.477,
+        "max_gap_ms": 69.612
+      },
+      {
+        "flow": "4-8",
+        "sent": 461,
+        "received": 461,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 37.455,
+        "max_gap_ms": 69.592
+      },
+      {
+        "flow": "4-9",
+        "sent": 461,
+        "received": 13,
+        "lost_failed": 448,
+        "lost_other": 0,
+        "first_after_ms": 2795.58,
+        "max_gap_ms": 2796.143
+      },
+      {
+        "flow": "4-10",
+        "sent": 461,
+        "received": 95,
+        "lost_failed": 366,
+        "lost_other": 0,
+        "first_after_ms": 2310.508,
+        "max_gap_ms": 2311.084
+      }
+    ],
+    "blocked": false
+  },
+  {
+    "run": 3,
+    "failed": 6,
+    "delay_ms": 35.0,
+    "inject": false,
+    "duplicates": 0,
+    "steps": [
+      {
+        "flow": "4-8",
+        "old": 6,
+        "new": 7,
+        "last_old": 328,
+        "required": 0,
+        "missing": 0,
+        "verified": true,
+        "first_new_ms": 38.046,
+        "drain_ms": null
+      },
+      {
+        "flow": "3-8",
+        "old": 6,
+        "new": 5,
+        "last_old": 356,
+        "required": 0,
+        "missing": 0,
+        "verified": true,
+        "first_new_ms": 35.738,
+        "drain_ms": null
+      },
+      {
+        "flow": "3-9",
+        "old": 6,
+        "new": 7,
+        "last_old": 387,
+        "required": 0,
+        "missing": 0,
+        "verified": true,
+        "first_new_ms": 44.985,
+        "drain_ms": null
+      },
+      {
+        "flow": "3-10",
+        "old": 6,
+        "new": 7,
+        "last_old": 405,
+        "required": 0,
+        "missing": 0,
+        "verified": true,
+        "first_new_ms": 35.39,
+        "drain_ms": null
+      }
+    ],
+    "flows": [
+      {
+        "flow": "1-8",
+        "sent": 412,
+        "received": 412,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 40.469,
+        "max_gap_ms": 144.689
+      },
+      {
+        "flow": "1-9",
+        "sent": 412,
+        "received": 412,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 41.598,
+        "max_gap_ms": 144.76
+      },
+      {
+        "flow": "1-10",
+        "sent": 412,
+        "received": 412,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 41.779,
+        "max_gap_ms": 144.718
+      },
+      {
+        "flow": "2-8",
+        "sent": 412,
+        "received": 412,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 41.789,
+        "max_gap_ms": 144.689
+      },
+      {
+        "flow": "2-9",
+        "sent": 412,
+        "received": 412,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 41.606,
+        "max_gap_ms": 144.76
+      },
+      {
+        "flow": "2-10",
+        "sent": 412,
+        "received": 412,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 40.482,
+        "max_gap_ms": 144.719
+      },
+      {
+        "flow": "3-8",
+        "sent": 414,
+        "received": 62,
+        "lost_failed": 352,
+        "lost_other": 0,
+        "first_after_ms": 2304.713,
+        "max_gap_ms": 2305.18
+      },
+      {
+        "flow": "3-9",
+        "sent": 414,
+        "received": 31,
+        "lost_failed": 383,
+        "lost_other": 0,
+        "first_after_ms": 2504.451,
+        "max_gap_ms": 2504.873
+      },
+      {
+        "flow": "3-10",
+        "sent": 414,
+        "received": 13,
+        "lost_failed": 401,
+        "lost_other": 0,
+        "first_after_ms": 2721.287,
+        "max_gap_ms": 2721.726
+      },
+      {
+        "flow": "4-8",
+        "sent": 414,
+        "received": 90,
+        "lost_failed": 324,
+        "lost_other": 0,
+        "first_after_ms": 2145.776,
+        "max_gap_ms": 2146.239
+      },
+      {
+        "flow": "4-9",
+        "sent": 412,
+        "received": 412,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 41.61,
+        "max_gap_ms": 144.76
+      },
+      {
+        "flow": "4-10",
+        "sent": 412,
+        "received": 412,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 41.783,
+        "max_gap_ms": 144.722
+      }
+    ],
+    "blocked": false
+  },
+  {
+    "run": 3,
+    "failed": 7,
+    "delay_ms": 35.0,
+    "inject": false,
+    "duplicates": 0,
+    "steps": [
+      {
+        "flow": "1-9",
+        "old": 5,
+        "new": 6,
+        "last_old": 320,
+        "required": 321,
+        "missing": 0,
+        "verified": true,
+        "first_new_ms": 37.356,
+        "drain_ms": 37.349
+      },
+      {
+        "flow": "2-10",
+        "old": 7,
+        "new": 6,
+        "last_old": 345,
+        "required": 0,
+        "missing": 0,
+        "verified": true,
+        "first_new_ms": 36.729,
+        "drain_ms": null
+      },
+      {
+        "flow": "1-8",
+        "old": 7,
+        "new": 5,
+        "last_old": 373,
+        "required": 0,
+        "missing": 0,
+        "verified": true,
+        "first_new_ms": 35.989,
+        "drain_ms": null
+      }
+    ],
+    "flows": [
+      {
+        "flow": "1-8",
+        "sent": 382,
+        "received": 13,
+        "lost_failed": 369,
+        "lost_other": 0,
+        "first_after_ms": 2445.105,
+        "max_gap_ms": 2445.514
+      },
+      {
+        "flow": "1-9",
+        "sent": 382,
+        "received": 382,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 40.633,
+        "max_gap_ms": 63.771
+      },
+      {
+        "flow": "1-10",
+        "sent": 380,
+        "received": 380,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 40.67,
+        "max_gap_ms": 63.769
+      },
+      {
+        "flow": "2-8",
+        "sent": 380,
+        "received": 380,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 40.681,
+        "max_gap_ms": 65.07
+      },
+      {
+        "flow": "2-9",
+        "sent": 380,
+        "received": 380,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 40.64,
+        "max_gap_ms": 63.761
+      },
+      {
+        "flow": "2-10",
+        "sent": 382,
+        "received": 41,
+        "lost_failed": 341,
+        "lost_other": 0,
+        "first_after_ms": 2285.139,
+        "max_gap_ms": 2285.519
+      },
+      {
+        "flow": "3-8",
+        "sent": 380,
+        "received": 380,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 40.685,
+        "max_gap_ms": 65.07
+      },
+      {
+        "flow": "3-9",
+        "sent": 380,
+        "received": 380,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 40.648,
+        "max_gap_ms": 63.757
+      },
+      {
+        "flow": "3-10",
+        "sent": 380,
+        "received": 380,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 40.675,
+        "max_gap_ms": 63.767
+      },
+      {
+        "flow": "4-8",
+        "sent": 380,
+        "received": 380,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 40.689,
+        "max_gap_ms": 65.069
+      },
+      {
+        "flow": "4-9",
+        "sent": 380,
+        "received": 380,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 40.644,
+        "max_gap_ms": 63.76
+      },
+      {
+        "flow": "4-10",
+        "sent": 380,
+        "received": 380,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 40.673,
+        "max_gap_ms": 63.768
+      }
+    ],
+    "blocked": false
+  },
+  {
+    "run": 3,
+    "failed": 7,
+    "delay_ms": 35.0,
+    "inject": true,
+    "duplicates": 0,
+    "steps": [
+      {
+        "flow": "1-9",
+        "old": 5,
+        "new": 6,
+        "last_old": 358,
+        "required": 359,
+        "missing": 1,
+        "verified": false,
+        "first_new_ms": 38.238,
+        "drain_ms": null
+      }
+    ],
+    "flows": [
+      {
+        "flow": "1-8",
+        "sent": 446,
+        "received": 5,
+        "lost_failed": 441,
+        "lost_other": 0,
+        "first_after_ms": null,
+        "max_gap_ms": 7.067
+      },
+      {
+        "flow": "1-9",
+        "sent": 448,
+        "received": 447,
+        "lost_failed": 0,
+        "lost_other": 1,
+        "first_after_ms": 38.19,
+        "max_gap_ms": 43.342
+      },
+      {
+        "flow": "1-10",
+        "sent": 446,
+        "received": 446,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 38.22,
+        "max_gap_ms": 43.337
+      },
+      {
+        "flow": "2-8",
+        "sent": 446,
+        "received": 446,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 38.231,
+        "max_gap_ms": 43.311
+      },
+      {
+        "flow": "2-9",
+        "sent": 446,
+        "received": 446,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 38.194,
+        "max_gap_ms": 43.342
+      },
+      {
+        "flow": "2-10",
+        "sent": 446,
+        "received": 5,
+        "lost_failed": 441,
+        "lost_other": 0,
+        "first_after_ms": null,
+        "max_gap_ms": 7.043
+      },
+      {
+        "flow": "3-8",
+        "sent": 446,
+        "received": 446,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 38.234,
+        "max_gap_ms": 43.31
+      },
+      {
+        "flow": "3-9",
+        "sent": 446,
+        "received": 446,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 38.201,
+        "max_gap_ms": 43.341
+      },
+      {
+        "flow": "3-10",
+        "sent": 446,
+        "received": 446,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 38.225,
+        "max_gap_ms": 43.335
+      },
+      {
+        "flow": "4-8",
+        "sent": 446,
+        "received": 446,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 38.237,
+        "max_gap_ms": 43.31
+      },
+      {
+        "flow": "4-9",
+        "sent": 446,
+        "received": 446,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 38.198,
+        "max_gap_ms": 43.342
+      },
+      {
+        "flow": "4-10",
+        "sent": 446,
+        "received": 446,
+        "lost_failed": 0,
+        "lost_other": 0,
+        "first_after_ms": 38.223,
+        "max_gap_ms": 43.336
+      }
+    ],
+    "blocked": true
+  }
+]
