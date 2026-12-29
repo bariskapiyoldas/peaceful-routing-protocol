@@ -36,6 +36,8 @@ jobs:
         run: python -m research.summarize_timeline --seed 2027 --cases 1000 --steps 12 --output-dir /tmp/research-tables
       - name: Recompute manuscript results and sensitivity checks
         run: python -m research.verify_paper_results --output-dir /tmp/research-tables
+      - name: Run finite-backlog experiment
+        run: python -m research.queue_experiment --output /tmp/research-tables/queue-experiment.csv
       - name: Archive research tables
         uses: actions/upload-artifact@v4
         with:
