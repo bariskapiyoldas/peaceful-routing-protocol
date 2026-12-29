@@ -34,11 +34,16 @@ jobs:
         run: python draft/check_examples.py
       - name: Generate synthetic research tables
         run: python -m research.summarize_timeline --seed 2027 --cases 1000 --steps 12 --output-dir /tmp/research-tables
+      - name: Recompute manuscript results and sensitivity checks
+        run: python -m research.verify_paper_results --output-dir /tmp/research-tables
       - name: Archive research tables
         uses: actions/upload-artifact@v4
         with:
           name: recovery-research-timeline-csv
-          path: /tmp/research-tables/*.csv
+          path: |
+            /tmp/research-tables/*.csv
+            /tmp/research-tables/verified-results.md
+            /tmp/research-tables/verified-results.json
           if-no-files-found: error
           retention-days: 30
       - name: Epoch verification
