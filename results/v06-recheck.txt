@@ -1,5 +1,0 @@
-three epochs {'safe': True, 'states': 219476, 'completed_states': 80016}
-0 6 {'safe': True, 'states': 28985, 'completed_states': 11392}
-0 5 {'safe': True, 'states': 518211, 'completed_states': 206848}
-0 7 no_drain_wait {'safe': False, 'states': 1082, 'overload': {(1, 5): 115}}
-0 5 ignore_draining {'safe': False, 'states': 33491, 'overload': {(6, 8): 133}}
