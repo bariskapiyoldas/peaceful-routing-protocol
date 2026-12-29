@@ -9,7 +9,7 @@ HERE = Path(__file__).resolve().parent
 
 class ReviewExamples(unittest.TestCase):
     def test_admission_table(self):
-        document = ET.parse(next(HERE.glob("draft-*.xml")))
+        document = ET.parse(HERE / "draft-kapiyoldas-teas-recovery-capacity-00.xml")
         table = document.find(".//section[@anchor='tests']//table")
         self.assertEqual(table.findtext("name"), "Admission with B = 57, N = 20, and C = 100")
         background, incoming, capacity = 95 - 38, 20, 100

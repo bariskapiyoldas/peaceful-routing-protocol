@@ -18,11 +18,11 @@ Status: working notes, not submitted. Updated 2026-12-29.
 ## Protocol versus existing IETF mechanisms
 
 - RFC 8231 already defines stateful PCEP concepts; the draft must show which additional safety state is needed, and why existing state reports/delegation do not suffice.
-- RFC 8232 describes PCE-initiated LSP setup; the draft must distinguish a path-installation command from confirmed old-path resource release.
+- RFC 8281 describes PCE-initiated LSP setup; the draft must distinguish a path-installation command from confirmed old-path resource release.
 - RFC 3209 defines RSVP-TE signaling; the draft must not equate a signaling response with independently verified drain completion.
 - No new PCEP object, TLV, error code, port, or IANA value is proposed until that analysis is complete.
 
-## Decision for next revision
+See [the focused PCEP comparison](pcep-gap-analysis.md) for the architectural decision gate.\n\n## Decision for next revision
 
 Prefer a focused **PCEP extension feasibility analysis** before choosing a new standalone protocol. If existing mechanisms fully address the issue, narrow the document to operational requirements or clarification rather than inventing duplicate protocol semantics.
 
