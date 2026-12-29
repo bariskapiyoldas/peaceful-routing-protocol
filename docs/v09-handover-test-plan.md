@@ -65,3 +65,7 @@ Run `python3 -m unittest tests.test_process_restart -v`.
 ## H08/H10 isolated precursor models
 
 `src/evidence.py` and `tests/test_evidence.py` model operation-specific evidence binding, trusted issuer checks, duplicate release rejection, and fail-closed admission after epoch changes. These are isolated in-memory reference checks, **not** integrated transport, authenticated evidence verification, process partition, external leader election, or production split-brain guarantees. H08 and H10 remain unfulfilled at the process-level acceptance gate.
+
+## H09 coordinator journal precursor
+
+`src/journal.py` and `tests/test_journal.py` introduce a file-backed **intent journal**. An operation written before hardware action remains `PENDING` after object restart; only an explicit independent verification flag may mark `INSTALLED_UNDRAINED`. Duplicate operation IDs with conflicting payloads are rejected. This does **not** implement actual hardware verification, coordinator leader election, atomicity across the journal and a device, or crash injection during writes. H09 full acceptance remains open.
