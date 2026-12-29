@@ -55,3 +55,9 @@ These are validation gaps, not confirmed production vulnerabilities.
 `tests/test_handover_persistence.py` tests file-backed ingress state through endpoint object re-instantiation: pending claim retention, no release from new-path state alone, duplicate command handling after a trusted lab drain, and persistence of a higher promised epoch. These are **endpoint restart simulations**, not OS process-kill tests, coordinator journal recovery, durable hardware acknowledgments, or independent drain evidence. In particular, H03 uses state assertions rather than physical forwarding observations. The H02–H05 full acceptance gates remain unchecked.
 
 Run `python3 -m unittest tests.test_handover_persistence -v`.
+
+## Abrupt ingress-process exit precursor checks
+
+`tests/test_process_restart.py` launches a separate Python subprocess, persists a promised epoch or pending drain claim, then terminates it with `os._exit(17)`. The parent process reloads the state and asserts that old commands remain fenced and outstanding claims remain recorded. This tests **after-successful-write** recovery only: it does not inject termination during a write, simulate power loss, restart a coordinator, or verify hardware state. The H02 and H05 full acceptance gates remain open.
+
+Run `python3 -m unittest tests.test_process_restart -v`.
