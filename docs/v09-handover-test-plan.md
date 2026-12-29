@@ -73,3 +73,7 @@ Run `python3 -m unittest tests.test_process_restart -v`.
 ## Journal fault-injection precursor (H09)
 
 `tests/test_journal_crash.py` uses child-process `os._exit` injection immediately before and after the journal's atomic file replacement. The parent verifies that the pre-replacement crash preserves the old journal, while a post-replacement crash exposes the new operation as `PENDING`, never as confirmed hardware installation. These checks cover process termination at two local filesystem boundaries, **not** storage power-loss durability, concurrent writers, partial hardware updates, or a full multi-coordinator recovery. H09 remains open.
+
+## H10 two-process sequential-delivery precursor
+
+`tests/test_h10_partition.py` runs two distinct coordinator command processes against the same persisted ingress state, in a controlled sequential delivery order. The higher epoch fences the lower epoch's delayed COMMIT and lower PREPARE. **This is not a true concurrent network-partition test**: it does not model races in concurrent file access, leader election, different ingress views, or cross-device admission. H10 remains open pending full multi-process partition tests.
