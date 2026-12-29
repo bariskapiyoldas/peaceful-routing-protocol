@@ -32,5 +32,14 @@ jobs:
           retention-days: 30
       - name: Check draft examples
         run: python draft/check_examples.py
+      - name: Generate synthetic research tables
+        run: python -m research.summarize_timeline --seed 2027 --cases 1000 --steps 12 --output-dir /tmp/research-tables
+      - name: Archive research tables
+        uses: actions/upload-artifact@v4
+        with:
+          name: recovery-research-timeline-csv
+          path: /tmp/research-tables/*.csv
+          if-no-files-found: error
+          retention-days: 30
       - name: Epoch verification
         run: python run.py verify_epoch
