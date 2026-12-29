@@ -61,3 +61,7 @@ Run `python3 -m unittest tests.test_handover_persistence -v`.
 `tests/test_process_restart.py` launches a separate Python subprocess, persists a promised epoch or pending drain claim, then terminates it with `os._exit(17)`. The parent process reloads the state and asserts that old commands remain fenced and outstanding claims remain recorded. This tests **after-successful-write** recovery only: it does not inject termination during a write, simulate power loss, restart a coordinator, or verify hardware state. The H02 and H05 full acceptance gates remain open.
 
 Run `python3 -m unittest tests.test_process_restart -v`.
+
+## H08/H10 isolated precursor models
+
+`src/evidence.py` and `tests/test_evidence.py` model operation-specific evidence binding, trusted issuer checks, duplicate release rejection, and fail-closed admission after epoch changes. These are isolated in-memory reference checks, **not** integrated transport, authenticated evidence verification, process partition, external leader election, or production split-brain guarantees. H08 and H10 remain unfulfilled at the process-level acceptance gate.
