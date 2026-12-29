@@ -4,11 +4,11 @@ PRP is an experimental routing control plane by Barış Kapıyoldaş. Each route
 
 **Latest implemented lab · v0.8** — Ten local processes exchange authenticated control messages. The optional [UDP forwarding experiment](docs/v08.md) uses real loopback datagrams and a user-space relay table. The coordinator waits for the complete old sequence and a delivery on the new path before reusing capacity for a move. The lab does not install kernel routes. Use it only on an isolated host.
 
-**Individual Internet-Draft in preparation (not submitted)** — [Read the text](draft/draft-kapiyoldas-teas-recovery-capacity-00.txt) · [RFCXML source](draft/draft-kapiyoldas-teas-recovery-capacity-00.xml) · [Review notes](draft/README.md). No IETF submission or working group adoption is implied.
+**Published individual Internet-Draft (-00, 29 December 2026)** — [IETF Datatracker](https://datatracker.ietf.org/doc/draft-kapiyoldas-teas-recovery-capacity/) · [Repository text](draft/draft-kapiyoldas-teas-recovery-capacity-00.txt) · [RFCXML source](draft/draft-kapiyoldas-teas-recovery-capacity-00.xml) · [Review notes](draft/README.md). Publication as an Internet-Draft does not imply RFC status, IETF consensus or working-group adoption.
 
 **v0.9 verification plan (not yet implemented or executed)** — [Coordinator handover, crash/restart and split-brain test plan](docs/v09-handover-test-plan.md). This document specifies ten planned scenarios and publication gates; it is not evidence of successful execution. The current in-memory commit model does not implement durable restart recovery. The plan is on `main`.
 
-**Publication scope** — The initial proposed Internet-Draft targets *Informational* status and describes capacity accounting and coordinator-handover safety considerations without defining a new wire protocol. A complete PRP protocol specification, if pursued, will be a separate work item. No IETF submission, TEAS working-group endorsement or RFC status is claimed.
+**Publication scope** — The published individual Internet-Draft targets *Informational* status and describes capacity accounting and coordinator-handover safety considerations without defining a new wire protocol. A complete PRP protocol specification, if pursued, will be a separate work item. The -00 individual Internet-Draft was posted on 29 December 2026; no TEAS working-group endorsement or RFC status is claimed.
 
 ## Run the lab
 
