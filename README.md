@@ -40,7 +40,7 @@ A link carrying 93 Gbit/s could fall to 69 Gbit/s after one demand leaves and an
 
 ## Documentation and evidence
 
-The detailed lab notes are in Turkish. Each experiment can be run independently from the repository root.
+The detailed lab notes are in Turkish. Run the current lab from the repository root. For earlier control-plane experiments, use the corresponding [source snapshot](CHANGELOG.md).
 
 | Version | Method | Evidence |
 | --- | --- | --- |
@@ -50,7 +50,7 @@ The detailed lab notes are in Turkish. Each experiment can be run independently 
 | [0.4](docs/v04.md) | Single transit repair and generation-bound READY | [Five runs](results/v04-run.txt) · [22 tests](results/v04-tests.txt) · [2,751 cases](results/v04-repair.csv) |
 | [0.5](docs/v05.md) | Ordered transfers, partial recovery and replay | [Five runs](results/v05-run.txt) · [29 tests](results/v05-tests.txt) · [2,751 cases](results/v05-recovery.csv) |
 
-Of 2,740 simulated failures affecting at least one flow, 977 allowed full recovery with existing paths pinned. Moving at most one healthy flow raised the count to 1,631. Allowing each healthy flow to move once raised it to 1,931. The model assumes confirmed drain before reuse. The live lab compares proposals only. See [v0.4](https://github.com/bariskapiyoldas/peaceful-routing-protocol/tree/prp-v0.4) to reproduce the earlier control plane.
+Of 2,740 simulated failures affecting at least one flow, 977 allowed full recovery with existing paths pinned. Moving at most one healthy flow raised the count to 1,631. Allowing each healthy flow to move once raised it to 1,931. The model assumes confirmed drain before reuse. The live lab compares proposals only. See [v0.4](https://github.com/bariskapiyoldas/peaceful-routing-protocol/tree/a7c58837d5443fea4d88aadf75a366cac39d8f7a) to reproduce the earlier control plane.
 
 ## Open questions
 

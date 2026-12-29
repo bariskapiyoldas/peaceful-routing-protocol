@@ -4,13 +4,19 @@ The original laboratory working name was UTSR. The repository uses Peaceful Rout
 
 ## 0.5
 
+[Source snapshot](https://github.com/bariskapiyoldas/peaceful-routing-protocol/tree/3818856fd2c3fbdba21036d785834840940f5306)
+
 Wire version 5 includes ordered moves, restorations and outstanding flows in the proposal digest. PARTIAL_MATCH distinguishes agreement on incomplete recovery. The offline verifier independently checks optimal recovered demand and minimum move count within the lab model. No forwarding operations are issued.
 
 ## 0.4
 
+[Source snapshot](https://github.com/bariskapiyoldas/peaceful-routing-protocol/tree/a7c58837d5443fea4d88aadf75a366cac39d8f7a)
+
 Added per-transit contingency plans, constrained backtracking, reduced-membership comparison and an exhaustive reference check. Wire version 4 adds generation identifiers to STATE. All lab processes must use the same version.
 
 ## 0.3
+
+[Source snapshot](https://github.com/bariskapiyoldas/peaceful-routing-protocol/tree/0fb33ac1b95ea7e92069b71bef1bffccb517bc71)
 
 Added separate router processes, neighbor liveness, flooded state and plan comparison. Recorded a delay change, loss of R6 and recovery. MATCH records observed agreement only.
 
