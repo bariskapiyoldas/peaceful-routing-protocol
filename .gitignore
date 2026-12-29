@@ -2,3 +2,4 @@ __pycache__/
 *.pyc
 /events.json
 /results/*.tmp
+/repair.csv

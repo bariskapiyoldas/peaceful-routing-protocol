@@ -1,0 +1,27 @@
+test_bad_start (test_protocol.Check.test_bad_start) ... ok
+test_counterexample (test_protocol.Check.test_counterexample) ... ok
+test_disagree (test_protocol.Check.test_disagree) ... ok
+test_duplicate_missing (test_protocol.Check.test_duplicate_missing) ... ok
+test_order (test_protocol.Check.test_order) ... ok
+test_partial (test_protocol.Check.test_partial) ... ok
+test_stale (test_protocol.Check.test_stale) ... ok
+test_edge_missing (test_repair.TestRepair.test_edge_missing) ... ok
+test_generation (test_repair.TestRepair.test_generation) ... ok
+test_incomplete_witness (test_repair.TestRepair.test_incomplete_witness) ... ok
+test_no_capacity (test_repair.TestRepair.test_no_capacity) ... ok
+test_order (test_repair.TestRepair.test_order) ... ok
+test_precomputed (test_repair.TestRepair.test_precomputed) ... ok
+test_reference (test_repair.TestRepair.test_reference) ... ok
+test_two_down (test_repair.TestRepair.test_two_down) ... ok
+test_graph (test_router.TestRouter.test_graph) ... ok
+test_invalid (test_router.TestRouter.test_invalid) ... ok
+test_metric (test_router.TestRouter.test_metric) ... ok
+test_missing (test_router.TestRouter.test_missing) ... ok
+test_one_way (test_router.TestRouter.test_one_way) ... ok
+test_packets (test_router.TestRouter.test_packets) ... ok
+test_unsafe (test_router.TestRouter.test_unsafe) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 0.237s
+
+OK

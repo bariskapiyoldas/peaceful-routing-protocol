@@ -1,8 +1,9 @@
-"""Loopback-only PRP 0.3 control plane. No kernel route changes."""
+"""Loopback-only PRP 0.4 control plane. No kernel route changes."""
 import json, os, sys, time, socket, select
 from pathlib import Path
 from protocol import R, F, key, snapshot, digest, encode, plan, peak, spines
-from sim import Link, E
+from sim import Link, E, M
+from repair import backup
 TICK=.25
 DEAD=1.25
 HOST='127.0.0.1'
@@ -27,16 +28,52 @@ def valid(i,x):
         if not 0<=v[0]<=10**9 or v[1] not in (5,6,7):return False
     return True
 def solve(db):
-    if set(db)!=set(R):return None
-    l,d,p={},{},{}
-    for i,x in db.items():
-        if sorted(x['up'])!=neighbors(i):return None
-        for j,v in x['links'].items():l[i,int(j)]=Link(*v)
-        for j,(rate,m) in x['flows'].items():d[i,int(j)]=rate;p[i,int(j)]=m
-    if any(p[f] not in spines(f,l) for f in F):return None
-    try:q=plan(l,d,p,True)
-    except ValueError:return None
-    return dict(view=snapshot(l,d,p),paths={key(f):q[f] for f in F},peak=peak(l,d,q))
+    missing = set(R) - set(db)
+    if set(db) - set(R) or len(missing) > 1 or not missing.issubset(M):
+        return None
+    links, demand, current = {}, {}, {}
+    for i, x in db.items():
+        expected = [j for j in neighbors(i) if j in db]
+        if not valid(i, x) or sorted(x['up']) != expected:
+            return None
+        for j, v in x['links'].items():
+            if int(j) in db:
+                links[i, int(j)] = Link(*v)
+        for j, (rate, m) in x['flows'].items():
+            demand[i, int(j)] = rate
+            current[i, int(j)] = m
+    view = snapshot(links, demand, current)
+    if missing:
+        failed = next(iter(missing))
+        result = backup(links, demand, current, failed)
+        if result is None:
+            return None
+        return dict(view=view, failed=failed, **result)
+    if any(current[f] not in spines(f, links) for f in F):
+        return None
+    try:
+        q = plan(links, demand, current, True)
+    except ValueError:
+        return None
+    backups = {str(m): backup(links, demand, current, m) for m in M}
+    return dict(view=view, paths={key(f): q[f] for f in F},
+                peak=peak(links, demand, q), backups=backups)
+
+
+def ballot(proposal, versions):
+    return digest([proposal, sorted(versions.items())])
+
+
+def decision(proposal, versions, received):
+    if proposal is None:
+        return 'HOLD', []
+    h = ballot(proposal, versions)
+    votes = sorted(i for i in versions if received.get(i) == h)
+    if votes != sorted(versions):
+        return 'WAIT', votes
+    return ('REPAIR_MATCH' if 'failed' in proposal else 'MATCH'), votes
+
+
 class Node:
     def __init__(self,folder,i):
         self.folder=folder;self.i=i
@@ -44,13 +81,13 @@ class Node:
         self.run=cfg['run'];self.peers={cfg['ports'][str(j)]:j for j in neighbors(i)}
         self.sock=socket.socket(socket.AF_INET,socket.SOCK_DGRAM)
         self.sock.bind((HOST,cfg['ports'][str(i)]))
-        self.live={};self.records={};self.high={};self.tx=self.rx=0
+        self.last_local=None;self.live={};self.records={};self.high={};self.tx=self.rx=0
     def send(self,msg,skip=None):
         raw=encode(msg)
         for port in self.peers:
             if port!=skip:self.sock.sendto(raw,(HOST,port));self.tx+=1
     def originate(self,kind,payload):
-        msg=[3,self.run,kind,self.i,time.monotonic_ns(),payload]
+        msg=[4,self.run,kind,self.i,time.monotonic_ns(),payload]
         self.send(msg)
         if kind!='HELLO':self.records[kind,self.i]=(time.monotonic(),payload)
     def receive(self):
@@ -61,7 +98,7 @@ class Node:
             if type(packet)!=list:return
             v,run,kind,i,seq,x=packet
         except (ValueError,TypeError,RecursionError):return
-        if v!=3 or run!=self.run or kind not in ('HELLO','STATE','READY'):return
+        if v!=4 or run!=self.run or kind not in ('HELLO','STATE','READY'):return
         if type(i)!=int or i not in R or i==self.i or type(seq)!=int:return
         if not 0<=time.monotonic_ns()-seq<DEAD*1e9:return
         if seq<=self.high.get((kind,i),0):return
@@ -69,7 +106,9 @@ class Node:
             if self.peers[port]!=i:return
             self.live[i]=time.monotonic()
         else:
-            if kind=='STATE' and not valid(i,x):return
+            if kind=='STATE':
+                if type(x)!=list or len(x)!=2 or type(x[0])!=int:return
+                if not 0<x[0]<=seq or not valid(i,x[1]):return
             if kind=='READY' and (not isinstance(x,str) or len(x)!=64):return
             self.records[kind,i]=(time.monotonic(),x)
             self.send([v,run,kind,i,seq,x],port)
@@ -82,17 +121,20 @@ class Node:
         local=json.loads((self.folder/f'input{self.i}.json').read_text())
         local['up']=up
         if not valid(self.i,local):raise ValueError('invalid local fixture')
-        self.originate('STATE',local)
-        db={i:x for (k,i),(t,x) in self.records.items() if k=='STATE'}
-        proposal=solve(db)
-        votes=[]
+        if local != self.last_local:
+            self.generation = time.monotonic_ns()
+            self.last_local = local
+        self.originate('STATE', [self.generation, local])
+        states = {i: x for (k, i), (_, x) in self.records.items() if k == 'STATE'}
+        db = {i: x[1] for i, x in states.items()}
+        versions = {i: x[0] for i, x in states.items()}
+        proposal = solve(db)
         if proposal:
-            h=digest(proposal)
-            self.originate('READY',h)
-            votes=sorted(i for (k,i),(t,x) in self.records.items() if k=='READY' and x==h)
-        status='MATCH' if len(votes)==10 else 'WAIT' if proposal else 'HOLD'
+            self.originate('READY', ballot(proposal, versions))
+        received = {i: x for (k, i), (_, x) in self.records.items() if k == 'READY'}
+        status, votes = decision(proposal, versions, received)
         save(self.folder/f'status{self.i}.json',dict(id=self.i,pid=os.getpid(),at=now,
-            up=up,origins=sorted(db),votes=votes,state=status,proposal=proposal,tx=self.tx,rx=self.rx))
+            versions=versions,up=up,origins=sorted(db),votes=votes,state=status,proposal=proposal,tx=self.tx,rx=self.rx))
     def loop(self):
         deadline=0
         while True:

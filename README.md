@@ -2,7 +2,7 @@
 
 PRP is an experimental routing control plane by Barış Kapıyoldaş. Each router builds a shared view of traffic demands and link measurements, then computes a path proposal locally. The experiment asks whether a router can move traffic safely when another router has yet to leave a congested link.
 
-**Current scope · v0.3** — Ten Python processes exchange UDP messages over loopback on one Linux host. The lab does not install routes or forward application packets. Do not expose the unauthenticated protocol to a production network.
+**Current scope · v0.4** — Ten Python processes exchange UDP messages over loopback on one Linux host. The lab does not install routes or forward application packets. Do not expose the unauthenticated protocol to a production network.
 
 ## Run the lab
 
@@ -10,7 +10,8 @@ From the repository root with Python 3.12 and no external dependencies, run
 
 ```sh
 python3 -m unittest -v
-python3 lab.py --runs 3
+python3 lab.py --runs 5
+python3 verify_repair.py
 ```
 
 Use `python3 lab.py --pause` to inspect each process after startup. The harness prints the temporary directory. Inspect `status1.json` through `status10.json` before pressing Enter. The completed run writes `events.json` in the working directory.
@@ -22,13 +23,16 @@ Four ingress routers reach three destinations through three transit routers. Thi
 ```mermaid
 flowchart TD
     A[HELLO and neighbor expiry] --> B[STATE flooding]
-    B --> C{Complete view?}
+    B --> C{Consistent membership?}
     C -->|No| D[HOLD]
     C -->|Yes| E[Plan largest demands first]
+    C -->|One transit missing| K[Repair affected paths]
+    K -->|No assignment| D
+    K -->|Feasible| G
     E --> F[Check transition capacity]
     F --> G[Exchange READY digests]
-    G --> H{All ten match?}
-    H -->|Yes| I[MATCH]
+    G --> H{All active members match?}
+    H -->|Yes| I[MATCH or REPAIR_MATCH]
     H -->|No| J[WAIT]
 ```
 
@@ -43,8 +47,9 @@ The detailed lab notes are in Turkish. Each experiment can be run independently 
 | [0.1](docs/v01.md) | Six routing policies on simulated traffic | [Summary](results/v01.csv) |
 | [0.2](docs/v02.md) | Partial migration and capacity guard | [Experiment log](results/v02.txt) |
 | [0.3](docs/v03.md) | Neighbor discovery, message format and restart behavior | [Three runs](results/run.txt) · [Tests](results/tests.txt) · [Events](results/events.json) |
+| [0.4](docs/v04.md) | Single transit repair and generation-bound READY | [Five runs](results/v04-run.txt) · [22 tests](results/v04-tests.txt) · [2,751 cases](results/v04-repair.csv) |
 
-The three recorded runs reached MATCH at startup. Increasing R1–R5 delay to 40 ms changed the proposed transit routers for R1–R9 and R4–R9. Stopping R6 put the nine remaining processes into HOLD. Restarting R6 restored the previous proposal. The reported times measure control-plane observations on one host.
+With R6 stopped, nine processes agreed on replacement paths for all four affected demands. With R5 stopped instead, the same fixture had no feasible repair with surviving paths pinned. The nine processes withheld their proposal. These observations refer to a fixed baseline and separate failures. See [v0.3](https://github.com/bariskapiyoldas/peaceful-routing-protocol/tree/prp-v0.3) for the earlier lab.
 
 ## Open questions
 

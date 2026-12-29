@@ -24,13 +24,13 @@ def lab(folder,pause=False):
             try:rows=[json.loads((folder/f'status{i}.json').read_text()) for i in ps]
             except FileNotFoundError:continue
             if any(r['pid']!=ps[r['id']].pid or r['at']<begin or r['state']!=state for r in rows):continue
-            if state=='MATCH':
+            if state in ('MATCH','REPAIR_MATCH'):
                 q=rows[0]['proposal']
-                if any(r['proposal']!=q or r['up']!=neighbors(r['id']) for r in rows):continue
+                if any(r['proposal']!=q or r['up']!=[j for j in neighbors(r['id']) if j in ps] or r['versions']!=rows[0]['versions'] or r['votes']!=sorted(ps) for r in rows):continue
                 if prev and prev['paths']==q['paths']:continue
                 assert q['peak']<=100
             else:
-                if any(6 in r['origins'] or 6 in r['up'] or r['proposal'] for r in rows):continue
+                if any(r['origins']!=sorted(ps) or r['up']!=[j for j in neighbors(r['id']) if j in ps] or r['proposal'] for r in rows):continue
                 q=None
             elapsed=round(time.monotonic()-begin,3)
             events.append(dict(stage=label,seconds=elapsed,routers=rows))
@@ -46,9 +46,19 @@ def lab(folder,pause=False):
         save(path,obj)
         after=wait('delay_R1_R5','MATCH',before)
         assert before['view']!=after['view']
-        stop(6);wait('stop_R6','HOLD')
+        stop(6)
+        repair = wait('stop_R6','REPAIR_MATCH')
+        assert repair['failed']==6 and 6 not in repair['paths'].values()
+        assert after['backups']['6']=={k:repair[k] for k in ('paths','peak')}
         start(6);again=wait('restart_R6','MATCH')
         assert again==after
+        assert events[1]['routers'][0]['versions']['6']!=events[3]['routers'][0]['versions']['6']
+        assert after["backups"]["5"] is None
+        stop(5)
+        wait("stop_R5","HOLD")
+        start(5)
+        restored = wait("restart_R5","MATCH")
+        assert restored==after
         return events
     finally:
         for i in list(ps):stop(i)
