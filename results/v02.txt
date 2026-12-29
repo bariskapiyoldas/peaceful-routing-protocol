@@ -1,0 +1,17 @@
+10 UDP endpoints, 90 READY datagrams verified
+clean 0 644 target_over 0 mixed_risk_only 0 actual_over 0 mean_peak 61.35 ready4 644 moves 1729
+clean 1 644 target_over 0 mixed_risk_only 0 actual_over 0 mean_peak 61.35 ready4 644 moves 1729
+late 0 644 target_over 0 mixed_risk_only 0 actual_over 0 mean_peak 71.18 ready4 13 moves 705
+late 1 644 target_over 0 mixed_risk_only 0 actual_over 0 mean_peak 71.18 ready4 13 moves 705
+loss 0 644 target_over 0 mixed_risk_only 0 actual_over 0 mean_peak 63.98 ready4 337 moves 1472
+loss 1 644 target_over 0 mixed_risk_only 0 actual_over 0 mean_peak 63.98 ready4 337 moves 1472
+mixed 0 644 target_over 0 mixed_risk_only 0 actual_over 0 mean_peak 72.15 ready4 6 moves 598
+mixed 1 644 target_over 0 mixed_risk_only 0 actual_over 0 mean_peak 72.15 ready4 6 moves 598
+clean 0 917 target_over 0 mixed_risk_only 120 actual_over 0 mean_peak 86.73 ready4 917 moves 2426
+clean 1 917 target_over 0 mixed_risk_only 0 actual_over 0 mean_peak 87.36 ready4 917 moves 2288
+late 0 917 target_over 0 mixed_risk_only 120 actual_over 19 mean_peak 93.07 ready4 26 moves 1028
+late 1 917 target_over 0 mixed_risk_only 0 actual_over 0 mean_peak 92.79 ready4 26 moves 976
+loss 0 917 target_over 0 mixed_risk_only 120 actual_over 12 mean_peak 89.03 ready4 454 moves 2052
+loss 1 917 target_over 0 mixed_risk_only 0 actual_over 0 mean_peak 89.23 ready4 454 moves 1939
+mixed 0 917 target_over 0 mixed_risk_only 120 actual_over 17 mean_peak 93.51 ready4 11 moves 878
+mixed 1 917 target_over 0 mixed_risk_only 0 actual_over 0 mean_peak 93.26 ready4 11 moves 833

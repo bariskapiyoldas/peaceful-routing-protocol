@@ -1,0 +1,12 @@
+boot MATCH 10 0.978 s 80
+delay_R1_R5 MATCH 10 0.532 s 83
+stop_R6 HOLD 9 1.371 s None
+restart_R6 MATCH 10 0.583 s 83
+boot MATCH 10 1.085 s 80
+delay_R1_R5 MATCH 10 0.603 s 83
+stop_R6 HOLD 9 1.384 s None
+restart_R6 MATCH 10 0.65 s 83
+boot MATCH 10 1.12 s 80
+delay_R1_R5 MATCH 10 0.753 s 83
+stop_R6 HOLD 9 1.363 s None
+restart_R6 MATCH 10 0.99 s 83
