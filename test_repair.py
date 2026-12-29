@@ -37,7 +37,7 @@ class TestRepair(unittest.TestCase):
 
     def test_no_capacity(self):
         for m in (5,7):
-            self.assertIsNone(solve(fixture(m)))
+            self.assertTrue(solve(fixture(m))['moves'])
             self.assertFalse(possible(*stress(0),m))
 
     def test_generation(self):

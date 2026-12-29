@@ -1,9 +1,9 @@
-"""Loopback-only PRP 0.4 control plane. No kernel route changes."""
+"""Loopback-only PRP 0.5 control plane. No kernel route changes."""
 import json, os, sys, time, socket, select
 from pathlib import Path
 from protocol import R, F, key, snapshot, digest, encode, plan, peak, spines
 from sim import Link, E, M
-from repair import backup
+from recovery import search as backup
 TICK=.25
 DEAD=1.25
 HOST='127.0.0.1'
@@ -46,7 +46,7 @@ def solve(db):
     if missing:
         failed = next(iter(missing))
         result = backup(links, demand, current, failed)
-        if result is None:
+        if result is None or (result['affected'] and not result['restored']):
             return None
         return dict(view=view, failed=failed, **result)
     if any(current[f] not in spines(f, links) for f in F):
@@ -71,6 +71,8 @@ def decision(proposal, versions, received):
     votes = sorted(i for i in versions if received.get(i) == h)
     if votes != sorted(versions):
         return 'WAIT', votes
+    if proposal.get('pending'):
+        return 'PARTIAL_MATCH', votes
     return ('REPAIR_MATCH' if 'failed' in proposal else 'MATCH'), votes
 
 
@@ -87,7 +89,7 @@ class Node:
         for port in self.peers:
             if port!=skip:self.sock.sendto(raw,(HOST,port));self.tx+=1
     def originate(self,kind,payload):
-        msg=[4,self.run,kind,self.i,time.monotonic_ns(),payload]
+        msg=[5,self.run,kind,self.i,time.monotonic_ns(),payload]
         self.send(msg)
         if kind!='HELLO':self.records[kind,self.i]=(time.monotonic(),payload)
     def receive(self):
@@ -98,7 +100,7 @@ class Node:
             if type(packet)!=list:return
             v,run,kind,i,seq,x=packet
         except (ValueError,TypeError,RecursionError):return
-        if v!=4 or run!=self.run or kind not in ('HELLO','STATE','READY'):return
+        if v!=5 or run!=self.run or kind not in ('HELLO','STATE','READY'):return
         if type(i)!=int or i not in R or i==self.i or type(seq)!=int:return
         if not 0<=time.monotonic_ns()-seq<DEAD*1e9:return
         if seq<=self.high.get((kind,i),0):return

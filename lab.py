@@ -24,7 +24,7 @@ def lab(folder,pause=False):
             try:rows=[json.loads((folder/f'status{i}.json').read_text()) for i in ps]
             except FileNotFoundError:continue
             if any(r['pid']!=ps[r['id']].pid or r['at']<begin or r['state']!=state for r in rows):continue
-            if state in ('MATCH','REPAIR_MATCH'):
+            if state in ('MATCH','REPAIR_MATCH','PARTIAL_MATCH'):
                 q=rows[0]['proposal']
                 if any(r['proposal']!=q or r['up']!=[j for j in neighbors(r['id']) if j in ps] or r['versions']!=rows[0]['versions'] or r['votes']!=sorted(ps) for r in rows):continue
                 if prev and prev['paths']==q['paths']:continue
@@ -46,19 +46,18 @@ def lab(folder,pause=False):
         save(path,obj)
         after=wait('delay_R1_R5','MATCH',before)
         assert before['view']!=after['view']
-        stop(6)
-        repair = wait('stop_R6','REPAIR_MATCH')
-        assert repair['failed']==6 and 6 not in repair['paths'].values()
-        assert after['backups']['6']=={k:repair[k] for k in ('paths','peak')}
-        start(6);again=wait('restart_R6','MATCH')
-        assert again==after
-        assert events[1]['routers'][0]['versions']['6']!=events[3]['routers'][0]['versions']['6']
-        assert after["backups"]["5"] is None
-        stop(5)
-        wait("stop_R5","HOLD")
-        start(5)
-        restored = wait("restart_R5","MATCH")
-        assert restored==after
+        for failed, state in [(6,'REPAIR_MATCH'), (5,'PARTIAL_MATCH'), (7,'REPAIR_MATCH')]:
+            expected = after['backups'][str(failed)]
+            generation = events[-1]['routers'][0]['versions'][str(failed)]
+            stop(failed)
+            result = wait(f'stop_R{failed}',state)
+            assert result['failed'] == failed and failed not in result['paths'].values()
+            assert expected == {k: result[k] for k in expected}
+            assert result['restored'] == {5:146, 6:80, 7:56}[failed]
+            start(failed)
+            restored = wait(f'restart_R{failed}','MATCH')
+            assert restored == after
+            assert events[-1]['routers'][0]['versions'][str(failed)] != generation
         return events
     finally:
         for i in list(ps):stop(i)

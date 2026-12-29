@@ -3,3 +3,4 @@ __pycache__/
 /events.json
 /results/*.tmp
 /repair.csv
+/recovery.csv
