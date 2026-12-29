@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rfc xmlns:xi="http://www.w3.org/2001/XInclude" version="3" category="std" submissionType="IETF" docName="draft-kapiyoldas-prp-coordinated-transition-00" ipr="trust200902">
+  <front>
+    <title abbrev="PRP Coordinated Transitions">Requirements for Coordinated Traffic-Engineering Path Transitions</title>
+    <seriesInfo name="Internet-Draft" value="draft-kapiyoldas-prp-coordinated-transition-00"/>
+    <author fullname="Baris Kapiyoldas" initials="B." surname="Kapiyoldas"><organization/></author>
+    <date year="2026" month="December" day="29"/>
+    <area>Routing</area>
+    <workgroup>Internet Engineering Task Force</workgroup>
+    <keyword>traffic engineering</keyword><keyword>path transition</keyword><keyword>capacity accounting</keyword>
+    <abstract><t>This document specifies candidate safety requirements and a conceptual state machine for coordinated traffic-engineering path transitions across coordinator changes. It focuses on preserving outstanding old-path capacity claims until operation-specific release evidence has been reconciled. This initial draft intentionally does not specify interoperable message encodings or request protocol code points. It is an individual work in progress, not an adopted working-group document.</t></abstract>
+  </front>
+  <middle>
+    <section numbered="true" anchor="intro"><name>Introduction</name>
+      <t>Changing a traffic-engineering coordinator can leave path installation and old-path traffic state unresolved. Reusing capacity based only on a new path's apparent activation may exceed a safe admission bound. This document describes candidate requirements for avoiding that error.</t>
+      <t>This document does not define a new IGP or BGP replacement. Its relationship to stateful PCEP and other existing traffic-engineering protocols must be reviewed before selecting an extension mechanism.</t>
+    </section>
+    <section numbered="true" anchor="status"><name>Status and Scope</name>
+      <t>This is an individual Standards Track candidate draft, not a complete interoperable protocol specification. No working-group adoption, consensus, IANA allocation, or implementation interoperability is claimed. The currently published related individual Informational draft is draft-kapiyoldas-teas-recovery-capacity-00.</t>
+    </section>
+    <section numbered="true" anchor="terminology"><name>Terminology</name>
+      <t>Ingress: the node authoritative for a traffic flow's forwarding transition. Coordinator: an entity that proposes a generation and path transitions. Epoch: a totally ordered generation identifier. Operation: a uniquely identified path transition. Outstanding claim: a reservation for capacity potentially still consumed by old-path traffic or an incomplete installation. Release evidence: information supporting retirement of a particular outstanding claim.</t>
+      <t>The key words MUST, MUST NOT, SHOULD, and MAY are used as candidate normative requirements as described in BCP 14, only when they appear in all capitals.</t>
+    </section>
+    <section numbered="true" anchor="model"><name>Conceptual State Model</name>
+      <t>Each ingress maintains its highest accepted epoch, its active path bindings, and an outstanding-claim set. For each transition, the claim set is updated before any admission decision may depend on freed capacity. A successor coordinator reconciles relevant ingress reports before issuing dependent transitions.</t>
+      <t>Conceptual transition sequence: prepare a higher epoch; persist the fencing promise; report current and unresolved state; authorize a uniquely identified operation; record installation and old-path claims; verify operation-bound release evidence; and retire only the matching claim.</t>
+      <t>Crash-consistent journal ordering, hardware confirmation, and leader election are not specified in this revision.</t>
+    </section>
+    <section numbered="true" anchor="requirements"><name>Candidate Safety Requirements</name>
+      <ol>
+        <li>An ingress MUST NOT apply an operation belonging to an epoch older than its durably accepted epoch.</li>
+        <li>A coordinator MUST NOT interpret a missing ingress report as proof that no outstanding capacity claim exists.</li>
+        <li>Installation of a new path MUST NOT, by itself, release the old-path capacity claim.</li>
+        <li>Release evidence MUST identify the epoch, operation, flow, and old-path instance to which it applies. Evidence from an earlier operation MUST NOT release a later claim.</li>
+        <li>Replayed or duplicate operation commands MUST NOT apply the same transition twice or erase unresolved claims.</li>
+        <li>When coordination ownership or evidence is ambiguous, dependent admission MUST remain blocked unless a separately justified conservative bound permits it.</li>
+      </ol>
+      <t>These requirements are design targets. The existing experimental implementation does not yet satisfy all of them.</t>
+    </section>
+    <section numbered="true" anchor="messages"><name>Candidate Protocol Exchanges</name>
+      <t>PREPARE requests epoch fencing. PROMISE returns persisted epoch and outstanding claims. COMMIT requests a transition. ACK_PENDING indicates acceptance without implying capacity release. DRAIN_EVIDENCE supplies operation-bound release evidence. DONE acknowledges completion after validation. These are conceptual exchanges, not wire messages defined by this document.</t>
+      <t>Future revisions must specify encoding, errors, versioning, transport, session handling, replay windows, and compatibility with existing PCEP objects before an interoperability claim is possible.</t>
+    </section>
+    <section numbered="true" anchor="failure"><name>Failure and Recovery</name>
+      <t>Recovery must distinguish an accepted operation from hardware completion and must not equate forwarding-path activation with the absence of old-path traffic. A restarted coordinator must reconcile pending installation and drain claims. Partitioned coordinators must not independently authorize conflicting admissions. The full process-level crash, partition, and stale-evidence verification campaign remains incomplete.</t>
+    </section>
+    <section numbered="true" anchor="security"><name>Security Considerations</name>
+      <t>Forged promises, stale release evidence, replayed commits, compromised coordinators, and denial-of-service against reconciliation can invalidate admission safety. A future protocol specification must require mutual authentication, role authorization, integrity, replay resistance, and appropriate confidentiality. No new deployment security properties are asserted by this document.</t>
+    </section>
+    <section numbered="true" anchor="iana"><name>IANA Considerations</name>
+      <t>This document requests no IANA actions. No message type, protocol number, port, or registry value is allocated or proposed in this revision.</t>
+    </section>
+    <section numbered="true" anchor="open"><name>Open Issues Before Standards Track Advancement</name>
+      <ul>
+        <li>Decide whether the mechanism should be expressed as PCEP extensions rather than a standalone protocol.</li>
+        <li>Specify an interoperable encoding, authenticated transport, and error handling.</li>
+        <li>Specify operation identifiers and independently verifiable release evidence.</li>
+        <li>Implement durable coordinator recovery and test H01-H10, including negative controls.</li>
+        <li>Document implementation interoperability, operational management, and a threat analysis.</li>
+      </ul>
+    </section>
+  </middle>
+  <back>
+    <references><name>Normative References</name>
+      <reference anchor="RFC2119" target="https://www.rfc-editor.org/info/rfc2119"><front><title>Key words for use in RFCs to Indicate Requirement Levels</title><author initials="S." surname="Bradner" fullname="Scott Bradner"/><date year="1997" month="March"/></front><seriesInfo name="RFC" value="2119"/></reference>
+      <reference anchor="RFC8174" target="https://www.rfc-editor.org/info/rfc8174"><front><title>Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words</title><author initials="B." surname="Leiba" fullname="Barry Leiba"/><date year="2017" month="May"/></front><seriesInfo name="RFC" value="8174"/></reference>
+    </references>
+    <references><name>Informative References</name>
+      <reference anchor="RFC8231" target="https://www.rfc-editor.org/info/rfc8231"><front><title>Path Computation Element Communication Protocol (PCEP) Extensions for Stateful PCE</title><author initials="E." surname="Crabbe" fullname="Emil Crabbe"/><date year="2017" month="September"/></front><seriesInfo name="RFC" value="8231"/></reference>
+    </references>
+  </back>
+</rfc>
