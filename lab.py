@@ -1,19 +1,33 @@
 """Launch isolated OS processes. Test harness never distributes a plan."""
 from router import *
+from sim import I
+from commit import ingress
+from transport import store
+from execute_lab import execute
 from protocol import stress
 import tempfile,secrets,subprocess,argparse
-def lab(folder,pause=False):
+def lab(folder,pause=False,down=None):
     sockets=[socket.socket(socket.AF_INET,socket.SOCK_DGRAM) for i in R]
     for s in sockets:s.bind((HOST,0))
-    save(folder/'network.json',dict(run=secrets.token_hex(8),ports={i:s.getsockname()[1] for i,s in zip(R,sockets)}))
+    coord=socket.socket(socket.AF_INET,socket.SOCK_DGRAM)
+    coord.bind((HOST,0))
+    cfg=dict(run=secrets.token_hex(8),ports={i:s.getsockname()[1] for i,s in zip(R,sockets)},
+             coord=coord.getsockname()[1])
+    save(folder/'network.json',cfg)
+    group=secrets.token_hex(32)
+    keys={i:secrets.token_bytes(32) for i in I}
     for s in sockets:s.close()
     l,d,p=stress(0)
     for i in R:
         save(folder/f'input{i}.json',dict(links={str(b):v for (a,b),v in l.items() if a==i},
             flows={str(b):[v,p[a,b]] for (a,b),v in d.items() if a==i}))
+    for i in I:
+        store(folder/f'ingress-{i}.json',ingress(i,p))
     ps={};events=[]
     def start(i):
-        ps[i]=subprocess.Popen([sys.executable,str(Path(__file__).with_name('router.py')),str(folder),str(i)])
+        env=dict(os.environ,PRP_GROUP=group)
+        if i in I:env['PRP_INGRESS']=keys[i].hex()
+        ps[i]=subprocess.Popen([sys.executable,str(Path(__file__).with_name('router.py')),str(folder),str(i)],env=env)
     def stop(i):
         proc=ps.pop(i);proc.terminate();proc.wait(timeout=4)
     def wait(label,state,prev=None):
@@ -47,6 +61,7 @@ def lab(folder,pause=False):
         after=wait('delay_R1_R5','MATCH',before)
         assert before['view']!=after['view']
         for failed, state in [(6,'REPAIR_MATCH'), (5,'PARTIAL_MATCH'), (7,'REPAIR_MATCH')]:
+            if down and down!=failed:continue
             expected = after['backups'][str(failed)]
             generation = events[-1]['routers'][0]['versions'][str(failed)]
             stop(failed)
@@ -54,18 +69,25 @@ def lab(folder,pause=False):
             assert result['failed'] == failed and failed not in result['paths'].values()
             assert expected == {k: result[k] for k in expected}
             assert result['restored'] == {5:146, 6:80, 7:56}[failed]
+            if down:
+                row=events[-1]['routers'][0]
+                versions={int(k):v for k,v in row['versions'].items()}
+                execute(coord,cfg,keys,folder,ballot(result,versions),result,(l,d,p))
+                return events
             start(failed)
             restored = wait(f'restart_R{failed}','MATCH')
             assert restored == after
             assert events[-1]['routers'][0]['versions'][str(failed)] != generation
         return events
     finally:
+        coord.close()
         for i in list(ps):stop(i)
 if __name__=='__main__':
     if not __debug__:raise RuntimeError('disable optimization')
     ap=argparse.ArgumentParser();ap.add_argument('--pause',action='store_true')
+    ap.add_argument('--execute',type=int,choices=[5,6,7])
     ap.add_argument('--runs',type=int,default=1);args=ap.parse_args()
     runs=[]
     for _ in range(args.runs):
-        with tempfile.TemporaryDirectory() as folder:runs.append(lab(Path(folder),args.pause))
+        with tempfile.TemporaryDirectory() as folder:runs.append(lab(Path(folder),args.pause,args.execute))
     save(Path('events.json'),runs)

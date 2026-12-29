@@ -1,7 +1,8 @@
-"""Loopback-only PRP 0.5 control plane. No kernel route changes."""
+"""Loopback-only PRP transport preview control plane. No kernel route changes."""
 import json, os, sys, time, socket, select
 from pathlib import Path
 from protocol import R, F, key, snapshot, digest, encode, plan, peak, spines
+from transport import seal, unseal, Endpoint
 from sim import Link, E, M
 from recovery import search as backup
 TICK=.25
@@ -81,26 +82,38 @@ class Node:
         self.folder=folder;self.i=i
         cfg=json.loads((folder/'network.json').read_text())
         self.run=cfg['run'];self.peers={cfg['ports'][str(j)]:j for j in neighbors(i)}
+        self.group=bytes.fromhex(os.environ.pop('PRP_GROUP'))
+        self.coord=cfg['coord']
+        self.endpoint=None
+        if i in range(1,5):
+            self.endpoint=Endpoint(folder,i,self.run,bytes.fromhex(os.environ.pop('PRP_INGRESS')))
         self.sock=socket.socket(socket.AF_INET,socket.SOCK_DGRAM)
         self.sock.bind((HOST,cfg['ports'][str(i)]))
         self.last_local=None;self.live={};self.records={};self.high={};self.tx=self.rx=0
     def send(self,msg,skip=None):
-        raw=encode(msg)
+        raw=seal(self.group,b'PRP/control/',encode(msg))
         for port in self.peers:
             if port!=skip:self.sock.sendto(raw,(HOST,port));self.tx+=1
     def originate(self,kind,payload):
-        msg=[5,self.run,kind,self.i,time.monotonic_ns(),payload]
+        msg=[6,self.run,kind,self.i,time.monotonic_ns(),payload]
         self.send(msg)
         if kind!='HELLO':self.records[kind,self.i]=(time.monotonic(),payload)
     def receive(self):
-        raw,(host,port)=self.sock.recvfrom(4096)
-        if host!=HOST or port not in self.peers:return
+        raw,(host,port)=self.sock.recvfrom(4097)
+        if host!=HOST:return
+        if port==self.coord and self.endpoint:
+            reply=self.endpoint.accept(raw)
+            if reply:self.sock.sendto(reply,(host,port))
+            return
+        if port not in self.peers:return
+        raw=unseal(self.group,b'PRP/control/',raw)
+        if raw is None:return
         try:
             packet=json.loads(raw)
             if type(packet)!=list:return
             v,run,kind,i,seq,x=packet
         except (ValueError,TypeError,RecursionError):return
-        if v!=5 or run!=self.run or kind not in ('HELLO','STATE','READY'):return
+        if v!=6 or run!=self.run or kind not in ('HELLO','STATE','READY'):return
         if type(i)!=int or i not in R or i==self.i or type(seq)!=int:return
         if not 0<=time.monotonic_ns()-seq<DEAD*1e9:return
         if seq<=self.high.get((kind,i),0):return
@@ -135,6 +148,9 @@ class Node:
             self.originate('READY', ballot(proposal, versions))
         received = {i: x for (k, i), (_, x) in self.records.items() if k == 'READY'}
         status, votes = decision(proposal, versions, received)
+        if self.endpoint:
+            self.endpoint.binding=ballot(proposal,versions) if proposal else None
+            self.endpoint.proposal=proposal if status in ('REPAIR_MATCH','PARTIAL_MATCH') else None
         save(self.folder/f'status{self.i}.json',dict(id=self.i,pid=os.getpid(),at=now,
             versions=versions,up=up,origins=sorted(db),votes=votes,state=status,proposal=proposal,tx=self.tx,rx=self.rx))
     def loop(self):

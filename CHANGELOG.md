@@ -2,6 +2,10 @@
 
 The original laboratory working name was UTSR. The repository uses Peaceful Routing Protocol (PRP) throughout. Earlier results refer to the same experiments. The topology has 21 directed links, correcting the count of 18 in early notes.
 
+## 0.7
+
+The loopback lab adds authenticated UDP control and execution messages, per-ingress state files, a synthetic drain signal and a two-plan counterexample. Wire version 6 is incompatible with the previous lab. See [implementation limits](docs/v07.md).
+
 ## 0.6
 
 Added a model of plan execution: unique epochs, promises from every ingress, one step at a time and no capacity release before drain confirmation. An exhaustive message-interleaving check covers small recovery cases. Not wired into the UDP daemon; wire version remains 5.

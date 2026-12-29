@@ -1,0 +1,20 @@
+boot MATCH 10 1.24 s 80
+delay_R1_R5 MATCH 10 0.683 s 83
+stop_R7 REPAIR_MATCH 9 1.634 s 93
+execution 7 promises 4 done 3 withheld 3 peak 95 pending []
+boot MATCH 10 1.144 s 80
+delay_R1_R5 MATCH 10 0.746 s 83
+stop_R5 PARTIAL_MATCH 9 1.825 s 100
+execution 5 promises 4 done 6 withheld 6 peak 100 pending ['1-10']
+boot MATCH 10 1.158 s 80
+delay_R1_R5 MATCH 10 0.513 s 83
+stop_R6 REPAIR_MATCH 9 1.961 s 95
+execution 6 promises 4 done 4 withheld 4 peak 95 pending []
+boot MATCH 10 1.205 s 80
+delay_R1_R5 MATCH 10 0.605 s 83
+stop_R6 REPAIR_MATCH 9 1.947 s 95
+restart_R6 MATCH 10 0.952 s 83
+stop_R5 PARTIAL_MATCH 9 1.843 s 100
+restart_R5 MATCH 10 0.899 s 83
+stop_R7 REPAIR_MATCH 9 1.908 s 93
+restart_R7 MATCH 10 0.922 s 83
