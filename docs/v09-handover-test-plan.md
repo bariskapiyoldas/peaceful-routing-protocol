@@ -1,6 +1,6 @@
 # PRP v0.9 — Coordinator handover and restart verification
 
-Status: test design; **not executed**. Research branch only. No Datatracker submission.
+Status: full H01–H10 process-level test campaign **not executed**. Model-level regression tests for selected fencing and reconciliation cases are maintained separately. The individual -00 Internet-Draft was posted on 29 December 2026; this plan is not a submitted IETF document.
 
 ## Hypothesis
 A successor must not admit dependent traffic until all relevant ingress devices have durably fenced the predecessor and unresolved installation/drain claims have been reconciled. Merely observing the selected new path is insufficient.
@@ -29,7 +29,7 @@ A successor must not admit dependent traffic until all relevant ingress devices 
 - Produce machine-readable trace, seeds, environment, pass/fail summary, and negative controls. Do not claim physical queue-drain guarantees from loopback packet observations.
 
 ## Important model gaps (verified against main commit.py)
-1. `Ingress` is an in-memory NamedTuple; durable storage and recovery are not implemented in that model.
+1. `Ingress` in `src/commit.py` is an in-memory NamedTuple; durable storage and recovery are not implemented in that model. The separate transport lab has file-backed ingress state; this does not establish full crash-safe coordinator handover.
 2. `on_commit` uses the highest applied step index but does not persist an operation payload fingerprint for idempotency across restart.
 3. `on_drained` is driven by trusted positive evidence in the model; independent cross-device drain evidence is not implemented.
 4. `verify_commit.py` explores message interleavings, not actual coordinator process crash/restart.
@@ -45,3 +45,7 @@ These are validation gaps, not confirmed production vulnerabilities.
 - [ ] Seek technical feedback from TEAS/PCE contributors; distinguish informal review from WG adoption.
 - [ ] Verify RFCXML rendering, idnits, references and submission metadata.
 - [ ] Explicit author approval **before** any Datatracker submission.
+
+## Model-level precursor checks
+
+`tests/test_handover_model.py` exercises selected H01, H06 and H07 invariants in the existing deterministic ingress model. These are **not** process-kill, durable-restart, partition or packet-drain tests and do not satisfy the H01–H10 publication gate. Run `python3 -m unittest tests.test_handover_model -v` from the repository root.
