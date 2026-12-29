@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rfc xmlns:xi="http://www.w3.org/2001/XInclude" version="3" submissionType="IETF" category="info" ipr="trust200902" docName="draft-kapiyoldas-teas-recovery-capacity-01" tocInclude="true">
+<front>
+<title abbrev="Capacity Reuse During Recovery">Reusing Link Capacity after a Change of Traffic Engineering Coordinator</title>
+<author fullname="Barış Kapıyoldaş" asciiFullname="Baris Kapiyoldas" initials="B." surname="Kapıyoldaş" asciiSurname="Kapiyoldas">
+<organization>Independent</organization>
+<address><email>kapiyoldas.baris@gmail.com</email></address>
+</author>
+<date year="2026" month="December" day="29"/>
+<area>rtg</area>
+<keyword>traffic engineering</keyword><keyword>recovery</keyword>
+<abstract><t>A traffic engineering coordinator can fail after an ingress has switched a flow but before traffic has drained from its old path. A successor may observe the new selected path while an earlier action can still contribute load to the old resource, or while an earlier command remains unresolved. This document presents a conservative accounting model and implementation test cases for deciding when an old-path capacity claim may be reduced. It discusses how the question relates to existing stateful PCEP and recovery-admission work. It defines no protocol extensions and does not claim that a selected-path report alone proves downstream drain.</t></abstract>
+</front>
+<middle>
+<section anchor="intro"><name>Introduction</name>
+<t>Consider a link with a capacity of 100 Gbit/s. An operator plans to move 38 Gbit/s off a link carrying 95 Gbit/s and then restore 20 Gbit/s onto that link. The final load is 77 Gbit/s. If the second operation takes effect before the first has removed the old load, the offered load can reach 115 Gbit/s.</t>
+<t>A coordinator that retains its execution history can wait for the first operation to complete. A replacement coordinator faces two separate questions. Which earlier instructions can still change forwarding? Which earlier paths can still consume capacity? A report of the currently selected path alone need not answer either question.</t>
+<t>This document considers one administrative domain with explicit paths, bounded traffic demands, and a known set of ingress nodes. A coordinator orders operations that compete for the same resources. Path computation may be distributed. The coordinator is a logical role. Its election is outside the scope of this document.</t>
+<t>The examples assume a fixed topology after one failure, fixed capacity and demand bounds throughout recovery, and one writer per ingress. An independent protection action, a second failure, or a change to the traffic envelope calls for renewed accounting. The examples concern offered load. They make no guarantees about packet delay, loss, or forwarding loops.</t>
+</section>
+<section anchor="terms"><name>Terminology</name>
+<dl>
+<dt>Demand</dt><dd>A set of packets with an identified ingress and a specified upper bound on the rate offered to a resource over the accounting interval.</dd>
+<dt>Generation</dt><dd>A persistently ordered identifier for a coordinator's authority over a set of demands. An ingress that promises a generation rejects commands from earlier generations.</dd>
+<dt>Outstanding load</dt><dd>A conservative bound on traffic that may still reach a resource under an earlier forwarding action, including traffic already admitted to a queue.</dd>
+<dt>Drain evidence</dt><dd>Information that bounds the remaining contribution of an identified earlier action on a specified resource. The bound can be zero.</dd>
+</dl>
+</section>
+<section anchor="existing"><name>Relationship to Existing Work</name>
+<t>The Resource Reservation Protocol extensions for traffic engineering (RSVP-TE) support make-before-break rerouting and resource sharing on links common to two paths of the same tunnel <xref target="RFC3209"/>.</t>
+<t>The Path Computation Element Communication Protocol (PCEP) already provides mechanisms for a Path Computation Client to delegate control of a Label Switched Path (LSP) to a Path Computation Element (PCE), withdraw delegation and report LSP state <xref target="RFC8231"/>. Synchronization optimizations are described in <xref target="RFC8232"/>. A deployment can use these procedures to establish authority and reconstruct LSP state. The question here is what a report implies about work already accepted by a device and packets already admitted downstream. The delayed-command example is a generic test of authority enforcement. It does not assume that PCEP permits updates from a former delegate.</t>
+<t>Conditional recovery admission <xref target="I-D.zhao-pce-recovery-admission"/> already addresses peak consumption during overlapping operations, explicit retention of uncertain capacity claims, admission epochs, and reconciliation of admission context after restart. In particular, its accounting model retains active or uncertain claims until resource occupation is confirmed absent or reconciled into the current resource baseline. This document does not propose to replace those mechanisms. Instead, it examines a narrower operational question: what evidence can justify reducing an earlier path's contribution when a forwarding change has been reported but traffic previously admitted to the old path may still reach a resource? Its two-history example tests whether a selected-path report alone distinguishes safe from unsafe reuse. Whether this question warrants standalone guidance or belongs in existing PCE work requires further review.</t>
+<t>SWAN <xref target="SWAN"/> uses spare link capacity to tolerate uncertainty in the order of network updates. A deployment with sufficient headroom to accommodate all permitted orders may avoid the dependency discussed here. The examples below address the case in which a later step needs capacity previously occupied by an earlier step.</t>
+</section>
+<section anchor="account"><name>Accounting for a Transition</name>
+<t>For a resource e, let C be its usable capacity. Let B bound the background and continuing load, excluding the old and new contributions under consideration. Let O bound outstanding old load and N bound incremental new load. All quantities refer to the same resource, direction, traffic class, and accounting interval. A conservative admission test is</t>
+<artwork type="ascii-art"><![CDATA[
+                    B + O + N <= C
+]]></artwork>
+<t>Apply the test on each affected resource for every interval of the accounting duration during which contributions could overlap, including intervals that straddle a switch. Include in O the additional load from actions still capable of taking effect, even if currently invisible in forwarding. If these contributions cannot be bounded, defer dependent operations. Serialize the check and reservation with competing admissions, and repeat the check if the underlying bounds change.</t>
+<t>A backlog in bytes is not a rate. For example, given at most Q bytes left to arrive, no further injections and an enforced peak rate R in bits per second, the average residual rate over any future interval of T seconds is at most min(R, 8Q/T). This assumes a single traversal and no duplication. An interval beginning before the observation also needs its earlier traffic counted. A bound over T seconds alone does not preclude shorter bursts or buffer overflow.</t>
+<t>The sum is sufficient for the stated rate bounds. It can overestimate the peak when two contributions cannot occur together. A resource already charged in B is not charged again in O or N. If a demand has a common enforced bound across both paths on a shared link, accounting can instead use a justified joint bound. A spare-capacity calculation based on instantaneous utilization alone may miss queued traffic and unexecuted instructions.</t>
+<t>In the example in <xref target="intro"/>, B is 57 and N is 20, in Gbit/s. The second operation fits once O is at most 23 Gbit/s. A system that can establish only a binary drain indication retains the full 38 Gbit/s until it establishes that O is zero. This distinction permits an implementation to use a tighter bound when available.</t>
+</section>
+<section anchor="handover"><name>Coordinator Handover</name>
+<section><name>Establishing a Cut in Command History</name>
+<t>One conservative procedure identifies every ingress that can affect a protected resource. Each ingress records the new generation durably before reporting its local state. Processing an earlier instruction and accepting a new generation are serialized at that ingress. A command already accepted but awaiting hardware completion is included as an unresolved action. A command arriving after the cut is rejected if it belongs to an earlier generation.</t>
+<t>The replacement waits for one consistent report from each relevant ingress for the same generation and membership. A report identifies the ingress, the generation, the operation identifier, active forwarding, pending installation, and outstanding old-path claims. The collection is not an atomic snapshot. Until the last ingress responds, an earlier operation can still be accepted at an ingress that has yet to promise. That ingress includes the action in its report. After promising, each ingress preserves the reported bounds until the successor accounts for any change. Conflicting reports for one ingress require reconciliation. Repeated reports from one ingress cannot substitute for a missing ingress. If a report is missing, this conservative procedure blocks dependent operations. An alternative is to reserve an independently established upper bound for every unresolved action.</t>
+<t>Each generation is bound to a single execution context. An operation identifier includes a generation and a step number. A retry with the same identifier and different content is an error. A duplicate with identical content can return the recorded outcome without applying the change again.</t>
+</section>
+<section><name>Reconstructing Resource Claims</name>
+<t>The successor accounts for the union of active allocations and unresolved contributions using the accounting basis in <xref target="account"/>. It retains claims that could survive a coordinator restart, even if the old coordinator never received a reply. A missing or inconsistent journal calls for reconciliation with the forwarding system before dependent steps proceed.</t>
+<t>The coordinator reserves the next path before initiating a switch. After the switch it retains the old claim until evidence permits reduction. It records the outcome before authorizing an operation dependent on that reduction. A timeout can trigger a query or a retry. Passage of a control-message timeout alone provides no bound on outstanding load.</t>
+</section>
+<section><name>Interpreting Drain Evidence</name>
+<t>Evidence identifies the ingress, original operation, demand, old path, affected resources, and observation interval. A successor can validate evidence for a predecessor's operation against an outstanding claim. It cannot use that evidence for a later use of the same path. A report that a new path is active does not by itself establish when the last previously admitted packet leaves a downstream queue.</t>
+<t>For example, an ingress could establish that it has stopped admitting packets to the old path. If a deployment also enforces a maximum residence time across the relevant links and queues, an observer could wait that bound after receiving the indication, accounting for clock and measurement uncertainty. The bound must cover protection paths, buffering and any further replication. In an environment without such a bound, silence or a single zero counter delta is insufficient.</t>
+</section>
+</section>
+<section anchor="tests"><name>Implementation Test Cases</name>
+<section><name>Delayed Command from a Prior Generation</name>
+<t>Two ingresses each have a 40 Gbit/s demand to restore. Two candidate links each have 100 Gbit/s of capacity. The first carries 30 Gbit/s of background traffic and the second carries none. Either assignment that places one demand on each link is feasible.</t>
+<t>The earlier coordinator instructs ingress A to use the first link. Delay that instruction. A replacement obtains promises from both ingresses and assigns ingress B to the first link. Now deliver the old instruction to A. If A rejects it, the first link carries 70 Gbit/s. If A has forgotten its promise and accepts it, the first link can receive 110 Gbit/s. The test requires two different feasible assignments. Repeating an identical plan can hide the fault.</t>
+</section>
+<section><name>Same Selected Path, Different Decisions</name>
+<t>Replay the example in <xref target="intro"/> twice with the same reported active path. In one run the last old packet has left the resource. In the other run an old queue can still supply 38 Gbit/s over the interval. With only the selected path visible, a successor cannot distinguish the runs. It retains the larger bound in both. With independent evidence, the following decisions are possible. All rates are in Gbit/s.</t>
+<table><name>Admission with B = 57, N = 20, and C = 100</name>
+<thead><tr><th>Evidence for O</th><th>Bound on total</th><th>Decision</th></tr></thead>
+<tbody>
+<tr><td>Only original bound of 38</td><td>115</td><td>Defer</td></tr>
+<tr><td>Reduced to 24</td><td>101</td><td>Defer</td></tr>
+<tr><td>Reduced to 23</td><td>100</td><td>Admit</td></tr>
+<tr><td>Drained to zero</td><td>77</td><td>Admit</td></tr>
+</tbody></table>
+<t>Repeat with a command accepted before transfer but scheduled to install later. Even an empty queue at transfer cannot rule out future injection. Cancel the installation with confirmation or include its possible load before repeating the test.</t>
+</section>
+<section><name>Switch Acknowledged before Drain</name>
+<t>Use the loads in <xref target="intro"/>. Delay the drain indication beyond a retry interval. Confirm that a duplicate switch request does not release the claim. Replace the coordinator after the switch but before drain. Check that the recovered account retains the old contribution. Deliver evidence for an unrelated step and verify that the claim remains. Finally deliver valid evidence and re-evaluate the admission test. Completion of an earlier operation cannot acknowledge a step in the new generation. Reuse the same path in a later operation and replay the earlier evidence to check this distinction.</t>
+</section>
+<section><name>Missing Ingress and Restart</name>
+<t>Withhold a report from one ingress. Deliver a duplicate from another. Verify that the dependent operation remains blocked under the all-ingress procedure. Restart an ingress after recording a promise and before replying. Verify that it still rejects a delayed earlier instruction. Repeat with an outstanding old-path claim and verify that the claim survives the restart.</t>
+</section>
+</section>
+<section><name>Implementation Experience</name>
+<t>The Peaceful Routing Protocol (PRP) research prototype models the procedure with four ingress nodes, three transit nodes and three destinations. In the delayed-command test, one coordinator selected the opposite assignment to its predecessor. The model yielded 70 Gbit/s with the recorded generation intact and 110 Gbit/s when the test deliberately discarded one ingress promise. This result is a constructed example. It does not establish how frequently this condition occurs.</t>
+<t>In a separate experiment on one host, ten control processes and a user-space datagram relay harness exercised a single plan per run. In three of twelve runs the harness deliberately withheld one old-path datagram. All three recorded delivery on the new path, but the missing sequence number prevented confirmation of the old sequence and blocked the next step. A missing datagram could have been lost permanently. This illustrates the cost of conservative blocking and does not demonstrate continuing link use.</t>
+<t>The harness assumes a finite, nonduplicated packet sequence and a fixed relay path. It uses a binary completion test. The partial bounds in <xref target="tests"/> are analytical examples. The experiment neither programmed router hardware nor transferred control between running coordinators. The modeled rates are not measured throughput.</t>
+</section>
+<section><name>Operational Considerations</name>
+<t>Requiring every relevant ingress to respond reduces availability during partitions. Restricting the set of participants requires proof that omitted nodes cannot add traffic to the protected resources. Removing a router from a control-plane membership list alone does not provide this proof. Operators benefit from a record of blocked demands, the resource and claim preventing each change, and the age and source of the last observation.</t>
+<t>Open questions include which existing reports identify residual load at the necessary granularity, how to express evidence across a change in path identifiers, and which enforcement mechanisms provide a usable residence-time bound.</t>
+</section>
+<section><name>Security Considerations</name>
+<t>A forged completion report can release capacity prematurely. A forged promise or a false generation change can block recovery. Deployments need authenticated and authorized participants, integrity and replay protection, and durable state protected against rollback. Authentication of a report does not establish the accuracy of a measurement. A shared group key alone cannot distinguish a malicious group member from another member. A compromised ingress, an unbounded source or an untrusted observer can invalidate the accounting assumptions. Path and demand information may expose sensitive topology and utilization data and warrants confidentiality protections.</t>
+</section>
+<section><name>IANA Considerations</name><t>This document has no IANA actions.</t></section>
+</middle>
+<back><references><name>Informative References</name>
+<reference anchor="RFC3209"><front><title>RSVP-TE: Extensions to RSVP for LSP Tunnels</title><author initials="D." surname="Awduche"/><author initials="L." surname="Berger"/><author initials="D." surname="Gan"/><author initials="T." surname="Li"/><author initials="V." surname="Srinivasan"/><author initials="G." surname="Swallow"/><date year="2001" month="December"/></front><seriesInfo name="RFC" value="3209"/><seriesInfo name="DOI" value="10.17487/RFC3209"/></reference>
+<reference anchor="RFC8231"><front><title>Path Computation Element Communication Protocol (PCEP) Extensions for Stateful PCE</title><author initials="E." surname="Crabbe"/><author initials="I." surname="Minei"/><author initials="J." surname="Medved"/><author initials="R." surname="Varga"/><date year="2017" month="September"/></front><seriesInfo name="RFC" value="8231"/><seriesInfo name="DOI" value="10.17487/RFC8231"/></reference>
+<reference anchor="RFC8232"><front><title>Optimizations of Label Switched Path State Synchronization Procedures for a Stateful PCE</title><author initials="E." surname="Crabbe"/><author initials="I." surname="Minei"/><author initials="J." surname="Medved"/><author initials="R." surname="Varga"/><author initials="X." surname="Zhang"/><author initials="D." surname="Dhody"/><date year="2017" month="September"/></front><seriesInfo name="RFC" value="8232"/><seriesInfo name="DOI" value="10.17487/RFC8232"/></reference>
+<reference anchor="I-D.zhao-pce-recovery-admission" target="https://datatracker.ietf.org/doc/draft-zhao-pce-recovery-admission/00/"><front><title>PCEP Extensions for Conditional Recovery Admission and Coordination</title><author initials="J." surname="Zhao" role="editor"/><author initials="S." surname="Zhang"/><date year="2026" month="November" day="2"/></front><seriesInfo name="Internet-Draft" value="draft-zhao-pce-recovery-admission-00"/></reference>
+<reference anchor="SWAN" target="https://www.microsoft.com/en-us/research/publication/achieving-high-utilization-with-software-driven-wan/"><front><title>Achieving High Utilization with Software-Driven WAN</title><author initials="C-Y." surname="Hong"/><author initials="S." surname="Kandula"/><author initials="R." surname="Mahajan"/><author initials="M." surname="Zhang"/><author initials="V." surname="Gill"/><author initials="M." surname="Nanduri"/><date year="2013" month="August"/></front><refcontent>Microsoft Research Technical Report MSR-TR-2013-54</refcontent></reference>
+</references></back></rfc>
