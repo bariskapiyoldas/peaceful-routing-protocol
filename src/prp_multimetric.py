@@ -102,7 +102,6 @@ def evaluate(
             if (link.measured_round is None or link.measured_round > current_round
                     or current_round - link.measured_round > profile.max_measurement_age_rounds):
                 return None
-            return None
         extra = 0 if edge in active_edges else demand_kbps
         if link.load_kbps + extra > link.capacity_kbps:
             return None
