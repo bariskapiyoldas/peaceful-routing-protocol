@@ -62,6 +62,31 @@ class TestLinkState(unittest.TestCase):
         self.assertNotIn("d", self.lab.nodes["a"].database)
         self.assertNotIn("a", self.lab.nodes["d"].database)
 
+    def test_restart_incarnation_supersedes_old_sequence(self):
+        self.lab.flood()
+        old = self.lab.nodes["b"].database["b"]
+        restarted = self.lab.nodes["b"].restart(1)
+        self.assertEqual(restarted.links, ())
+        self.lab.flood()
+        for node in self.lab.nodes.values():
+            self.assertEqual(node.database["b"].incarnation, 1)
+            self.assertEqual(node.database["b"].links, ())
+            self.assertFalse(node.install(old))
+
+    def test_restart_requires_monotonic_incarnation(self):
+        node = self.lab.nodes["a"]
+        node.restart(1)
+        with self.assertRaises(ValueError):
+            node.restart(1)
+        with self.assertRaises(ValueError):
+            node.restart(0)
+
+    def test_old_epoch_high_sequence_cannot_overwrite_restart(self):
+        node = self.lab.nodes["a"]
+        node.restart(2)
+        self.assertFalse(node.install(LSA("a", 99999, (link("a", "b"),), 1)))
+        self.assertEqual(node.database["a"].incarnation, 2)
+
     def test_invalid_round_limit(self):
         with self.assertRaises(ValueError):
             self.lab.flood(0)
