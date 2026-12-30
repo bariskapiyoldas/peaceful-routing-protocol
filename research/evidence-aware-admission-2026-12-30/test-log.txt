@@ -1,0 +1,10 @@
+test_bad_reports (test_recovery_evidence.EvidenceTests.test_bad_reports) ... ok
+test_monotonic_and_missing (test_recovery_evidence.EvidenceTests.test_monotonic_and_missing) ... ok
+test_not_oracle (test_recovery_evidence.EvidenceTests.test_not_oracle) ... ok
+test_paired_safety_and_dominance (test_recovery_evidence.EvidenceTests.test_paired_safety_and_dominance) ... ok
+test_unchecked_counterexample (test_recovery_evidence.EvidenceTests.test_unchecked_counterexample) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.142s
+
+OK
