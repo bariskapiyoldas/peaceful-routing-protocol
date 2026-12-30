@@ -12,6 +12,8 @@ PRP is an experimental routing control plane by Barış Kapıyoldaş. Each route
 
 [HELLO adjacency research simulator](src/prp_adjacency.py) and [adjacency regression tests](tests/test_prp_adjacency.py) add round-based bidirectional neighbor confirmation, dead-interval expiry, local LSA withdrawal and reconnection. A one-way HELLO failure cannot sustain an adjacency. This remains an in-process model: HELLOs are injected by the harness, are not authenticated, and do not run over UDP/TCP. The LSDB retains remote records after partitions; reciprocal link advertisements are required for path eligibility, but a full age/expiry and origin-restart mechanism is still missing. Run `python3 -m unittest tests.test_prp_adjacency -v`.
 
+**Restart fencing research:** The link-state model now orders LSAs by `(incarnation, sequence)` and exposes `Node.restart(new_incarnation)`. Restart publishes an empty outgoing-link set until adjacency evidence is re-established. An external persistent authority must guarantee monotonically increasing incarnation values; this is **not** supplied by the prototype. LSA expiry/aging, anti-entropy synchronization, secure origin authentication and restart-safe replay protection across all partitions remain unimplemented. Run `python3 -m unittest tests.test_prp_linkstate tests.test_prp_adjacency -v`.
+
 ## Peaceful Routing Protocol specification
 
 [PRP working draft (text)](draft/draft-kapiyoldas-prp-00.txt) · [RFCXML](draft/draft-kapiyoldas-prp-00.xml) · [Selection code](src/prp_selection.py) · [Conformance tests](tests/test_prp_selection.py)
