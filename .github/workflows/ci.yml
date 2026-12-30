@@ -32,8 +32,7 @@ jobs:
           retention-days: 30
       - name: Install Internet-Draft lint tool
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y idnits
+          npm install -g @ietf-tools/idnits
       - name: Lint exact -01 Internet-Draft
         run: |
           idnits --mode submission draft/draft-kapiyoldas-teas-recovery-capacity-01.xml 2>&1 | tee /tmp/recovery-capacity-01-idnits.log
