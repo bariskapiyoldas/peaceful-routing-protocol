@@ -2,7 +2,7 @@
 
 Two coordinator processes read the same ingress state before either writes.
 This is a controlled stale-snapshot experiment, NOT a network partition or
-complete split-brain acceptance test. It intentionally records possible races.
+complete split-brain acceptance test. It verifies a locked read-modify-write transaction rejects stale epochs.
 """
 import json
 import os
@@ -21,7 +21,7 @@ CHILD = r"""
 import json, os, sys, time
 from pathlib import Path
 import commit as c
-from transport import read_state, store
+from transport import read_state, store, prepare_locked
 p=Path(sys.argv[1]); ready=Path(sys.argv[2]); go=Path(sys.argv[3])
 epoch=(int(sys.argv[4]),int(sys.argv[5]))
 snapshot=read_state(p)
@@ -30,14 +30,13 @@ deadline=time.monotonic()+10
 while not go.exists():
     if time.monotonic()>deadline: sys.exit(70)
     time.sleep(.001)
-new,reply=c.on_prepare(snapshot,epoch)
-if new!=snapshot: store(p,new)
+new,reply=prepare_locked(p,epoch)
 print(json.dumps(dict(epoch=epoch,read=snapshot.promised,wrote=new.promised,changed=new!=snapshot)))
 """
 
 
 class TestH10ConcurrentWriteProbe(unittest.TestCase):
-    def test_stale_snapshot_probe_documents_possible_epoch_regression(self):
+    def test_stale_snapshot_cannot_regress_epoch_with_locked_transaction(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d)
             state=root/'ingress-1.json'
@@ -75,10 +74,10 @@ class TestH10ConcurrentWriteProbe(unittest.TestCase):
                 out,err=lower[0].communicate(timeout=10)
                 self.assertEqual(lower[0].returncode,0,err)
                 observed=read_state(state).promised
-                # Current file-backed read-modify-write lacks a cross-process
-                # lock. Record the unsafe outcome rather than calling it safe.
-                self.assertEqual(observed,(1,11),
-                    'Probe no longer reproduces stale-write regression; re-evaluate lock implementation')
+                # A stale lower-epoch request must re-read under the lock
+                # and must not overwrite the higher durable promise.
+                self.assertEqual(observed,(2,12),
+                    'Lower epoch must not overwrite the higher durable promise')
             finally:
                 for proc,_,_,_ in children:
                     if proc.poll() is None:
