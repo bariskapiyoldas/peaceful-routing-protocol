@@ -10,6 +10,7 @@ from src.prp_multimetric import Evaluation, Link, Profile
 from src.prp_topology import select_topology_path
 
 Edge = Tuple[str, str]
+MAX_LSA_SEQUENCE = (1 << 31) - 1
 
 
 @dataclass(frozen=True)
@@ -20,7 +21,8 @@ class LSA:
     incarnation: int = 0
 
     def __post_init__(self):
-        if not self.origin or self.sequence < 0 or self.incarnation < 0:
+        if (not self.origin or not 0 <= self.sequence <= MAX_LSA_SEQUENCE
+                or self.incarnation < 0):
             raise ValueError("invalid LSA identity or sequence")
         if len({(x.source, x.target) for x in self.links}) != len(self.links):
             raise ValueError("duplicate advertised links")
@@ -43,6 +45,8 @@ class Node:
     clock: int = 0
 
     def originate(self, links: Tuple[Link, ...]) -> LSA:
+        if self.local_sequence >= MAX_LSA_SEQUENCE:
+            raise OverflowError("LSA sequence exhausted; fenced incarnation restart required")
         self.local_sequence += 1
         lsa = LSA(self.name, self.local_sequence, links, self.local_incarnation)
         self.database[self.name] = lsa
@@ -102,6 +106,14 @@ class Node:
         self.installed_at[lsa.origin] = self.clock
         return True
 
+    def summary(self) -> Dict[str, Tuple[int, int]]:
+        """Compact LSDB version summary, including expired replay floors."""
+        versions = dict(self.expired_floor)
+        for origin, lsa in self.database.items():
+            version = (lsa.incarnation, lsa.sequence)
+            versions[origin] = max(version, versions.get(origin, (-1, -1)))
+        return versions
+
     def topology(self) -> Dict[Edge, Link]:
         links = {}
         for lsa in self.database.values():
@@ -139,6 +151,28 @@ class LinkStateLab:
     def disconnect(self, a: str, b: str) -> None:
         self.nodes[a].peers.discard(b)
         self.nodes[b].peers.discard(a)
+
+    def synchronize(self, a: str, b: str) -> int:
+        """Exchange newer records over a currently authorized mutual adjacency.
+
+        A peer's expired floor cannot supply an LSA; its origin must issue a
+        newer record. No transport authentication is provided by this model.
+        """
+        if (b not in self.nodes[a].peers or a not in self.nodes[b].peers):
+            raise ValueError("LSDB sync requires mutual adjacency")
+        left, right = self.nodes[a], self.nodes[b]
+        updates = []
+        for source, destination in ((left, right), (right, left)):
+            summary = destination.summary()
+            for origin, lsa in source.database.items():
+                if origin == destination.name:
+                    continue
+                if (lsa.incarnation, lsa.sequence) > summary.get(origin, (-1, -1)):
+                    updates.append((destination, lsa))
+        count = 0
+        for destination, lsa in updates:
+            count += int(destination.install(lsa))
+        return count
 
     def flood(self, max_rounds: int = 100) -> int:
         if max_rounds < 1:
