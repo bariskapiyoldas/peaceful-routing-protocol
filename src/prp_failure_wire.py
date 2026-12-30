@@ -10,7 +10,6 @@ import hmac
 import json
 import socket
 import struct
-import time
 from dataclasses import dataclass
 from typing import Dict, FrozenSet, Tuple
 
@@ -32,7 +31,9 @@ def _body(signal: FailureSignal) -> bytes:
             or signal.epoch < 0 or signal.epoch > MAX_SEQ
             or signal.sequence < 1 or signal.sequence > MAX_SEQ
             or len(signal.edge) != 2
-            or any(not x or len(x) > 64 for x in signal.edge)):
+            or any(not isinstance(x, str) or not x or len(x) > 64
+                   for x in signal.edge)):
+
         raise ValueError("invalid signal")
     return json.dumps({"sender": signal.sender, "epoch": signal.epoch,
                        "seq": signal.sequence, "edge": list(signal.edge)},
@@ -69,6 +70,8 @@ def decode(datagram: bytes, key: bytes) -> FailureSignal:
             raise ValueError("invalid sequence")
         if not isinstance(obj["edge"], list) or len(obj["edge"]) != 2:
             raise ValueError("invalid edge")
+        if not isinstance(obj["sender"], str):
+            raise ValueError("invalid sender")
         signal = FailureSignal(obj["sender"], obj["epoch"],
                                obj["seq"], tuple(obj["edge"]))
         if _body(signal) != body:
