@@ -1,4 +1,5 @@
 """Check the rendered examples' inputs against the RFCXML and archived lab data."""
+from fractions import Fraction as F
 import json
 import unittest
 from pathlib import Path
@@ -38,6 +39,38 @@ class ReviewExamples(unittest.TestCase):
         text = " ".join(root.itertext())
         self.assertIn("Conditional recovery admission", text)
         self.assertIn("This document has no IANA actions.", text)
+
+    def test_observation_window(self):
+        root = ET.parse(HERE / "draft-kapiyoldas-teas-recovery-capacity-01.xml")
+        section = root.find(".//section[@anchor='window-example']")
+        prose = " ".join(section.itertext())
+        # Integrate the saturating arrival trace in microseconds. One
+        # Gbit/s for one microsecond is 125 bytes.
+        remaining = 10_000_000 - 7_125_000
+        end = F(remaining, 38 * 125)
+        self.assertIn(f"{remaining:,} bytes", prose)
+
+        def average(start, guard):
+            stop = start + 1000
+            old = max(0, min(end, stop) - start)
+            new = max(0, stop - max(start, guard))
+            return 57 + F(38 * old + 20 * new, 1000)
+
+        def worst(guard):
+            # Slopes change only as either edge crosses a rate change.
+            return max(average(t - shift, guard)
+                       for t in (end, guard) for shift in (0, 1000))
+
+        self.assertEqual(average(0, 0), 100)
+        self.assertEqual(average(-500, 0), 105)
+        self.assertIn("105 Gbit/s", prose)
+        threshold = F(27, 76)
+        self.assertIn(str(threshold), prose)
+        self.assertEqual(worst(1000 * threshold), 100)
+        self.assertGreater(worst(355), 100)
+        self.assertLessEqual(worst(356), 100)
+        for guard in (355, 356):
+            self.assertIn(f"{guard} microseconds", prose)
 
     def test_stored_negative_controls(self):
         runs = json.loads((HERE.parent / "results/v08-packets.json").read_text())

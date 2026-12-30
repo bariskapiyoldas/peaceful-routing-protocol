@@ -26,11 +26,12 @@ The candidate does **not** introduce a new PCEP extension, election algorithm, o
 
 The Zhao/Zhang draft is an individual Internet-Draft, not an approved standard. Compare exact sections and subsequent revisions again before external circulation.
 
-## Three adversarial review examples
+## Four adversarial review examples
 
 1. **Same path, different residual load:** B=57, N=20, C=100 Gbit/s. Selected path is identical; O=38 implies 115 (defer), O=23 implies 100 (conditionally admit). Explain what independent observation could establish the second bound.
 2. **Delayed command:** Two distinct individually feasible assignments give 70 versus 110 Gbit/s when a predecessor command is accepted after a successor promise. This is a model counterexample, not router throughput.
 3. **Old datagram withheld:** In three archived negative controls, new-path delivery occurred without a complete old sequence. This demonstrates conservative blocking, not that missing packets remain queued.
+4. **Sliding window:** A residual budget of 2,875,000 bytes fits the first full millisecond after observation. A crossing window can still average 105 Gbit/s. Can the assumed arrival envelopes be enforced at the resource, and what burst allowance would a packetized deployment require? The 356 microsecond guard is specific to the fluid example.
 
 ## Specific review requests
 
