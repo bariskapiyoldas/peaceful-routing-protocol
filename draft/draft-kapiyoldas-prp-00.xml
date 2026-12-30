@@ -7,7 +7,7 @@
 <date year="2026" month="December" day="30"/>
 <area>Routing</area>
 <abstract>
-<t>Two ingress routers can each select a better path and together overload it. The Peaceful Routing Protocol (PRP) coordinates path selection across a single administrative domain. Each participant evaluates the same demands in decreasing rate order against a shared physical topology. A proposed move changes the scores for later demands immediately, while the admission check retains capacity on the old path. This initial specification covers deterministic selection for existing paths. It leaves state exchange, agreement and forwarding installation open.</t>
+<t>Two ingress routers can each select a better path and together overload it. The Peaceful Routing Protocol (PRP) coordinates path selection across a single administrative domain. Each participant evaluates the same demands in decreasing rate order against a shared physical topology. A proposed move changes the scores for later demands immediately, while the admission check retains capacity on the old path. This initial specification defines deterministic selection for existing paths and a comparison record that exposes differences in inputs even when path choices match. It leaves report transport, distributed commit and forwarding installation open.</t>
 </abstract>
 </front>
 <middle>
@@ -18,8 +18,8 @@
 </section>
 <section><name>Building a common round</name>
 <t>Participants periodically collect measurements and ingress demands. The proposed exchange assigns each directed link to its transmitting router and each demand to one ingress. A round manifest identifies the domain, membership generation, round number, selection profile and the exact report version from every owner. Each participant needs the same committed history, authorized path sets and reports. Conflicting versions, missing owners or a mismatch in the proposed decisions block execution. A report timestamp can aid age checks. Clock agreement alone cannot establish that two participants saw the same report.</t>
-<t>The selection interface takes an already reconciled snapshot. The caller checks authority, completeness and freshness, freezes the inputs and supplies a positive integer round exactly one greater than the previous committed round. A retry uses the same inputs and cannot advance a streak twice. Start at round zero with the installed assignment and empty streaks. Only advance history once the whole round has settled, including confirmation that traffic has left old paths. A failed or partially installed plan requires reconciliation before another optimization. Timeout alone provides no release evidence.</t>
-<t>The measurement interval is a domain parameter. With ten-second rounds and no stalls, six rounds represent one minute. Different local timers cannot change the input order. This document does not define a clock tolerance, manifest encoding, transport, authentication scheme or agreement algorithm.</t>
+<t>The selection interface takes a reconciled snapshot. The comparison procedure below checks that the participants used identical inputs and produced identical proposed histories. The caller checks authority, completeness and freshness, freezes the inputs and supplies a positive integer round exactly one greater than the previous committed round. A retry uses the same inputs and cannot advance a streak twice. Start at round zero with the installed assignment and empty streaks. Only advance history once the whole round has settled, including confirmation that traffic has left old paths. A failed or partially installed plan requires reconciliation before another optimization. Timeout alone provides no release evidence.</t>
+<t>The measurement interval is a domain parameter. With ten-second rounds and no stalls, six rounds represent one minute. Different local timers cannot change the input order. This document does not define a clock tolerance, report transport, authentication scheme or commit algorithm.</t>
 </section>
 <section><name>Snapshot and validation</name>
 <t>All numeric inputs are nonnegative integers. Compare numbers numerically and use exact intermediate arithmetic. Reject a snapshot if an input violates these constraints or an implementation cannot represent the result.</t>
@@ -44,6 +44,28 @@ score(P) = U + D + Q
 <t>Minimize the score. Prefer the active path in a tie, then the lexicographically smallest node sequence. Clear the streak and retain A if A wins or if five times the winning score exceeds four times the active score. Otherwise increment the streak for the same winner or start a streak of one for a different winner. Retain A until the third consecutive qualifying win.</t>
 <t>On the third win, propose P, record this round as its installation round and clear the streak. Add d to both L and R on edges in P only, subtract d from L alone on edges in A only, and leave common edges unchanged. Continue with the next demand. Return proposed paths and histories in decision order. The result authorizes no forwarding changes by itself.</t>
 </section>
+<section anchor="comparison"><name>Round comparison profile 1</name>
+<t>Matching paths alone can conceal inconsistent measurements or a different count of consecutive wins. In either case the next decision can diverge. Profile 1 compares both inputs and proposed state. It assumes non-faulty participants applying the same policy and an external authenticated report service. The record is a byte string for comparison, independent of the framing used to carry it.</t>
+<section><name>Inventory and report checks</name>
+<t>Provision each participant with the same domain identifier, generation, nonempty member set, directed edge set and mapping of demand identifiers to ingress members. Change the generation before changing the inventory. Reconcile history before restarting with a new generation. Domain and generation pairs cannot be reused for another inventory. Node identifiers are member identifiers. Reject duplicate members, edges or demand identifiers in the inventory.</t>
+<t>For a round, collect one report from each member, including the local member. A member with no outgoing edges or demands still contributes an empty report. Bind sender identity to the authenticated source. Each report carries the domain, generation, round, report version and lists of links and demands. The version identifies an immutable contribution within that sender's round. Only the source of a link can report it. Only the provisioned ingress can report its demand, and that ingress is the first node of every candidate path.</t>
+<t>Check the complete batch before selection. Reject missing, additional or duplicate senders, links or demands, wrong ownership, and any domain, generation or round mismatch. Transport retransmissions must be reconciled before forming a batch. A participant that learns of conflicting reports for the same sender and round stops that round. Matching records cannot establish whether an owner omitted a real flow from the provisioned inventory.</t>
+</section>
+<section><name>Record representation</name>
+<t>Use nested arrays and unsigned decimal integers. Encode in ASCII using only digits, left and right square brackets and commas. Use one comma between adjacent elements, no trailing commas, no leading zeroes except the single digit zero, no whitespace and no final newline. Empty lists use []. Encode the following fields in the order shown. The names below stand for values and are never transmitted.</t>
+<artwork><![CDATA[
+record   = [1,domain,generation,round,versions,links,demands,plan]
+version  = [member,report_version]
+link     = [source,target,capacity,background,mtu,delay,loss,round]
+demand   = [id,scope,rate,packet,overhead,paths,active,installed,
+            winner,hits]
+decision = [id,active,installed,winner,hits]
+]]></artwork>
+<t>Versions is the array of version entries sorted by member. Links is the array of link entries sorted by source then target. Demands is the array of input demand entries sorted by identifier. All these sorts are in increasing numeric order. Packet is the maximum inner packet size. A path is an array of node identifiers. Paths is the array of authorized paths sorted lexicographically by numeric identifiers, shorter prefix first. Active and winner are paths, with [] for an absent winner. Installed is the installation round. Hits is the streak length. Plan is the array of output decisions in selection order, including retained paths. The initial 1 identifies this profile. The previous round is implicit.</t>
+</section>
+<section><name>Comparison result</name>
+<t>Collect exactly one comparison record per authenticated member including self. Compare each byte string to the local record without decoding or normalizing it. A missing record cannot count as a match. Reject unknown or duplicate senders and any unequal record. A retry of a comparison cannot advance state. A local match provides a diagnostic result only. It gives no guarantee that other members received all records or that a plan can be committed atomically.</t>
+</section></section>
 <section><name>Worked example</name>
 <t>For a minimal example, paths A, B and C use the same ingress and egress. They are link-disjoint with two hops each via nodes 2, 3 and 4 respectively. Each link adds 10 microseconds and one part per million of loss. Each MTU is 1500. The following rates are in kbit/s per link.</t>
 <artwork><![CDATA[
@@ -53,6 +75,16 @@ Path   Capacity   Background   Active demand   Scope
  C        90          24        none
 ]]></artwork>
 <t>The infrastructure packet is 1500 octets. The tenant packet is 1450 octets with 50 octets of overhead. Each demand may use only its current path or C. Both start at round zero. At rounds six and seven C wins for both. At round eight ID 20 moves first in the proposal. Its score falls from 900022 to 711133. C now reserves 64. ID 10 would require 94 on a link of capacity 90, so it stays on B and loses its streak. This also holds if ID 10 was reported first.</t>
+<t>For domain 17, generation 3, let nodes 1 and 5 be the ingress and egress. All five reports use version 1. The following is the complete round eight comparison record. Remove only the display line breaks. Each demand already has two wins on path C in the input history, one for each of rounds six and seven.</t>
+<artwork name="profile-1-vector"><![CDATA[
+[1,17,3,8,[[1,1],[2,1],[3,1],[4,1],[5,1]],[[1,2,100,50,1500,10
+,1,8],[1,3,100,50,1500,10,1,8],[1,4,90,24,1500,10,1,8],[2,5,10
+0,50,1500,10,1,8],[3,5,100,50,1500,10,1,8],[4,5,90,24,1500,10,
+1,8]],[[10,7,30,1450,50,[[1,3,5],[1,4,5]],[1,3,5],0,[1,4,5],2]
+,[20,0,40,1500,0,[[1,2,5],[1,4,5]],[1,2,5],0,[1,4,5],2]],[[20,
+[1,4,5],8,[],0],[10,[1,3,5],0,[],0]]]
+]]></artwork>
+<t>Increasing the delay on edge (1,2) to 11 microseconds leaves the two decisions unchanged. Nevertheless, a peer with that report produces different bytes and the comparison fails.</t>
 </section>
 <section><name>Safety and limits</name>
 <t>On any link R starts with all old demands and grows by every newly entering demand. Each addition is checked against capacity. By induction, R bounds any subset of completed moves, provided each demand uses at most its declared rate on the link, including during switchover. A shared edge is counted once. Replication on that edge, bursts outside the rate envelope or rerouting by an independent controller can violate the bound. The bound says nothing about queueing delay or packet ordering.</t>
@@ -65,7 +97,7 @@ Path   Capacity   Background   Active demand   Scope
 <t>Record the manifest identifier, installation rounds, streaks, per-path scores, rejection reasons and reservation changes. Compare proposed histories across participants before execution. If they differ, freeze optimization and retain the conflicting reports for diagnosis. Monitor stalled rounds and time spent waiting for release evidence separately from link performance. Restrict access to these records as they reveal tenant activity.</t>
 </section>
 <section><name>Security Considerations</name>
-<t>An ingress can inflate its demand to win priority. A link owner can understate loss to attract traffic. An operator needs authenticated origin binding, rate enforcement, replay protection across restarts and independent checks on measurements. Tenant demand distribution exposes traffic patterns and requires access controls. A missing participant can stall progress. Until agreement, fencing and release evidence have been specified, deployments should confine this procedure to offline evaluation.</t>
+<t>An ingress can inflate its demand to win priority. A link owner can understate loss to attract traffic. An operator needs authenticated origin binding, rate enforcement, replay protection across restarts and independent checks on measurements. A comparison record exposes the full demand set. Restrict distribution to authorized members over confidential channels. Bound report and record sizes, candidate counts and processing time before accepting a batch. Treat an exceeded limit as an incomplete round. A missing participant can stall progress. Until agreement, fencing and release evidence have been specified, deployments should confine this procedure to offline evaluation.</t>
 </section>
 <section><name>IANA Considerations</name><t>This document requests no IANA action.</t></section>
 </middle>

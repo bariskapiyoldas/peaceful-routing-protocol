@@ -4,7 +4,8 @@ Status: working notes, not submitted. Updated 2026-12-30.
 
 | Area | Existing repository evidence | Missing for interoperable Standards Track protocol | Gate |
 |---|---|---|---|
-| Path selection | [Initial PRP profile](draft-kapiyoldas-prp-00.txt), [offline tests](../tests/test_prp_selection.py) | Owner reports, snapshot agreement, integration with live forwarding | Open |
+| Path selection | [Initial PRP profile](draft-kapiyoldas-prp-00.txt), [offline tests](../tests/test_prp_selection.py) | Authenticated report transport, distributed commit and forwarding integration | Open |
+| Round comparison | [Profile 1 records](../src/prp_round.py), [worked vector and disagreement tests](../tests/test_prp_round.py) | Trusted inventory distribution, independent implementation and bounded framing | Open |
 | Problem and motivation | Posted individual Informational I-D; PRP model | Clear applicability boundary and comparison to stateful PCEP | Open |
 | Epoch fencing | `src/commit.py`; model tests H01/H06/H07 | Persistent operation identifiers, competing coordinator authorization | Open |
 | Ingress persistence | `src/transport.py` file-backed state; subprocess exit tests | Atomic write failure injection, durable coordinator journal, hardware reconciliation | Open |
