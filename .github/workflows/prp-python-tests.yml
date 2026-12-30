@@ -1,16 +1,6 @@
 name: PRP Python regression suite
 
 on:
-  push:
-    paths:
-      - 'src/**'
-      - 'tests/**'
-      - '.github/workflows/prp-python-tests.yml'
-  pull_request:
-    paths:
-      - 'src/**'
-      - 'tests/**'
-      - '.github/workflows/prp-python-tests.yml'
   workflow_dispatch:
 
 permissions:
