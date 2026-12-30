@@ -8,6 +8,12 @@ The standalone `src/capacity_admission.py` oracle and `tests/test_capacity_admis
 
 **Scope warning:** These tests assume the supplied residual upper bound is sound. They do not derive it from real telemetry, authenticate evidence, perform distributed locking or validate hardware forwarding. The original table below records coverage *before* this implementation; its “not demonstrated” labels are retained as a historical snapshot rather than rewritten as physical acceptance.
 
+## Update: local atomic reservation contention (30 December 2026)
+
+`src/reservation_ledger.py` and `tests/test_reservation_ledger.py` add an **in-process** locked check-and-reserve operation. Two competing threads requesting the same remaining headroom cannot both succeed. Tests also require explicit confirmation before releasing an accepted reservation, reject duplicate operation IDs and reject invalid numeric inputs.
+
+This is a narrower E09 precursor, **not** a distributed reservation system. The ledger is volatile, applies to one resource, and relies on an externally supplied, correctly scoped residual bound. It does not prove safe cross-process admission, crash recovery, fencing of multiple coordinators, or real traffic measurement. Passing these tests must not be interpreted as physical or distributed safety evidence.
+
 ## Coverage by scenario
 
 | Draft case | Relevant existing source or result | Coverage assessment | What remains |
