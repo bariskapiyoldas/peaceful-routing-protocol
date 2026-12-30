@@ -83,8 +83,11 @@ class EventDrivenPRP:
         self._schedule(self.now_us + self.control_reconvergence_us, 2,
                        "control", flow, edge)
 
-    def run(self) -> Dict[str, Recovery]:
-        while self.queue:
+    def run_until(self, until_us: Optional[int] = None) -> Dict[str, Recovery]:
+        """Advance logical time without processing future events."""
+        if until_us is not None and until_us < self.now_us:
+            raise ValueError("logical time cannot move backwards")
+        while self.queue and (until_us is None or self.queue[0].at_us <= until_us):
             event = heapq.heappop(self.queue)
             self.now_us = event.at_us
             old = self.recovery[event.flow]
@@ -117,4 +120,9 @@ class EventDrivenPRP:
                     old.flow, old.failure_at_us, old.local_switch_at_us,
                     self.now_us, old.active,
                     old.status if old.status != "detecting" else "unprotected")
+        if until_us is not None:
+            self.now_us = until_us
         return dict(self.recovery)
+
+    def run(self) -> Dict[str, Recovery]:
+        return self.run_until()
