@@ -39,18 +39,28 @@ class TestH07PartialViewAdmission(unittest.TestCase):
                     fence, self.epoch, reports, self.failed, True))
                 self.assertFalse(fence.may_admit(self.epoch, False))
 
-    def test_conflicting_epoch_and_duplicate_owner_block_admission(self):
+    def test_conflicting_epoch_and_conflicting_duplicate_block_admission(self):
         conflicting = list(self.reports)
         altered = list(conflicting[0])
         altered[1] = (3, 12)
         conflicting[0] = tuple(altered)
-        for reports in (conflicting, self.reports + self.reports[:1]):
+        duplicate = list(self.reports)
+        altered_duplicate = list(duplicate[0])
+        altered_duplicate[3] = ()  # Same owner and epoch, conflicting path report.
+        for reports in (conflicting, self.reports + [tuple(altered_duplicate)]):
             with self.subTest(reports=reports):
                 fence = AdmissionFence()
                 self.assertTrue(fence.promise(self.epoch))
                 self.assertFalse(reconcile_and_authorize(
                     fence, self.epoch, reports, self.failed, True))
                 self.assertFalse(fence.may_admit(self.epoch, False))
+
+    def test_identical_duplicate_is_idempotent(self):
+        fence = AdmissionFence()
+        self.assertTrue(fence.promise(self.epoch))
+        self.assertTrue(reconcile_and_authorize(
+            fence, self.epoch, self.reports + self.reports[:1], self.failed, True))
+        self.assertTrue(fence.may_admit(self.epoch, False))
 
     def test_complete_view_requires_external_authorization(self):
         fence = AdmissionFence()
