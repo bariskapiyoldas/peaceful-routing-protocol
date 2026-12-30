@@ -29,7 +29,7 @@ class Forwarding:
         self.sockets = {}
         for i in (*I, *M, *D):
             s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-            s.bind((f'127.0.0.{i}', 0))
+            # Use one portable loopback address; ephemeral UDP ports identify nodes.\n            # macOS does not necessarily assign every 127.0.0.x alias to lo0.\n            s.bind(('127.0.0.1', 0))
             s.setblocking(False)
             self.selector.register(s, selectors.EVENT_READ, i)
             self.sockets[i] = s
