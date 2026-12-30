@@ -73,3 +73,20 @@ implementation already enforces them in all failure modes.
 checklist.** An Internet-Draft can be discussed and revised without
 real-network tests, but reviewers may still request implementation or
 operational evidence.
+
+## PRP -02 candidate status (30 December 2026)
+
+The current repository candidate is [PRP -02 RFCXML](../draft/draft-kapiyoldas-prp-02.xml). The [active CI #193](https://github.com/bariskapiyoldas/peaceful-routing-protocol/actions/runs/52835754216) completed successfully, including Python regression and PRP -02 RFCXML rendering and linting. This does not confirm submission to Datatracker or working-group adoption.
+
+| Readiness gate | Evidence | Outstanding issue |
+| --- | --- | --- |
+| Admission and transition invariants | [Safe coordinator](../src/prp_safe_transition.py) and deterministic tests | Independent physical forwarding evidence and distributed concurrency |
+| Unreliable control delivery | [Channel](../src/prp_control_channel.py), [retry](../src/prp_control_retry.py) | Authenticated interoperable wire messages |
+| Restart and epoch fencing | [Checkpoint model](../src/prp_checkpoint.py) | Trusted epoch authority and complete durable snapshot |
+| Recovery journal | [Intent/commit model](../src/prp_wal.py) | fsync, atomic storage, high-water mark, external side-effect atomicity |
+| Routing protocol architecture | [Unified vision](prp-unified-routing-vision.md), [PRP -02](../draft/draft-kapiyoldas-prp-02.xml) | Neighbor FSM, transport, inter-AS policy interoperability and scaling |
+| External review | Repository draft available | Independent IETF technical feedback and incorporation |
+
+The reference model's VERIFIED phase records two abstract evidence classes; it does not prove their independent provenance. PREPARED recovery conservatively treats target forwarding as possible. The abstract journal refuses ambiguous trailing intents, but it cannot detect loss of a complete trailing record pair. A deployable design MUST NOT authorize new capacity admission on an untrusted or incomplete history.
+
+**Next review gate:** reconcile the PRP -02 candidate's broad routing architecture with the bounded coordination scope; specify wire-level message and evidence provenance contracts; then request external technical review. No physical-router or macOS lab is a mandatory prerequisite for initiating that review.
