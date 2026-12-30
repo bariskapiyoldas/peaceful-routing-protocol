@@ -10,9 +10,13 @@ Revision 00 of [draft-kapiyoldas-teas-recovery-capacity](https://datatracker.iet
 
 Added a capacity boundary example, clarified prior work and linked the packet evidence to the [review record](draft/README.md). The model rejects inconsistent promise sets and no longer attributes a predecessor drain to a successor step.
 
-## 0.9 (verification plan only)
+## 0.9 (partial verification; full acceptance pending)
 
-Added the [coordinator handover and restart verification plan](docs/v09-handover-test-plan.md) to `main`. The ten scenarios are proposed, not implemented or executed. The initial Informational Internet-Draft remains an individual draft in preparation, not an IETF submission. Removed a redundant v0.6 recheck log; retained original evidence and historical version notes.
+The [H01–H10 verification plan](docs/v09-handover-test-plan.md) has progressed beyond design. The repository now contains model-level handover tests, file-backed ingress restart checks, abrupt subprocess exit tests, a durable coordinator intent journal with pre/post-replacement crash injection, evidence/admission reference models, and independent concurrent command processes using an advisory ingress lock. These are **precursor tests**; the complete multi-device split-brain and hardware-queue-drain campaign remains unexecuted.
+
+The H07 reconciliation tests now distinguish idempotent retransmission of an identical ingress report from a conflicting report. The working Informational Internet-Draft source includes applicability and evidence requirements; [RFC positioning notes](docs/rfc-positioning.md) identify overlap with existing PCEP/recovery-admission work and outstanding review questions.
+
+GitHub Actions [validation #46](https://github.com/bariskapiyoldas/peaceful-routing-protocol/actions/runs/52771717663) and [Python regression #8](https://github.com/bariskapiyoldas/peaceful-routing-protocol/actions/runs/52771717527) both passed on commit `612d819` (30 December 2026). CI success does not establish a full H01–H10 acceptance result or IETF review.
 
 ## 0.8
 
