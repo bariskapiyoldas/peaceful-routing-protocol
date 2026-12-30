@@ -1,12 +1,14 @@
 # Peaceful Routing Protocol (PRP)
 
+> **PRP unified routing vision (research):** PRP aims to combine OSPF/IS-IS topology awareness and convergence, BGP-style inter-domain policy and scalable reachability, and PRP's multi-metric (bandwidth, delay, packet loss, MTU, utilization, stability) capacity-aware, coordinated path selection across underlay, overlay and inter-domain use cases. The inter-domain path-vector model is only one component of this wider design. The existing published [PRP-00](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/) documents an earlier single-domain capacity-coordination experiment; it does **not** specify a BGP replacement. See [unified routing vision](docs/prp-unified-routing-vision.md), [metric profiles](docs/prp-metric-profiles.md), [multi-metric selector](src/prp_multimetric.py) and [selector tests](tests/test_prp_multimetric.py), [inter-domain architecture](docs/prp-interdomain-architecture.md), [roadmap](docs/prp-interdomain-roadmap.md), [research model](src/prp_interdomain.py) and [tests](tests/test_prp_interdomain.py). The model has no socket protocol or real forwarding yet. Run `python3 -m unittest tests.test_prp_interdomain tests.test_prp_multimetric -v` to test the new research components. The metric selector is policy-first and considers bandwidth, delay, packet loss, utilization, MTU and optional jitter; it does not yet discover routes or guarantee safe concurrent installations.
+
 PRP is an experimental routing control plane by Barış Kapıyoldaş. Each router builds a shared view of traffic demands and link measurements, then computes a path proposal locally. The experiment asks whether a router can move traffic safely when another router has yet to leave a congested link.
 
 ## Peaceful Routing Protocol specification
 
 [PRP working draft (text)](draft/draft-kapiyoldas-prp-00.txt) · [RFCXML](draft/draft-kapiyoldas-prp-00.xml) · [Selection code](src/prp_selection.py) · [Conformance tests](tests/test_prp_selection.py)
 
-The unsubmitted `draft-kapiyoldas-prp-00` defines deterministic selection for infrastructure and tenant demands on a shared topology. Run `python3 -m unittest tests.test_prp_selection -v` from the repository root. The worked example is exercised by `test_competing_scopes`. The replica test shuffles the same topology, demands and candidates across ten local evaluations over twenty rounds. It assumes identical snapshots and successful installation between rounds. The existing UDP lab still uses its earlier planner. [Round comparison](src/prp_round.py) checks ownership, inventory coverage and exact agreement on a serialized snapshot and proposed histories. Run `python3 -m unittest tests.test_prp_round -v` for the [comparison tests](tests/test_prp_round.py). The profile assumes authenticated inputs. Comparison alone cannot authorize an installation.
+The published `draft-kapiyoldas-prp-00` defines deterministic selection for infrastructure and tenant demands on a shared topology. Run `python3 -m unittest tests.test_prp_selection -v` from the repository root. The worked example is exercised by `test_competing_scopes`. The replica test shuffles the same topology, demands and candidates across ten local evaluations over twenty rounds. It assumes identical snapshots and successful installation between rounds. The existing UDP lab still uses its earlier planner. [Round comparison](src/prp_round.py) checks ownership, inventory coverage and exact agreement on a serialized snapshot and proposed histories. Run `python3 -m unittest tests.test_prp_round -v` for the [comparison tests](tests/test_prp_round.py). The profile assumes authenticated inputs. Comparison alone cannot authorize an installation.
 
 [Profile 1 laboratory and results](docs/prp-profile-1.md) · [Authenticated exchange](src/prp_exchange.py) · [Selection benchmark](src/prp_benchmark.py)
 
@@ -67,7 +69,7 @@ A link carrying 93 Gbit/s could fall to 69 Gbit/s after one demand leaves and an
 
 ## Documentation and evidence
 
-The detailed lab notes are in Turkish. Run the current lab from the repository root. For earlier control-plane experiments, use the corresponding [source snapshot](CHANGELOG.md).
+The historical laboratory notes are maintained in English. Run the current lab from the repository root. For earlier control-plane experiments, use the corresponding [source snapshot](CHANGELOG.md).
 
 | Version | Method | Evidence |
 | --- | --- | --- |

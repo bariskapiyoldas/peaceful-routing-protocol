@@ -1,0 +1,61 @@
+# PRP unified routing vision
+
+Status: architectural direction and research requirements; not a claim of a working production routing protocol.
+
+## Mission
+
+Peaceful Routing Protocol (PRP) is intended to combine useful properties of OSPF, IS-IS and BGP while computing policy-compliant, capacity-feasible, stable best paths using multiple network metrics. PRP is **not merely a BGP replacement** or a two-router coordination mechanism. It targets intra-domain underlay, overlay/tenant traffic and inter-domain reachability, with appropriate separation of trust and scalability domains.
+
+## Sources of design inspiration (not protocol compatibility claims)
+
+- OSPF / IS-IS: topology awareness, link-state flooding within bounded areas, deterministic shortest-path computation, fast reconvergence and hierarchy.
+- BGP: policy control, autonomous-system boundaries, route aggregation, incremental advertisements and Internet-scale reachability distribution.
+- PRP: coordinated multi-metric path computation, consistent resource accounting across underlay/overlay, bounded admission checks and stable transitions.
+
+## Candidate path metrics
+
+| Metric | Role | Caveat |
+| --- | --- | --- |
+| Available bandwidth and link capacity | Hard feasibility and congestion-sensitive ranking | Must account for concurrent moves and measurement freshness |
+| Latency / one-way delay | Additive path cost | Avoid unstable selection on noisy samples |
+| Packet loss | Reliability/ranking input | Use defined aggregation, measurement confidence and bounded penalty |
+| MTU and encapsulation overhead | Hard path feasibility | Evaluate effective packet size on each physical link |
+| Link utilization / projected load | Congestion avoidance | Account for old-path reservations during transition |
+| Jitter | Optional real-time traffic policy | Needs measurement definition and smoothing |
+| Reliability / availability | Optional long-horizon policy | Historical evidence must not be confused with guaranteed availability |
+| Administrative policy / trust | Hard eligibility and preference tiers | Never override policy for a lower numeric score |
+| Hop count / AS path | Loop avoidance, tie-break and inter-domain constraint | Not an interchangeable numeric proxy for delay |
+| Stability / change cost | Hysteresis and dampening | Prevent route flapping without blocking urgent failure repair |
+
+No single arbitrary weighted sum is universally best. PRP should define **policy and feasibility gates first**, then traffic-class-specific metric profiles with normalized units, deterministic tie-breaks and explicit anti-oscillation behavior. A single route cannot be optimal for all applications.
+
+## Functional architecture
+
+1. **Reachability and adjacency:** authenticated peers, neighbor lifecycle, prefix advertisements/withdrawals and failure detection.
+2. **Topology and path information:** link-state-like dissemination within bounded areas; path-vector-like policy exchange between ASes; hierarchy and summarization.
+3. **Unified path computation:** select authorized candidates using link and path constraints, traffic class, current measurements, available capacity and deterministic ordering.
+4. **Peaceful coordination:** avoid concurrent ingress moves that oversubscribe shared physical resources; reserve old capacity until independent release evidence.
+5. **Routing and forwarding state:** Adj-RIB, Loc-RIB and FIB adaptation, transaction/recovery semantics, observability and rollback.
+6. **Security and scaling:** origin validation, loop prevention, trust boundaries, bounded state, route leak prevention and resilience to malicious or missing metrics.
+
+## Scope boundaries
+
+- No Internet-wide synchronous snapshot or unanimous vote is required for basic reachability. Coordination remains local to a bounded domain/group.
+- Cross-AS bandwidth and loss measurements cannot be assumed trustworthy. Policy, privacy and measurement provenance need explicit models.
+- Underlay and overlay traffic must not be double-counted. Physical link constraints apply after encapsulation expansion.
+- The published PRP-00 remains an accurate historical single-domain experiment. The next draft must describe the broader architecture honestly.
+- Current `src/prp_interdomain.py` is **only one reachability research component**; it does not implement this full vision.
+
+## Engineering gates
+
+**G1:** Define metric semantics, units, feasibility rules, traffic classes, freshness and confidence. Initial [metric-profile research specification](prp-metric-profiles.md) and [Python selector](../src/prp_multimetric.py) added; measurement freshness and confidence remain open.
+
+**G2:** Specify intra-domain topology distribution, inter-domain policy/reachability and their boundaries.
+
+**G3:** Demonstrate six-router / three-AS prefix convergence and failures, then multi-metric path selection on a topology with competing traffic demands.
+
+**G4:** Demonstrate coordinated admission and safe transition across multiple ingresses without double-counting overlay/underlay demand.
+
+**G5:** Implement authenticated transport, real forwarding, restart recovery, adversarial tests and performance comparisons against OSPF/IS-IS/BGP baselines.
+
+**G6:** Prepare and review PRP -01 RFCXML with an explicit change-of-scope statement; user handles Datatracker submission.

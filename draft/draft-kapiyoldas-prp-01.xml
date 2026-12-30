@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rfc version="3" category="exp" submissionType="IETF" consensus="false" docName="draft-kapiyoldas-prp-01" ipr="trust200902">
+<front>
+<title abbrev="Peaceful Routing Protocol">Peaceful Routing Protocol (PRP): Unified Routing Architecture</title>
+<seriesInfo name="Internet-Draft" value="draft-kapiyoldas-prp-01"/>
+<author fullname="Barış Kapıyoldaş" asciiFullname="Baris Kapiyoldas" initials="B." surname="Kapıyoldaş" asciiSurname="Kapiyoldas"><organization>Independent</organization><address><email>kapiyoldas.baris@gmail.com</email></address></author>
+<date year="2026" month="December" day="30"/>
+<area>Routing</area>
+<abstract><t>The Peaceful Routing Protocol (PRP) is a research architecture for unified intra-domain and inter-domain routing. It explores topology-aware reachability, policy-controlled inter-domain exchange, and multi-metric path selection using capacity, utilization, delay, packet loss, MTU, and stability. It also investigates bounded coordination to prevent simultaneous path changes from oversubscribing shared links. This revision changes the scope of PRP from the single-domain path-selection experiment in version 00 to an architectural framework. It does not specify an interoperable wire protocol or claim Internet-scale convergence, deployment readiness, or IETF consensus.</t></abstract>
+</front>
+<middle>
+<section><name>Introduction and Change of Scope</name>
+<t>Version 00 described deterministic path selection and a bounded laboratory exchange among members of one administrative domain. This revision proposes a broader routing architecture inspired by useful properties of link-state interior gateway protocols and policy-based inter-domain routing. It does not assert compatibility with OSPF, IS-IS, or BGP, and it does not replace their deployed functions today.</t>
+<t>PRP aims to distribute reachability, select policy-compliant paths using multiple metrics, and perform safe capacity-aware transitions. The architecture separates ordinary reachability from optional coordination, because a global synchronous snapshot or unanimous vote across autonomous systems would not be practical.</t>
+</section>
+<section><name>Architecture</name>
+<t>Within a bounded routing area, topology and link attributes can be disseminated using a link-state-like mechanism. Across administrative boundaries, prefix reachability and policy attributes can be exchanged using a path-vector-like mechanism. The two mechanisms have different trust and scaling boundaries. Area hierarchy, aggregation, adjacency formation, synchronization, and message encoding remain to be specified.</t>
+<t>Implementations conceptually maintain received routes, selected routes, and installed forwarding state separately. The selected route alone does not prove that forwarding installation has completed.</t>
+</section>
+<section><name>Multi-Metric Path Selection</name>
+<t>Policy and feasibility are evaluated before any numeric ranking. Candidate paths violating import or export policy, loop constraints, minimum available capacity, or effective MTU are ineligible. Eligible paths can be ranked using delay, packet loss, projected utilization, available bandwidth, jitter, and stability according to an explicitly identified traffic-class profile.</t>
+<t>Metrics require defined units, sampling windows, freshness limits, normalization, confidence, and deterministic tie-breaking. A single fixed weighted sum is not universally optimal. The metric profile and hysteresis rules must be consistent among participants where deterministic agreement is required. Cross-domain measurements cannot be assumed accurate or trusted.</t>
+</section>
+<section><name>Reachability and Convergence</name>
+<t>The proposed inter-domain component advertises prefixes, origin information, path information, and withdrawals. A receiver rejects an inter-domain route that contains its own autonomous system in the advertised AS path. This alone does not prevent every policy-induced oscillation or route leak. Neighbor failure must invalidate routes learned exclusively through that neighbor and trigger selection of feasible alternatives. A transport, neighbor state machine, restart model, sequencing, and complete withdrawal rules are future work.</t>
+</section>
+<section><name>Capacity-Aware Coordination</name>
+<t>The original PRP-00 algorithm retains capacity on departing paths while evaluating newly arriving demands. This may bound transient oversubscription when traffic stays within declared rate envelopes, but it can reduce utilization and requires independent release evidence. PRP proposes keeping such coordination within a bounded administrative scope rather than making it a prerequisite for global prefix reachability. Underlay and encapsulated overlay traffic must not be double-counted.</t>
+</section>
+<section><name>Research Implementation and Validation</name>
+<t>The repository contains an in-process inter-domain path-vector research model and a separate multi-metric selection prototype. They are not yet integrated into an interoperable protocol. Neither authenticated wire sessions, full link-state flooding, production forwarding installation, nor inter-domain security are implemented by these prototypes. Proposed validation includes a six-router three-AS lab, route announcements and withdrawals, failure reconvergence, competing traffic demands, policy tests, capacity safety tests, and comparison against existing routing protocols.</t>
+</section>
+<section><name>Manageability Considerations</name>
+<t>Implementations should expose neighbor status, route provenance, policy rejections, metric ages, selected paths, forwarding installation state, and coordination stalls. Changes to metric profiles must be versioned and auditable. Operational thresholds and telemetry formats are not specified in this revision.</t>
+</section>
+<section><name>Security Considerations</name>
+<t>A production inter-domain protocol would require authenticated peers, integrity and replay protection, route-origin validation, policy enforcement, route-leak controls, resource limits, and resilience to forged measurements and denial-of-service. The bounded HMAC-based laboratory exchange described in version 00 is not a production inter-AS security mechanism. False bandwidth or loss advertisements could redirect traffic; capacity measurements may reveal sensitive tenant information. No secure deployment is claimed by this revision.</t>
+</section>
+<section><name>IANA Considerations</name><t>This document requests no IANA action.</t></section>
+<section><name>Open Issues</name>
+<t>The message grammar, transport, state machines, topology flooding, metric measurement and aggregation, convergence under asynchronous failures, inter-AS trust model, route redistribution, forwarding reconciliation, and scalability remain open. These must be resolved before an interoperable protocol specification can be claimed.</t>
+</section>
+</middle>
+<back>
+<section><name>Project Resources</name><t>The research source and supporting documents are maintained at https://github.com/bariskapiyoldas/peaceful-routing-protocol .</t></section>
+</back>
+</rfc>
