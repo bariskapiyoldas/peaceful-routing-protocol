@@ -35,11 +35,18 @@ class Node:
     database: Dict[str, LSA] = field(default_factory=dict)
     local_sequence: int = 0
     local_incarnation: int = 0
+    # Local reception clock for each installed origin; same-version flooding
+    # never refreshes the age. Local LSAs are maintained by their origin.
+    installed_at: Dict[str, int] = field(default_factory=dict)
+    # Highest expired version: a delayed replay must not revive old links.
+    expired_floor: Dict[str, Tuple[int, int]] = field(default_factory=dict)
+    clock: int = 0
 
     def originate(self, links: Tuple[Link, ...]) -> LSA:
         self.local_sequence += 1
         lsa = LSA(self.name, self.local_sequence, links, self.local_incarnation)
         self.database[self.name] = lsa
+        self.installed_at[self.name] = self.clock
         return lsa
 
     def restart(self, new_incarnation: int) -> LSA:
@@ -54,7 +61,35 @@ class Node:
         self.local_sequence = 0
         return self.originate(())  # withdraw old links until revalidated
 
+    def age(self, now: int, max_age: int) -> Set[str]:
+        """Expire remote LSAs using a monotonic local logical clock.
+
+        Expiration does not assert that a remote origin is dead; it simply
+        removes unrefreshed evidence. A same-version replay cannot restore it.
+        """
+        if now < self.clock or max_age < 1:
+            raise ValueError("invalid clock or maximum age")
+        self.clock = now
+        expired = set()
+        for origin, lsa in list(self.database.items()):
+            if origin == self.name:
+                continue
+            if now - self.installed_at.get(origin, now) >= max_age:
+                version = (lsa.incarnation, lsa.sequence)
+                self.expired_floor[origin] = max(
+                    version, self.expired_floor.get(origin, (-1, -1)))
+                del self.database[origin]
+                self.installed_at.pop(origin, None)
+                expired.add(origin)
+        return expired
+
     def install(self, lsa: LSA) -> bool:
+        version = (lsa.incarnation, lsa.sequence)
+        if lsa.origin == self.name:
+            # Never accept an external replacement for locally owned state.
+            return False
+        if version <= self.expired_floor.get(lsa.origin, (-1, -1)):
+            return False
         previous = self.database.get(lsa.origin)
         if previous is not None:
             if (lsa.incarnation, lsa.sequence) < (previous.incarnation, previous.sequence):
@@ -64,6 +99,7 @@ class Node:
                     raise ValueError("conflicting LSA for the same origin and sequence")
                 return False
         self.database[lsa.origin] = lsa
+        self.installed_at[lsa.origin] = self.clock
         return True
 
     def topology(self) -> Dict[Edge, Link]:
