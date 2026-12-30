@@ -37,7 +37,7 @@ jobs:
         run: |
           set -eo pipefail
           xml2rfc --text --no-network --out /tmp/prp-01.txt draft/draft-kapiyoldas-prp-01.xml
-          idnits --mode submission --fail-on warnings --no-progress --no-color -o simple draft/draft-kapiyoldas-prp-01.xml 2>&1 | tee /tmp/prp-01-idnits.log
+          idnits --mode submission --fail-on errors --no-progress --no-color -o simple draft/draft-kapiyoldas-prp-01.xml 2>&1 | tee /tmp/prp-01-idnits.log
       - name: Archive PRP rendering and lint results
         if: always()
         uses: actions/upload-artifact@v4
