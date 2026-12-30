@@ -31,7 +31,7 @@ For each path edge, projected load includes existing traffic. If the edge is on 
 
 ## Measurement and trust
 
-Measurements need source identity, freshness limits, smoothing, confidence, and failure handling. Cross-AS utilization and loss cannot be presumed truthful or comparable. Missing metrics should trigger an explicit policy fallback rather than being silently treated as zero.
+The prototype now supports optional fail-closed measurement age checking via `Profile.max_measurement_age_rounds` and `current_round`. When enabled, every traversed link must have a sample round within the inclusive age limit; missing or future-dated samples make a candidate infeasible. A current round is required whenever freshness checking is enabled. Directed link identity must match its topology key, and a replacement candidate must retain the active path endpoints. The default profile leaves freshness checking disabled for compatibility with earlier experiments. This is a local round counter, not a wall-clock synchronization or authenticated telemetry protocol. Measurements still need source authentication, smoothing, confidence, and failure handling. Cross-AS utilization and loss cannot be presumed truthful or comparable. Missing metrics should trigger an explicit policy fallback rather than being silently treated as zero.
 
 ## Planned profiles
 
