@@ -8,6 +8,8 @@ PRP is an experimental routing control plane by Barış Kapıyoldaş. Each route
 
 [Bounded topology discovery](src/prp_topology.py) and [topology tests](tests/test_prp_topology.py) now enumerate simple paths over an explicit directed topology snapshot and pass them to the [multi-metric selector](src/prp_multimetric.py). The selector supports optional fail-closed measurement freshness checks. This is **not** live topology flooding, a distributed routing protocol, or forwarding installation. Candidate enumeration rejects incomplete searches when its configured bound is exceeded. Run `python3 -m unittest tests.test_prp_topology tests.test_prp_multimetric tests.test_prp_interdomain -v` for these research modules.
 
+[Link-state database and flood model](src/prp_linkstate.py) and [link-state tests](tests/test_prp_linkstate.py) provide a synchronous, explicitly connected research simulation. Each node originates a sequence-numbered record of its directed outgoing links; flooding distributes newer records and rejects conflicting equal-sequence records. Nodes can then compute multi-metric paths from their local database. There is no live adjacency handshake, authentication, aging, purging on partition, incremental packet transport or FIB installation. In particular, disconnection does **not** automatically invalidate stale remote LSAs; an origin must advertise a new record or a future expiry mechanism must be specified. Run `python3 -m unittest tests.test_prp_linkstate -v` to exercise this prototype.
+
 ## Peaceful Routing Protocol specification
 
 [PRP working draft (text)](draft/draft-kapiyoldas-prp-00.txt) · [RFCXML](draft/draft-kapiyoldas-prp-00.xml) · [Selection code](src/prp_selection.py) · [Conformance tests](tests/test_prp_selection.py)
