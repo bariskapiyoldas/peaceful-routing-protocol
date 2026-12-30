@@ -37,8 +37,8 @@ PYTHONHASHSEED=0 python3 run.py verify_commit
 
 | Evidence | Result | Limit |
 |---|---|---|
-| 122 tests at `90b1292`, including [handover cases](../tests/test_commit.py) | Mixed generations, conflicting replies and incorrect owners rejected. A predecessor drain cannot complete a successor step. | Callers still check the expected epoch. The model receives trusted drain events. |
-| Six [document checks](check_examples.py) | Candidate metadata, sliding-window boundary, burst and timing limits, table arithmetic at 23 and 24 Gbit/s and three withheld-packet runs matched the text. | Checks stored data, without repeating packet trials. |
+| 132 tests, including [handover cases](../tests/test_commit.py) | Mixed generations, conflicting replies and incorrect owners rejected. A predecessor drain cannot complete a successor step. | Callers still check the expected epoch. The model receives trusted drain events. |
+| Seven [document checks](check_examples.py) | References, candidate metadata, sliding-window boundary, burst and timing limits, table arithmetic at 23 and 24 Gbit/s and three withheld-packet runs matched the text. | Checks stored data, without repeating packet trials. |
 | [Delayed command](../verification/verify_epoch.py) | 70 Gbit/s with the promise and 110 when deliberately forgotten. | Alternative assignments in a constructed topology. |
 | [Bounded exploration](../verification/verify_commit.py) | No overload in runs of 219476, 28985 and 518211 states. Disabling drain wait or ignoring outstanding claims yielded 115 and 133 Gbit/s respectively. | Finite model with fixed demands, membership and a single failed transit. |
 | [Packet experiment](../docs/v08.md) | New delivery observed while old sequence incomplete in three negative controls. | One host. Missing packets do not prove queues are occupied. |

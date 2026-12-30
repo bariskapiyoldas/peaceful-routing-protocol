@@ -1,21 +1,24 @@
-# Candidate -01: change record and release gate
+# Recovery Capacity revision 01 — author review
 
-Public review is open in [GitHub issue #3](https://github.com/bariskapiyoldas/peaceful-routing-protocol/issues/3). The candidate is hosted on GitHub. The submitted revision remains -00.
+The [published individual draft](https://datatracker.ietf.org/doc/draft-kapiyoldas-teas-recovery-capacity/) was at revision 00 on 30 December 2026. This package targets the next individual revision with intended status Informational. It does not define a new routing protocol or request IANA assignments.
 
-- `draft-kapiyoldas-teas-recovery-capacity-01.xml` is a proposed successor to the already published `-00` Internet-Draft.
-- The abstract now centers on the old-path evidence threshold and explicitly distinguishes selected-path state from downstream drain.
-- Existing-work discussion recognizes overlap with the Zhao/Zhang PCEP recovery-admission proposal, including retained uncertain claims and epoch reconciliation.
-- The document remains **Informational** with no new wire format or IANA requests.
+## Candidate
 
-## Checks on 30 December 2026
+- [Standalone RFCXML](draft-kapiyoldas-teas-recovery-capacity-01.xml) and [rendered text](draft-kapiyoldas-teas-recovery-capacity-01.txt)
+- XML SHA-256 `126c96b47ed9334cb71c00ecd0506649ee442f1eae10562d7911d3dd9c27d59f`
+- Author: Barış Kapıyoldaş, Independent
+- Changes since revision 00 include a refined two-history decision boundary, sliding windows, burst allowances, a counter-based procedure, management telemetry limitations and reproducible packet observations.
 
-- The published [Recovery Capacity](https://datatracker.ietf.org/doc/draft-kapiyoldas-teas-recovery-capacity/) and [Zhao and Zhang](https://datatracker.ietf.org/doc/draft-zhao-pce-recovery-admission/) drafts were both at -00. Both editors of the latter are identified in the candidate bibliography.
-- At `90b1292`, both GitHub workflows succeeded. Local reproduction covered 122 tests, three document checks and the delayed-command example. The 70 and 110 Gbit/s results are constructed model outcomes. The twelve archived packet trials include three negative controls. Checking the records does not repeat the trials.
-- The candidate date and reference metadata changed after that run. The revised XML rendered locally with xml2rfc 3.35.0 in text and HTML. Local idnits 3.4.0 could not complete its Datatracker lookup. Verify the current revision and submission type before upload.
-- [Validation run 76](https://github.com/bariskapiyoldas/peaceful-routing-protocol/actions/runs/52781258632) records a historical lint result for `7720bbd`. Use the [current workflow results](https://github.com/bariskapiyoldas/peaceful-routing-protocol/actions) for subsequent changes.
+## Verification
 
-## Open items
+The local run covered 132 tests, seven draft checks, the delayed-command comparison and offline text and HTML rendering with xml2rfc 3.35.0. The local idnits lookup received HTTP 403. Check the [validation log for this commit](https://github.com/bariskapiyoldas/peaceful-routing-protocol/actions/workflows/ci.yml) for the online submission-mode result. Recheck the source digest before relying on a prior result.
 
-1. Record independent technical feedback on the [two histories and the evidence threshold](external-review-packet-01.md). Decide whether to retain a standalone document or contribute operational text to the existing PCE work.
-2. Recheck reference versions, date, author details, contribution rights and submission checks on the final XML.
-3. Obtain author approval for that revision before posting to Datatracker. No approval for posting is implied by the GitHub review request.
+## Author decision
+
+1. Review Sections 5 and 6, especially the counting boundary and the conditions for retaining a claim. The packet replay does not establish a safe timer for deployed routers.
+2. Confirm the author information, contribution rights and exact XML. Use the [submission tool](https://datatracker.ietf.org/submit/) for the next revision of the same document. Leave the replacement field empty.
+3. Verify the posted revision and compare the resulting rendering with the candidate. Update repository status only after the Datatracker record changes.
+
+## Publication questions
+
+[Issue 3](https://github.com/bariskapiyoldas/peaceful-routing-protocol/issues/3) had no independent reply at the review snapshot. The [review packet](external-review-packet-01.md) asks whether the guidance belongs in existing PCE work or merits separate publication. A successful draft submission does not resolve that question or imply IETF consensus.

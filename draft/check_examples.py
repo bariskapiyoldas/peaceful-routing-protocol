@@ -32,13 +32,26 @@ class ReviewExamples(unittest.TestCase):
         root = ET.parse(source).getroot()
         self.assertEqual(root.attrib["docName"], source.stem)
         self.assertEqual(root.attrib["category"], "info")
-        self.assertEqual(root.findtext("./middle/section[@anchor='iana']/t"), None)
+        self.assertEqual(root.findtext("./middle/section[@anchor='iana']/t"),
+                         "This document has no IANA actions.")
         self.assertEqual(len(root.findall("./front/author")), 1)
         abstract = " ".join(root.find("./front/abstract").itertext())
         self.assertIn("no protocol extensions", abstract)
         text = " ".join(root.itertext())
         self.assertIn("Conditional recovery admission", text)
         self.assertIn("This document has no IANA actions.", text)
+
+    def test_references_and_telemetry(self):
+        doc = ET.parse(HERE / "draft-kapiyoldas-teas-recovery-capacity-01.xml")
+        anchors = [node.attrib["anchor"] for node in doc.findall(".//*[@anchor]")]
+        self.assertEqual(len(anchors), len(set(anchors)))
+        targets = {node.attrib["target"] for node in doc.findall(".//xref")}
+        self.assertFalse(targets - set(anchors))
+        refs = {node.attrib["anchor"] for node in doc.findall(".//reference")}
+        self.assertFalse(refs - targets)
+        section = doc.find(".//section[@anchor='telemetry']")
+        self.assertTrue({"RFC6241", "RFC8341", "RFC8641"} <=
+                        {node.attrib["target"] for node in section.findall(".//xref")})
 
     def test_observation_window(self):
         root = ET.parse(HERE / "draft-kapiyoldas-teas-recovery-capacity-01.xml")
