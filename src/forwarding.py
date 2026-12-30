@@ -29,7 +29,9 @@ class Forwarding:
         self.sockets = {}
         for i in (*I, *M, *D):
             s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-            s.bind((f'127.0.0.{i}', 0))
+            # Ephemeral UDP ports distinguish nodes on the portable loopback IP.
+            # macOS need not configure additional 127.0.0.x aliases.
+            s.bind(('127.0.0.1', 0))
             s.setblocking(False)
             self.selector.register(s, selectors.EVENT_READ, i)
             self.sockets[i] = s
