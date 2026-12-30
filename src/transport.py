@@ -1,5 +1,7 @@
 """Experimental UDP authentication and execution endpoint for isolated PRP runs."""
 import hmac
+import fcntl
+from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
@@ -41,6 +43,39 @@ def store(path, state, token=None):
         os.fsync(fd)
     finally:
         os.close(fd)
+
+
+@contextmanager
+def ingress_lock(path):
+    """Cross-process advisory lock; all writers must participate."""
+    path = Path(path)
+    lock_path = path.with_name(path.name + '.lock')
+    with lock_path.open('a+b') as fp:
+        fcntl.flock(fp.fileno(), fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(fp.fileno(), fcntl.LOCK_UN)
+
+
+def prepare_locked(path, epoch):
+    """Atomically reload, validate and persist a PREPARE generation."""
+    with ingress_lock(path):
+        current = read_state(path)
+        updated, reply = c.on_prepare(current, epoch)
+        if updated != current:
+            store(path, updated)
+        return updated, reply
+
+
+def commit_locked(path, epoch, index, flow, old, new):
+    """Atomically reload, validate and persist a COMMIT."""
+    with ingress_lock(path):
+        current = read_state(path)
+        updated, reply = c.on_commit(current, epoch, index, flow, old, new)
+        if updated != current:
+            store(path, updated)
+        return updated, reply
 
 
 class Endpoint:
