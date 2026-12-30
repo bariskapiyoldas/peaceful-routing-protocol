@@ -76,19 +76,20 @@ Table of Contents
      6.1.  Establishing a Cut in Command History . . . . . . . . . .   9
      6.2.  Reconstructing Resource Claims  . . . . . . . . . . . . .   9
      6.3.  Interpreting Drain Evidence . . . . . . . . . . . . . . .  10
-   7.  Implementation Test Cases . . . . . . . . . . . . . . . . . .  10
-     7.1.  Delayed Command from a Prior Generation . . . . . . . . .  10
-     7.2.  Same Selected Path, Different Decisions . . . . . . . . .  10
-     7.3.  Switch Acknowledged before Drain  . . . . . . . . . . . .  11
-     7.4.  Missing Ingress and Restart . . . . . . . . . . . . . . .  11
-   8.  Applicability and Evidence Requirements . . . . . . . . . . .  11
-   9.  Evidence Evaluation Test Matrix . . . . . . . . . . . . . . .  13
-   10. Implementation Experience . . . . . . . . . . . . . . . . . .  15
-   11. Operational Considerations  . . . . . . . . . . . . . . . . .  16
-   12. Security Considerations . . . . . . . . . . . . . . . . . . .  16
-   13. IANA Considerations . . . . . . . . . . . . . . . . . . . . .  16
-   14. Informative References  . . . . . . . . . . . . . . . . . . .  16
-   Author's Address  . . . . . . . . . . . . . . . . . . . . . . . .  17
+     6.4.  A Conservative Procedure Using Byte Counts  . . . . . . .  10
+   7.  Implementation Test Cases . . . . . . . . . . . . . . . . . .  11
+     7.1.  Delayed Command from a Prior Generation . . . . . . . . .  11
+     7.2.  Same Selected Path, Different Decisions . . . . . . . . .  12
+     7.3.  Switch Acknowledged before Drain  . . . . . . . . . . . .  12
+     7.4.  Missing Ingress and Restart . . . . . . . . . . . . . . .  13
+   8.  Applicability and Evidence Requirements . . . . . . . . . . .  13
+   9.  Evidence Evaluation Test Matrix . . . . . . . . . . . . . . .  14
+   10. Implementation Experience . . . . . . . . . . . . . . . . . .  16
+   11. Operational Considerations  . . . . . . . . . . . . . . . . .  17
+   12. Security Considerations . . . . . . . . . . . . . . . . . . .  17
+   13. IANA Considerations . . . . . . . . . . . . . . . . . . . . .  17
+   14. Informative References  . . . . . . . . . . . . . . . . . . .  17
+   Author's Address  . . . . . . . . . . . . . . . . . . . . . . . .  18
 
 1.  Introduction
 
@@ -104,7 +105,6 @@ Table of Contents
    forwarding?  Which earlier paths can still consume capacity?  A
    report of the currently selected path alone need not answer either
    question.
-
 
 
 
@@ -525,6 +525,70 @@ Internet-Draft       Capacity Reuse During Recovery        December 2026
    without such a bound, silence or a single zero counter delta is
    insufficient.
 
+6.4.  A Conservative Procedure Using Byte Counts
+
+   Consider an operator who can isolate an old traffic aggregate at its
+   ingress and at the entrance to a protected queue.  The objective is
+   to bound arrivals at that entrance over every sliding interval of
+   duration T.  Bytes already in the queue require separate treatment if
+   the objective concerns service at the output.  This procedure assumes
+   a single traversal, no replication and consistent byte accounting.
+   It trades additional waiting time for simpler treatment of crossing
+   windows.
+
+   1.  Identify the original operation, generation, ingress, old path,
+       direction, class and counting point.  Stop all injection into the
+       old aggregate and establish that no pending installation, retry
+       or protection action can resume it.  Preserve the original claim
+       if this cannot be established.
+
+   2.  Establish an upper bound U on all bytes injected for the
+       operation and a lower bound L on unique bytes of that operation
+       already counted at the protected entrance.  Use a common starting
+       boundary.  Include measurement error in the conservative
+       direction.  Reject inconsistent counts, missing baselines,
+       unresolved wraps and counter resets.  The interface statistics in
+       [RFC8343] include a discontinuity indicator, but an interface
+       byte count can include other traffic and framing.  Such a count
+       alone cannot establish L.
+
+
+
+
+
+
+Kapiyoldas                 Expires 3 July 2027                 [Page 10]
+
+Internet-Draft       Capacity Reuse During Recovery        December 2026
+
+
+   3.  Take a local monotonic time reference after validating both
+       reports.  Hold the original claim until at least T has elapsed
+       from that reference, allowing for early activation and timing
+       error.  Every interval containing new arrivals then starts no
+       earlier than the reference.  Waiting removes the need to
+       reconstruct earlier parts of crossing intervals.  It does not
+       reduce the remaining byte bound.
+
+   4.  Charge U minus L bytes in each such interval.  Under the same
+       serialization used for competing admissions, revalidate the
+       evidence and include background traffic, other reservations and
+       the proposed traffic, each bounded over every interval of
+       duration T.  Reserve the new allocation and record the retained
+       claim together before enabling traffic.  On a restart without a
+       trustworthy time reference, repeat the wait.  Reconcile any
+       activation that may already have occurred before considering
+       another request.
+
+   For T of 1 ms and a combined early error of 25 microseconds, schedule
+   no earlier than 1,025 microseconds after the reference.  At 100 Gbit/
+   s the budget is 12,500,000 bytes.  With U of 10,000,000 and L of
+   7,125,000 bytes, retain 2,875,000 bytes.  Background traffic of
+   7,125,000 bytes and a new allocation of 2,500,000 bytes then fit
+   exactly if there are no other claims.  Reducing L by one byte changes
+   the decision to defer.  No spare margin for unaccounted overhead
+   remains.
+
 7.  Implementation Test Cases
 
 7.1.  Delayed Command from a Prior Generation
@@ -543,6 +607,17 @@ Internet-Draft       Capacity Reuse During Recovery        December 2026
    feasible assignments.  Repeating an identical plan can hide the
    fault.
 
+
+
+
+
+
+
+Kapiyoldas                 Expires 3 July 2027                 [Page 11]
+
+Internet-Draft       Capacity Reuse During Recovery        December 2026
+
+
 7.2.  Same Selected Path, Different Decisions
 
    Replay the example in Section 1 twice with the same reported active
@@ -552,15 +627,6 @@ Internet-Draft       Capacity Reuse During Recovery        December 2026
    the runs.  It retains the larger bound in both.  With independent
    evidence, the following decisions are possible.  All rates are in
    Gbit/s.
-
-
-
-
-
-Kapiyoldas                 Expires 3 July 2027                 [Page 10]
-
-Internet-Draft       Capacity Reuse During Recovery        December 2026
-
 
          +===========================+================+==========+
          | Evidence for O            | Bound on total | Decision |
@@ -594,6 +660,20 @@ Internet-Draft       Capacity Reuse During Recovery        December 2026
    later operation and replay the earlier evidence to check this
    distinction.
 
+
+
+
+
+
+
+
+
+
+Kapiyoldas                 Expires 3 July 2027                 [Page 12]
+
+Internet-Draft       Capacity Reuse During Recovery        December 2026
+
+
 7.4.  Missing Ingress and Restart
 
    Withhold a report from one ingress.  Deliver a duplicate from
@@ -610,13 +690,6 @@ Internet-Draft       Capacity Reuse During Recovery        December 2026
    controller can observe or enforce downstream packet drain.  A
    deployment evaluating the rule needs to establish the following
    properties for each protected resource and accounting interval:
-
-
-
-Kapiyoldas                 Expires 3 July 2027                 [Page 11]
-
-Internet-Draft       Capacity Reuse During Recovery        December 2026
-
 
    1.  *Closed contributor set:* every ingress or independent forwarding
        mechanism capable of adding relevant traffic is included in the
@@ -644,6 +717,19 @@ Internet-Draft       Capacity Reuse During Recovery        December 2026
        or use an independently justified bound that covers all possible
        concurrent outcomes.
 
+
+
+
+
+
+
+
+
+Kapiyoldas                 Expires 3 July 2027                 [Page 13]
+
+Internet-Draft       Capacity Reuse During Recovery        December 2026
+
+
    If any required bound is unavailable, the conservative decision is to
    defer the dependent operation.  The procedure does not require
    waiting for zero outstanding traffic if a smaller, defensible upper
@@ -658,21 +744,6 @@ Internet-Draft       Capacity Reuse During Recovery        December 2026
    systems bypass the common resource account.  In particular, a local
    file lock used in a laboratory implementation cannot provide split-
    brain protection between physically separate devices.
-
-
-
-
-
-
-
-
-
-
-
-Kapiyoldas                 Expires 3 July 2027                 [Page 12]
-
-Internet-Draft       Capacity Reuse During Recovery        December 2026
-
 
 9.  Evidence Evaluation Test Matrix
 
@@ -710,22 +781,7 @@ Internet-Draft       Capacity Reuse During Recovery        December 2026
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-Kapiyoldas                 Expires 3 July 2027                 [Page 13]
+Kapiyoldas                 Expires 3 July 2027                 [Page 14]
 
 Internet-Draft       Capacity Reuse During Recovery        December 2026
 
@@ -781,7 +837,7 @@ Internet-Draft       Capacity Reuse During Recovery        December 2026
 
 
 
-Kapiyoldas                 Expires 3 July 2027                 [Page 14]
+Kapiyoldas                 Expires 3 July 2027                 [Page 15]
 
 Internet-Draft       Capacity Reuse During Recovery        December 2026
 
@@ -837,7 +893,7 @@ Internet-Draft       Capacity Reuse During Recovery        December 2026
 
 
 
-Kapiyoldas                 Expires 3 July 2027                 [Page 15]
+Kapiyoldas                 Expires 3 July 2027                 [Page 16]
 
 Internet-Draft       Capacity Reuse During Recovery        December 2026
 
@@ -893,7 +949,7 @@ Internet-Draft       Capacity Reuse During Recovery        December 2026
 
 
 
-Kapiyoldas                 Expires 3 July 2027                 [Page 16]
+Kapiyoldas                 Expires 3 July 2027                 [Page 17]
 
 Internet-Draft       Capacity Reuse During Recovery        December 2026
 
@@ -914,6 +970,10 @@ Internet-Draft       Capacity Reuse During Recovery        December 2026
               Synchronization Procedures for a Stateful PCE", RFC 8232,
               DOI 10.17487/RFC8232, September 2017,
               <https://www.rfc-editor.org/rfc/rfc8232>.
+
+   [RFC8343]  Bjorklund, M., "A YANG Data Model for Interface
+              Management", RFC 8343, DOI 10.17487/RFC8343, March 2018,
+              <https://www.rfc-editor.org/rfc/rfc8343>.
 
    [I-D.zhao-pce-recovery-admission]
               Zhao, J., Ed. and S. Zhang, Ed., "PCEP Extensions for
@@ -945,8 +1005,4 @@ Author's Address
 
 
 
-
-
-
-
-Kapiyoldas                 Expires 3 July 2027                 [Page 17]
+Kapiyoldas                 Expires 3 July 2027                 [Page 18]

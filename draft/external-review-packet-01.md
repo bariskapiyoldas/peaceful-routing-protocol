@@ -40,6 +40,12 @@ The [scaled replay](../docs/window-replay.md) separates scheduled traffic from a
 
 [RFC 8231, Section 6.2](https://www.rfc-editor.org/rfc/rfc8231.html#section-6.2) describes reporting old-path removal. [Zhao and Zhang, Section 4.3](https://datatracker.ietf.org/doc/html/draft-zhao-pce-recovery-admission-00#section-4.3) already cover confirmation or reconciliation of outstanding resource use. The open question is how to substantiate that confirmation for a sliding interval. The replay does not test either protocol.
 
+## Operational example for review
+
+Section 6.4 considers a dedicated aggregate at an ingress and a protected queue entrance. Could an operator identify the same unique bytes at both boundaries across a handover? In particular, what would invalidate the lower bound after a counter reset or a change in encapsulation?
+
+The [offline calculation](../research/release_example.py) checks supplied bounds for one resource. Run `python3 -m unittest tests.test_release_example` from the repository root. The [tests](../tests/test_release_example.py) cover the one-byte decision boundary and the earliest possible activation. The calculator does not obtain counters, establish authority or perform the atomic reservation. Its result applies to arrivals at the counting point, not to downstream queue occupancy.
+
 ## Specific review requests
 
 1. Identify exact RFC or Internet-Draft sections that already answer the old-path residual-evidence question, including data-plane buffering and delayed accepted operations.
