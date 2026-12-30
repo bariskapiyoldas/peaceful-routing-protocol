@@ -104,7 +104,7 @@ class FastProtection:
             invalidated += 1
         return invalidated
 
-    def finish(self, flow_name: str, *:
+    def finish(self, flow_name: str, *,
                new_path_verified: bool, old_path_released: bool) -> None:
         protection = self.armed.get(flow_name)
         if protection is None or flow_name not in self.failed:
