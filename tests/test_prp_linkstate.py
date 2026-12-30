@@ -1,7 +1,7 @@
 """Tests for the PRP bounded link-state dissemination model."""
 import unittest
 
-from src.prp_linkstate import LSA, LinkStateLab
+from src.prp_linkstate import LSA, LinkStateLab, MAX_LSA_SEQUENCE
 from src.prp_multimetric import Link, Profile
 
 
@@ -48,7 +48,8 @@ class TestLinkState(unittest.TestCase):
         self.assertEqual(node.database["a"].links, ())
 
     def test_conflicting_sequence_is_rejected(self):
-        node = self.lab.nodes["a"]
+        self.lab.flood()
+        node = self.lab.nodes["b"]
         with self.assertRaises(ValueError):
             node.install(LSA("a", 1, (link("a", "c"),)))
 
@@ -120,6 +121,41 @@ class TestLinkState(unittest.TestCase):
         node.age(3, max_age=5)
         with self.assertRaises(ValueError):
             node.age(2, max_age=5)
+
+    def test_sequence_exhaustion_requires_fenced_restart(self):
+        node = self.lab.nodes["a"]
+        node.local_sequence = MAX_LSA_SEQUENCE
+        with self.assertRaises(OverflowError):
+            node.originate(())
+        self.assertEqual(node.database["a"].sequence, 1)
+        node.restart(1)
+        self.assertEqual(node.database["a"].sequence, 1)
+        self.assertEqual(node.database["a"].incarnation, 1)
+
+    def test_out_of_range_lsa_sequence_rejected(self):
+        with self.assertRaises(ValueError):
+            LSA("a", MAX_LSA_SEQUENCE + 1, ())
+
+    def test_sync_requires_mutual_adjacency(self):
+        self.lab.disconnect("a", "b")
+        with self.assertRaises(ValueError):
+            self.lab.synchronize("a", "b")
+
+    def test_sync_transfers_newer_versions(self):
+        self.assertEqual(self.lab.synchronize("a", "b"), 2)
+        self.assertIn("a", self.lab.nodes["b"].database)
+        self.assertIn("b", self.lab.nodes["a"].database)
+        self.assertEqual(self.lab.synchronize("a", "b"), 0)
+
+    def test_sync_respects_expired_version_floor(self):
+        self.lab.synchronize("a", "b")
+        receiver = self.lab.nodes["a"]
+        receiver.age(5, 5)
+        self.assertEqual(self.lab.synchronize("a", "b"), 0)
+        self.assertNotIn("b", receiver.database)
+        self.lab.nodes["b"].originate((link("b", "c"),))
+        self.assertEqual(self.lab.synchronize("a", "b"), 1)
+        self.assertIn("b", receiver.database)
 
     def test_invalid_round_limit(self):
         with self.assertRaises(ValueError):
