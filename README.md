@@ -1,8 +1,11 @@
 # Peaceful Routing Protocol (PRP)
 
+**Publication update (30 December 2026):** [PRP -02](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/) was posted as an individual Internet-Draft. Submission validation passed (one idnits warning and two informational idnits3 comments). This is not an RFC or IETF working-group adoption.
+
+
 ## Current status — PRP -02 candidate (30 December 2026)
 
-**Latest repository candidate:** [draft-kapiyoldas-prp-02.xml](draft/draft-kapiyoldas-prp-02.xml) ([PRP draft overview](draft/README.md)). This revision extends the unified routing research architecture with a *candidate* capacity-safe transition state machine, evidence-gated old-path release, bounded retry, epoch fencing, checkpoint recovery and an abstract write-ahead journal. **-02 is a repository candidate, not a confirmed Datatracker submission, an adopted IETF working-group document, an RFC, or a deployed interoperable routing protocol.** Check [Datatracker](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/) for the actual published revision; do not infer publication from the filename.
+**Latest repository candidate:** [draft-kapiyoldas-prp-02.xml](draft/draft-kapiyoldas-prp-02.xml) ([PRP draft overview](draft/README.md)). This revision extends the unified routing research architecture with a *candidate* capacity-safe transition state machine, evidence-gated old-path release, bounded retry, epoch fencing, checkpoint recovery and an abstract write-ahead journal. **-02 is a published individual Internet-Draft revision, an adopted IETF working-group document, an RFC, or a deployed interoperable routing protocol.** Check [Datatracker](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/) for the actual published revision; do not infer publication from the filename.
 
 **Validated research:** [CI run #193](https://github.com/bariskapiyoldas/peaceful-routing-protocol/actions/runs/52835754216) passed the repository tests and PRP -02 rendering/idnits check. The tests establish only properties of the specified simulation assumptions. They do not establish independent forwarding evidence, authenticated wire interoperability, durable disk recovery, leader fencing, or measured physical convergence.
 
