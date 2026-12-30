@@ -1,10 +1,13 @@
 # Internet-Draft candidates in this repository
 
+**Publication update (30 December 2026):** [PRP -02](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/) was posted as an individual Internet-Draft. Submission validation passed (one idnits warning and two informational idnits3 comments). This is not an RFC or IETF working-group adoption.
+
+
 ## Peaceful Routing Protocol (PRP)
 
 **Current repository candidate:** [PRP -02 RFCXML](draft-kapiyoldas-prp-02.xml) · [historical -01 RFCXML](draft-kapiyoldas-prp-01.xml) · [historical -00 RFCXML](draft-kapiyoldas-prp-00.xml) · [Datatracker record](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/).
 
-The -02 candidate documents a unified routing research architecture and a more precise *bounded capacity-coordination* component: reservation admission, PREPARED/ACTIVATED/VERIFIED transitions, independent evidence requirements, bounded retry, epoch fencing, checkpoint restoration and an abstract intent/commit journal. The source does not specify interoperable transport or message encoding, authenticated evidence, durable leader fencing or measured physical convergence. A repository candidate is **not** automatically a published IETF Internet-Draft; check Datatracker for submission status.
+The -02 candidate documents a unified routing research architecture and a more precise *bounded capacity-coordination* component: reservation admission, PREPARED/ACTIVATED/VERIFIED transitions, independent evidence requirements, bounded retry, epoch fencing, checkpoint restoration and an abstract intent/commit journal. The source does not specify interoperable transport or message encoding, authenticated evidence, durable leader fencing or measured physical convergence. Revision -02 was posted to IETF Datatracker on 30 December 2026 as an individual Internet-Draft. This does not imply working-group adoption, IETF consensus, RFC publication, or interoperable deployment.
 
 Reproduce from the repository root:
 
