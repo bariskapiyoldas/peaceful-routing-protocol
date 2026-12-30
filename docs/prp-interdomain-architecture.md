@@ -1,4 +1,6 @@
-# PRP inter-domain routing architecture (working design)
+# PRP inter-domain routing component (working design)
+
+**Parent vision:** [Unified PRP routing](prp-unified-routing-vision.md). This document specifies one inter-domain component, not the full protocol. PRP also targets OSPF/IS-IS-like intra-domain topology dissemination and a [multi-metric path engine](prp-metric-profiles.md).
 
 Status: **research design, not implemented Internet-scale routing, not an IETF standard**. This document proposes a direction for PRP after the published `draft-kapiyoldas-prp-00`. That published revision remains immutable.
 
