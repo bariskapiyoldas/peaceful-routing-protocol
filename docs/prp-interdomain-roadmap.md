@@ -1,4 +1,8 @@
-# PRP inter-domain development roadmap
+# PRP unified routing development roadmap
+
+**Scope correction:** PRP aims at unified intra-domain, overlay and inter-domain multi-metric routing, drawing from OSPF, IS-IS and BGP. The inter-domain model below is one early component, not the full protocol. See [unified vision](prp-unified-routing-vision.md).
+
+Additional acceptance gates: topology discovery, metric semantics (bandwidth, delay, loss, MTU, utilization, stability), per-traffic-class policy, coordinated safe transitions, overlay/underlay capacity accounting, and comparative evaluation.
 
 This roadmap supersedes the **product direction**, not the historical content, of PRP-00. The published Internet-Draft remains an accurate record of the earlier single-domain experiment.
 
