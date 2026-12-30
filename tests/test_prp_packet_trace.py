@@ -2,7 +2,19 @@
 import unittest
 
 from src.prp_packet_trace import trace_packets
-from tests.test_prp_event_engine import engine
+from src.prp_event_engine import EventDrivenPRP
+from src.prp_multimetric import Link
+from src.prp_transition import Flow
+
+
+def engine(*, preinstalled=True, detect=1000, switch=100, converge=10000):
+    pairs = (("a", "b"), ("b", "d"), ("a", "c"), ("c", "d"))
+    links = {(a, b): Link(a, b, 100, 0, 10, 0, 1500) for a, b in pairs}
+    lab = EventDrivenPRP(links, local_detection_us=detect,
+                         switch_us=switch, control_reconvergence_us=converge)
+    lab.register_and_arm(Flow("f", 30, ("a", "b", "d"), 1400),
+                         forwarding_preinstalled=preinstalled)
+    return lab
 
 
 class TestPacketTrace(unittest.TestCase):
