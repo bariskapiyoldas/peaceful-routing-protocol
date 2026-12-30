@@ -1,0 +1,71 @@
+"""Tests for the PRP bounded link-state dissemination model."""
+import unittest
+
+from src.prp_linkstate import LSA, LinkStateLab
+from src.prp_multimetric import Link, Profile
+
+
+def link(a, b, delay=10):
+    return Link(a, b, 100, 20, delay, 0, 1500, measured_round=3)
+
+
+class TestLinkState(unittest.TestCase):
+    def setUp(self):
+        self.lab = LinkStateLab()
+        for name in ("a", "b", "c", "d"):
+            self.lab.add(name)
+        for a, b in (("a", "b"), ("b", "c"), ("c", "d")):
+            self.lab.connect(a, b)
+        self.lab.nodes["a"].originate((link("a", "b"),))
+        self.lab.nodes["b"].originate((link("b", "c"),))
+        self.lab.nodes["c"].originate((link("c", "d"),))
+        self.lab.nodes["d"].originate(())
+
+    def test_flood_reaches_all_nodes(self):
+        self.lab.flood()
+        for node in self.lab.nodes.values():
+            self.assertEqual(set(node.database), {"a", "b", "c", "d"})
+
+    def test_route_selection_after_flood(self):
+        self.lab.flood()
+        result = self.lab.nodes["a"].select(
+            "d", 10, 1400,
+            profile=Profile(1, 0, 0, 0, max_measurement_age_rounds=1),
+            current_round=4)
+        self.assertEqual(result.candidate.nodes, ("a", "b", "c", "d"))
+
+    def test_new_sequence_replaces_old_links(self):
+        self.lab.flood()
+        self.lab.nodes["b"].originate(())
+        self.lab.flood()
+        self.assertIsNone(self.lab.nodes["a"].select("d", 10, 1400))
+
+    def test_stale_lsa_cannot_overwrite_new(self):
+        node = self.lab.nodes["a"]
+        old = node.database["a"]
+        node.originate(())
+        self.assertFalse(node.install(old))
+        self.assertEqual(node.database["a"].links, ())
+
+    def test_conflicting_sequence_is_rejected(self):
+        node = self.lab.nodes["a"]
+        with self.assertRaises(ValueError):
+            node.install(LSA("a", 1, (link("a", "c"),)))
+
+    def test_origin_cannot_advertise_another_nodes_links(self):
+        with self.assertRaises(ValueError):
+            LSA("a", 2, (link("b", "c"),))
+
+    def test_partition_does_not_claim_global_convergence(self):
+        self.lab.disconnect("b", "c")
+        self.lab.flood()
+        self.assertNotIn("d", self.lab.nodes["a"].database)
+        self.assertNotIn("a", self.lab.nodes["d"].database)
+
+    def test_invalid_round_limit(self):
+        with self.assertRaises(ValueError):
+            self.lab.flood(0)
+
+
+if __name__ == "__main__":
+    unittest.main()
