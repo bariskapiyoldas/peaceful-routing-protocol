@@ -21,6 +21,7 @@ class Protection:
     primary: Path
     backup: Path
     grant: Grant
+    topology_generation: int = 0
 
 
 class FastProtection:
@@ -30,6 +31,8 @@ class FastProtection:
         self.coordinator = Coordinator(links)
         self.armed: Dict[str, Protection] = {}
         self.failed: Dict[str, Edge] = {}
+        self.topology_generation = 0
+        self.unavailable_edges = set()
 
     def register(self, flow: Flow) -> None:
         self.coordinator.register(flow)
@@ -41,7 +44,7 @@ class FastProtection:
             raise ValueError("protection already armed")
         flow = self.coordinator.flows[flow_name]
         primary_edges = edges(flow.active)
-        forbidden = set(forbidden_edges)
+        forbidden = set(forbidden_edges) | self.unavailable_edges
         if any(edge not in self.coordinator.links for edge in forbidden):
             raise ValueError("unknown forbidden edge")
         candidates = discover_paths(
@@ -58,7 +61,8 @@ class FastProtection:
                 grant = self.coordinator.prepare(flow_name, path)
             except ValueError:
                 continue
-            protection = Protection(flow_name, flow.active, path, grant)
+            protection = Protection(flow_name, flow.active, path, grant,
+                                    self.topology_generation)
             self.armed[flow_name] = protection
             return protection
         raise ValueError("no capacity-feasible edge-disjoint backup")
@@ -70,12 +74,37 @@ class FastProtection:
         and independently verified before old reservations are released.
         """
         protection = self.armed.get(flow_name)
-        if protection is None or failed_edge not in edges(protection.primary):
+        if (protection is None or failed_edge not in edges(protection.primary)
+                or protection.topology_generation != self.topology_generation
+                or edges(protection.backup) & self.unavailable_edges):
             raise ValueError("failure is not protected")
         self.failed[flow_name] = failed_edge
         return protection
 
-    def finish(self, flow_name: str, *,
+    def update_topology(self, unavailable_edges: Tuple[Edge, ...]) -> int:
+        """Invalidate cached grants on any topology-availability change.
+
+        Conservative: invalidate every armed protection and release its
+        *untriggered* backup reservation. Triggered transitions retain
+        reservations until independent release evidence or reconciliation.
+        """
+        new = set(unavailable_edges)
+        if not new <= self.coordinator.links.keys():
+            raise ValueError("unknown unavailable edge")
+        if new == self.unavailable_edges:
+            return 0
+        self.unavailable_edges = new
+        self.topology_generation += 1
+        invalidated = 0
+        for name, protection in list(self.armed.items()):
+            if name in self.failed:
+                continue  # never free potentially in-flight capacity
+            self.coordinator.abort(protection.grant)
+            del self.armed[name]
+            invalidated += 1
+        return invalidated
+
+    def finish(self, flow_name: str, *:
                new_path_verified: bool, old_path_released: bool) -> None:
         protection = self.armed.get(flow_name)
         if protection is None or flow_name not in self.failed:
