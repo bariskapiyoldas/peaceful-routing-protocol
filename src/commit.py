@@ -71,7 +71,7 @@ def view(promises, failed):
             return None
         if epoch is None:
             epoch = generation
-        if generation != epoch or owner in reports:
+        if generation != epoch or (owner in reports and reports[owner] != report):
             return None
         reports[owner] = report
         local = dict(paths)
