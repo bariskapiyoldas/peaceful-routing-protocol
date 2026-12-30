@@ -67,6 +67,13 @@ class TestFastProtection(unittest.TestCase):
         self.assertEqual(self.engine.trigger("one", ("b", "d")).backup,
                          ("a", "c", "d"))
 
+    def test_unrelated_topology_change_keeps_backup_hot(self):
+        self.engine.arm("one")
+        self.assertEqual(self.engine.update_topology((("x", "c"),)), 0)
+        self.assertEqual(self.engine.trigger("one", ("b", "d")).backup,
+                         ("a", "c", "d"))
+        self.assertEqual(self.engine.coordinator.utilization()[("c", "d")], 60)
+
     def test_triggered_reservation_survives_topology_change(self):
         self.engine.arm("one")
         self.engine.trigger("one", ("b", "d"))
