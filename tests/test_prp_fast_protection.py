@@ -52,6 +52,29 @@ class TestFastProtection(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.engine.arm("one")
 
+    def test_topology_change_invalidates_armed_backup(self):
+        self.engine.arm("one")
+        self.assertEqual(self.engine.update_topology((("c", "d"),)), 1)
+        self.assertEqual(self.engine.coordinator.utilization()[("c", "d")], 0)
+        with self.assertRaises(ValueError):
+            self.engine.trigger("one", ("b", "d"))
+        with self.assertRaises(ValueError):
+            self.engine.arm("one")
+
+    def test_identical_topology_update_does_not_invalidate(self):
+        self.engine.arm("one")
+        self.assertEqual(self.engine.update_topology(()), 0)
+        self.assertEqual(self.engine.trigger("one", ("b", "d")).backup,
+                         ("a", "c", "d"))
+
+    def test_triggered_reservation_survives_topology_change(self):
+        self.engine.arm("one")
+        self.engine.trigger("one", ("b", "d"))
+        self.assertEqual(self.engine.update_topology((("c", "d"),)), 0)
+        self.assertEqual(self.engine.coordinator.utilization()[("c", "d")], 60)
+        self.engine.finish("one", new_path_verified=True,
+                           old_path_released=True)
+
     def test_shared_backup_reservation_prevents_oversubscription(self):
         self.engine.register(Flow("two", 50, ("x","c"), 1400))
         self.engine.arm("one")
