@@ -1,6 +1,6 @@
 # RFC publication track: technical review package
 
-Status: internal review material; **not** an IETF submission or endorsement. Primary goal: publish a technically defensible RFC with Barış Kapıyoldaş as author. This package is for soliciting technical critique before deciding on an IETF-stream or Independent Submission path.
+Review opened in [GitHub issue #3](https://github.com/bariskapiyoldas/peaceful-routing-protocol/issues/3). The [candidate text](draft-kapiyoldas-teas-recovery-capacity-01.txt) and [review packet](external-review-packet-01.md) are available on GitHub. The publication route remains open.
 
 ## Scope and distinctive contribution
 
@@ -25,21 +25,6 @@ Adjacent work: [draft-zhao-pce-recovery-admission-00](https://datatracker.ietf.o
 - Request review from relevant PCE and TEAS participants; preserve reviewer objections and revise before asking for sponsorship or adoption.
 - If WG interest is absent, consider the Independent Submission Stream only if the topic is suitable and the Independent Submission Editor agrees to consider it. Informational status is not automatic publication.
 - **Do not submit a new Datatracker revision, email external reviewers, or request ISE review without explicit user approval.**
-
-## Draft outreach message (not sent)
-
-Subject: Request for technical review: coordinator handover and old-path capacity claims
-
-Hello PCE/TEAS colleagues,
-
-I would appreciate technical feedback on my individual Informational Internet-Draft, *Reusing Link Capacity after a Change of Traffic Engineering Coordinator*:
-https://datatracker.ietf.org/doc/draft-kapiyoldas-teas-recovery-capacity/
-
-The narrow question is when a successor coordinator can safely reduce an old-path resource claim after a forwarding change, particularly when pending commands or downstream traffic may still consume capacity. The draft proposes no PCEP extension and aims to complement, rather than duplicate, existing stateful PCEP and recovery-admission work.
-
-I would particularly value pointers to existing protocol mechanisms or text that already establish the necessary evidence, as well as criticism of the two-history test and its assumptions. I am also interested in whether this material is useful as a standalone operational document or belongs in existing work.
-
-Thank you for your time.
 
 ## Verified overlap assessment (2026-12-29)
 

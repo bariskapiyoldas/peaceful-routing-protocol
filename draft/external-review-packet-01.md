@@ -1,6 +1,6 @@
 # External technical review packet — candidate -01
 
-Status: **review preparation only** (30 December 2026). Not submitted to Datatracker, circulated to reviewers, endorsed by a working group, or published as an RFC.
+Public review opened on 30 December 2026 in [GitHub issue #3](https://github.com/bariskapiyoldas/peaceful-routing-protocol/issues/3). Please post counterexamples and section references there. The [readable candidate](draft-kapiyoldas-teas-recovery-capacity-01.txt) is hosted on GitHub. Only revision -00 has been submitted to Datatracker.
 
 ## Materials
 
@@ -41,20 +41,10 @@ The Zhao/Zhang draft is an individual Internet-Draft, not an approved standard. 
 5. Mark any implementation-experience statements that cannot be reproduced from the archived inputs and executable code.
 6. Recommend one publication route: independent Informational guidance, contribution to existing PCE work, or no separate publication.
 
-## Internal readiness gates
+## Verification and open questions
 
-- [x] Candidate -01 RFCXML is present in the public repository.
-- [x] Overlap with Zhao/Zhang is explicitly acknowledged.
-- [x] Draft distinguishes analytical rate bounds from packet and hardware observations.
-- [x] Model-level E01–E09 examples and separate single-writer restart experiments are documented with limitations.
-- [x] At commit `7720bbd`, RFCXML rendering and `idnits 3.4.0 --mode submission` completed; the lint log reports `PASS No nit found for this document` ([validation #76](https://github.com/bariskapiyoldas/peaceful-routing-protocol/actions/runs/52781258632)).
-- [ ] Confirm every bibliography entry and exact current Internet-Draft revision.
-- [x] Validation #76 passed its full job, including unit tests, example checks, and research recomputation; Ubuntu regression #38 passed. macOS regression was still queued at last inspection. See [CI run](https://github.com/bariskapiyoldas/peaceful-routing-protocol/actions/runs/52781258551).
-- [ ] Obtain at least one independent PCE/TEAS technical critique and log disagreements.
-- [ ] Obtain explicit author approval before outreach or Datatracker submission.
+See the [release checklist](recovery-capacity-01-release-checklist.md) for the exact scope of validation. Independent technical review is still needed. A public request alone does not establish agreement.
 
 ## Decision rule
 
 If independent reviewers find that existing PCE work already supplies the required evidence semantics, do **not** present this as a new standardization gap. Prefer a focused contribution to that work. If a distinct operational gap remains, narrow -01 to the two-history counterexample, the assumptions needed for a resource-specific residual bound, and reproducible tests.
-
-No messages have been sent and no submission has been made as part of this packet.

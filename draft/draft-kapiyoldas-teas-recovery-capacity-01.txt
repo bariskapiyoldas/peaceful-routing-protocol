@@ -1,0 +1,840 @@
+
+
+
+
+Network Working Group                                      B. Kapıyoldaş
+Internet-Draft                                               Independent
+Intended status: Informational                          30 December 2026
+Expires: 3 July 2027
+
+
+Reusing Link Capacity after a Change of Traffic Engineering Coordinator
+               draft-kapiyoldas-teas-recovery-capacity-01
+
+Abstract
+
+   A traffic engineering coordinator can fail after an ingress has
+   switched a flow but before traffic has drained from its old path.  A
+   successor may observe the new selected path while an earlier action
+   can still contribute load to the old resource, or while an earlier
+   command remains unresolved.  This document presents a conservative
+   accounting model and implementation test cases for deciding when an
+   old-path capacity claim may be reduced.  It discusses how the
+   question relates to existing stateful PCEP and recovery-admission
+   work.  It defines no protocol extensions and does not claim that a
+   selected-path report alone proves downstream drain.
+
+Status of This Memo
+
+   This Internet-Draft is submitted in full conformance with the
+   provisions of BCP 78 and BCP 79.
+
+   Internet-Drafts are working documents of the Internet Engineering
+   Task Force (IETF).  Note that other groups may also distribute
+   working documents as Internet-Drafts.  The list of current Internet-
+   Drafts is at https://datatracker.ietf.org/drafts/current/.
+
+   Internet-Drafts are draft documents valid for a maximum of six months
+   and may be updated, replaced, or obsoleted by other documents at any
+   time.  It is inappropriate to use Internet-Drafts as reference
+   material or to cite them other than as "work in progress."
+
+   This Internet-Draft will expire on 3 July 2027.
+
+Copyright Notice
+
+   Copyright (c) 2026 IETF Trust and the persons identified as the
+   document authors.  All rights reserved.
+
+   This document is subject to BCP 78 and the IETF Trust's Legal
+   Provisions Relating to IETF Documents (https://trustee.ietf.org/
+   license-info) in effect on the date of publication of this document.
+   Please review these documents carefully, as they describe your rights
+
+
+
+Kapiyoldas                 Expires 3 July 2027                  [Page 1]
+
+Internet-Draft       Capacity Reuse During Recovery        December 2026
+
+
+   and restrictions with respect to this document.  Code Components
+   extracted from this document must include Revised BSD License text as
+   described in Section 4.e of the Trust Legal Provisions and are
+   provided without warranty as described in the Revised BSD License.
+
+Table of Contents
+
+   1.  Introduction  . . . . . . . . . . . . . . . . . . . . . . . .   2
+   2.  Terminology . . . . . . . . . . . . . . . . . . . . . . . . .   3
+   3.  Relationship to Existing Work . . . . . . . . . . . . . . . .   3
+   4.  Accounting for a Transition . . . . . . . . . . . . . . . . .   4
+   5.  Assessing Evidence for Capacity Release . . . . . . . . . . .   5
+   6.  Coordinator Handover  . . . . . . . . . . . . . . . . . . . .   7
+     6.1.  Establishing a Cut in Command History . . . . . . . . . .   7
+     6.2.  Reconstructing Resource Claims  . . . . . . . . . . . . .   8
+     6.3.  Interpreting Drain Evidence . . . . . . . . . . . . . . .   8
+   7.  Implementation Test Cases . . . . . . . . . . . . . . . . . .   8
+     7.1.  Delayed Command from a Prior Generation . . . . . . . . .   8
+     7.2.  Same Selected Path, Different Decisions . . . . . . . . .   9
+     7.3.  Switch Acknowledged before Drain  . . . . . . . . . . . .   9
+     7.4.  Missing Ingress and Restart . . . . . . . . . . . . . . .  10
+   8.  Applicability and Evidence Requirements . . . . . . . . . . .  10
+   9.  Evidence Evaluation Test Matrix . . . . . . . . . . . . . . .  11
+   10. Implementation Experience . . . . . . . . . . . . . . . . . .  13
+   11. Operational Considerations  . . . . . . . . . . . . . . . . .  14
+   12. Security Considerations . . . . . . . . . . . . . . . . . . .  14
+   13. IANA Considerations . . . . . . . . . . . . . . . . . . . . .  14
+   14. Informative References  . . . . . . . . . . . . . . . . . . .  14
+   Author's Address  . . . . . . . . . . . . . . . . . . . . . . . .  15
+
+1.  Introduction
+
+   Consider a link with a capacity of 100 Gbit/s.  An operator plans to
+   move 38 Gbit/s off a link carrying 95 Gbit/s and then restore 20
+   Gbit/s onto that link.  The final load is 77 Gbit/s.  If the second
+   operation takes effect before the first has removed the old load, the
+   offered load can reach 115 Gbit/s.
+
+   A coordinator that retains its execution history can wait for the
+   first operation to complete.  A replacement coordinator faces two
+   separate questions.  Which earlier instructions can still change
+   forwarding?  Which earlier paths can still consume capacity?  A
+   report of the currently selected path alone need not answer either
+   question.
+
+
+
+
+
+
+
+Kapiyoldas                 Expires 3 July 2027                  [Page 2]
+
+Internet-Draft       Capacity Reuse During Recovery        December 2026
+
+
+   This document considers one administrative domain with explicit
+   paths, bounded traffic demands, and a known set of ingress nodes.  A
+   coordinator orders operations that compete for the same resources.
+   Path computation may be distributed.  The coordinator is a logical
+   role.  Its election is outside the scope of this document.
+
+   The examples assume a fixed topology after one failure, fixed
+   capacity and demand bounds throughout recovery, and one writer per
+   ingress.  An independent protection action, a second failure, or a
+   change to the traffic envelope calls for renewed accounting.  The
+   examples concern offered load.  They make no guarantees about packet
+   delay, loss, or forwarding loops.
+
+2.  Terminology
+
+   Demand  A set of packets with an identified ingress and a specified
+      upper bound on the rate offered to a resource over the accounting
+      interval.
+
+   Generation  A persistently ordered identifier for a coordinator's
+      authority over a set of demands.  An ingress that promises a
+      generation rejects commands from earlier generations.
+
+   Outstanding load  A conservative bound on traffic that may still
+      reach a resource under an earlier forwarding action, including
+      traffic already admitted to a queue.
+
+   Drain evidence  Information that bounds the remaining contribution of
+      an identified earlier action on a specified resource.  The bound
+      can be zero.
+
+3.  Relationship to Existing Work
+
+   The Resource Reservation Protocol extensions for traffic engineering
+   (RSVP-TE) support make-before-break rerouting and resource sharing on
+   links common to two paths of the same tunnel [RFC3209].
+
+   The Path Computation Element Communication Protocol (PCEP) already
+   provides mechanisms for a Path Computation Client to delegate control
+   of a Label Switched Path (LSP) to a Path Computation Element (PCE),
+   withdraw delegation and report LSP state [RFC8231].  Synchronization
+   optimizations are described in [RFC8232].  A deployment can use these
+   procedures to establish authority and reconstruct LSP state.  The
+   question here is what a report implies about work already accepted by
+   a device and packets already admitted downstream.  The delayed-
+   command example is a generic test of authority enforcement.  It does
+   not assume that PCEP permits updates from a former delegate.
+
+
+
+
+Kapiyoldas                 Expires 3 July 2027                  [Page 3]
+
+Internet-Draft       Capacity Reuse During Recovery        December 2026
+
+
+   Conditional recovery admission [I-D.zhao-pce-recovery-admission]
+   already addresses peak consumption during overlapping operations,
+   explicit retention of uncertain capacity claims, admission epochs,
+   and reconciliation of admission context after restart.  In
+   particular, its accounting model retains active or uncertain claims
+   until resource occupation is confirmed absent or reconciled into the
+   current resource baseline.  This document does not propose to replace
+   those mechanisms.  Instead, it examines a narrower operational
+   question: what evidence can justify reducing an earlier path's
+   contribution when a forwarding change has been reported but traffic
+   previously admitted to the old path may still reach a resource?  Its
+   two-history example tests whether a selected-path report alone
+   distinguishes safe from unsafe reuse.  Whether this question warrants
+   standalone guidance or belongs in existing PCE work requires further
+   review.
+
+   SWAN [SWAN] uses spare link capacity to tolerate uncertainty in the
+   order of network updates.  A deployment with sufficient headroom to
+   accommodate all permitted orders may avoid the dependency discussed
+   here.  The examples below address the case in which a later step
+   needs capacity previously occupied by an earlier step.
+
+4.  Accounting for a Transition
+
+   For a resource e, let C be its usable capacity.  Let B bound the
+   background and continuing load, excluding the old and new
+   contributions under consideration.  Let O bound outstanding old load
+   and N bound incremental new load.  All quantities refer to the same
+   resource, direction, traffic class, and accounting interval.  A
+   conservative admission test is
+
+                       B + O + N <= C
+
+   Apply the test on each affected resource for every interval of the
+   accounting duration during which contributions could overlap,
+   including intervals that straddle a switch.  Include in O the
+   additional load from actions still capable of taking effect, even if
+   currently invisible in forwarding.  If these contributions cannot be
+   bounded, defer dependent operations.  Serialize the check and
+   reservation with competing admissions, and repeat the check if the
+   underlying bounds change.
+
+
+
+
+
+
+
+
+
+
+Kapiyoldas                 Expires 3 July 2027                  [Page 4]
+
+Internet-Draft       Capacity Reuse During Recovery        December 2026
+
+
+   A backlog in bytes is not a rate.  For example, given at most Q bytes
+   left to arrive, no further injections and an enforced peak rate R in
+   bits per second, the average residual rate over any future interval
+   of T seconds is at most min(R, 8Q/T).  This assumes a single
+   traversal and no duplication.  An interval beginning before the
+   observation also needs its earlier traffic counted.  A bound over T
+   seconds alone does not preclude shorter bursts or buffer overflow.
+
+   The sum is sufficient for the stated rate bounds.  It can
+   overestimate the peak when two contributions cannot occur together.
+   A resource already charged in B is not charged again in O or N.  If a
+   demand has a common enforced bound across both paths on a shared
+   link, accounting can instead use a justified joint bound.  A spare-
+   capacity calculation based on instantaneous utilization alone may
+   miss queued traffic and unexecuted instructions.
+
+   In the example in Section 1, B is 57 and N is 20, in Gbit/s.  The
+   second operation fits once O is at most 23 Gbit/s.  A system that can
+   establish only a binary drain indication retains the full 38 Gbit/s
+   until it establishes that O is zero.  This distinction permits an
+   implementation to use a tighter bound when available.
+
+5.  Assessing Evidence for Capacity Release
+
+   The admission rule in Section 4 depends on an upper bound for
+   outstanding old-path load, not merely on an indication that a path
+   switch was requested or installed.  A successor evaluates evidence
+   against the resource, direction, traffic class and time interval for
+   which it will reserve new capacity.  Evidence sufficient for one
+   interval need not be sufficient for a shorter interval with a higher
+   burst rate.
+
+   The following observations have different meanings.  None is
+   universally sufficient without additional deployment assumptions.
+
+   +===================+==========================+====================+
+   | Observation       | What it can establish    | What it does       |
+   |                   |                          | not establish      |
+   |                   |                          | alone              |
+   +===================+==========================+====================+
+   | Control-plane     | A request was received   | That hardware      |
+   | acknowledgment    | or accepted under the    | has installed      |
+   |                   | specified protocol       | the change or      |
+   |                   | semantics.               | old packets        |
+   |                   |                          | have drained.      |
+   +-------------------+--------------------------+--------------------+
+   | Selected-path or  | The reporting device's   | Absence of         |
+   | installed-path    | current selection or     | packets already    |
+
+
+
+Kapiyoldas                 Expires 3 July 2027                  [Page 5]
+
+Internet-Draft       Capacity Reuse During Recovery        December 2026
+
+
+   | report            | installation state.      | admitted           |
+   |                   |                          | downstream or      |
+   |                   |                          | another pending    |
+   |                   |                          | installation.      |
+   +-------------------+--------------------------+--------------------+
+   | Ingress stopped   | No further old-path      | That existing      |
+   | admitting to old  | injection by that        | queues are         |
+   | path              | ingress, if the          | empty, or that     |
+   |                   | observation is           | other sources      |
+   |                   | trustworthy and          | cannot inject.     |
+   |                   | complete.                |                    |
+   +-------------------+--------------------------+--------------------+
+   | Zero counter      | No counted events during | Absence of         |
+   | delta over an     | that observation window, | buffered           |
+   | interval          | subject to counter       | packets,           |
+   |                   | semantics.               | unobserved         |
+   |                   |                          | traffic, or a      |
+   |                   |                          | later burst.       |
+   +-------------------+--------------------------+--------------------+
+   | Bounded residence | A possible zero residual | Safety if          |
+   | time after        | bound after the enforced | packets can be     |
+   | confirmed stop    | maximum residence        | delayed longer,    |
+   |                   | interval, if all paths,  | replicated, or     |
+   |                   | queues and clock         | injected by an     |
+   |                   | uncertainty are covered. | unresolved         |
+   |                   |                          | action.            |
+   +-------------------+--------------------------+--------------------+
+   | Independent       | A nonzero upper bound O  | That the bound     |
+   | resource-specific | for the relevant         | applies to         |
+   | residual bound    | resource and interval,   | other              |
+   |                   | if the observation and   | resources, time    |
+   |                   | enforcement assumptions  | windows or         |
+   |                   | hold.                    | subsequent         |
+   |                   |                          | operations.        |
+   +-------------------+--------------------------+--------------------+
+
+                   Table 1: Observations and limitations
+
+   A useful evidence record identifies the observer and its trust basis,
+   the ingress, generation and original operation, the old path and
+   resource, the observation interval, the bound asserted, and the
+   relevant uncertainty.  The successor checks that the evidence is not
+   stale or reused for a different operation.  It also checks that no
+   accepted-but-unfinished action can restore the old contribution.  If
+   the successor cannot justify these conditions, it retains the
+   previous conservative bound.
+
+
+
+
+
+Kapiyoldas                 Expires 3 July 2027                  [Page 6]
+
+Internet-Draft       Capacity Reuse During Recovery        December 2026
+
+
+   For example, with B = 57, N = 20 and C = 100 Gbit/s, the successor
+   may admit the new action only if the applicable old-load upper bound
+   is at most 23 Gbit/s.  Evidence of a successful switch does not by
+   itself reduce O from 38.  Conversely, a trustworthy bound of 20 Gbit/
+   s can permit admission without waiting for complete drain.  This is a
+   sufficient test under the stated bounds, not a claim that such
+   telemetry is universally available.
+
+6.  Coordinator Handover
+
+6.1.  Establishing a Cut in Command History
+
+   One conservative procedure identifies every ingress that can affect a
+   protected resource.  Each ingress records the new generation durably
+   before reporting its local state.  Processing an earlier instruction
+   and accepting a new generation are serialized at that ingress.  A
+   command already accepted but awaiting hardware completion is included
+   as an unresolved action.  A command arriving after the cut is
+   rejected if it belongs to an earlier generation.
+
+   The replacement waits for one consistent report from each relevant
+   ingress for the same generation and membership.  A report identifies
+   the ingress, the generation, the operation identifier, active
+   forwarding, pending installation, and outstanding old-path claims.
+   The collection is not an atomic snapshot.  Until the last ingress
+   responds, an earlier operation can still be accepted at an ingress
+   that has yet to promise.  That ingress includes the action in its
+   report.  After promising, each ingress preserves the reported bounds
+   until the successor accounts for any change.  Conflicting reports for
+   one ingress require reconciliation.  Repeated reports from one
+   ingress cannot substitute for a missing ingress.  If a report is
+   missing, this conservative procedure blocks dependent operations.  An
+   alternative is to reserve an independently established upper bound
+   for every unresolved action.
+
+   Each generation is bound to a single execution context.  An operation
+   identifier includes a generation and a step number.  A retry with the
+   same identifier and different content is an error.  A duplicate with
+   identical content can return the recorded outcome without applying
+   the change again.
+
+
+
+
+
+
+
+
+
+
+
+Kapiyoldas                 Expires 3 July 2027                  [Page 7]
+
+Internet-Draft       Capacity Reuse During Recovery        December 2026
+
+
+6.2.  Reconstructing Resource Claims
+
+   The successor accounts for the union of active allocations and
+   unresolved contributions using the accounting basis in Section 4.  It
+   retains claims that could survive a coordinator restart, even if the
+   old coordinator never received a reply.  A missing or inconsistent
+   journal calls for reconciliation with the forwarding system before
+   dependent steps proceed.
+
+   The coordinator reserves the next path before initiating a switch.
+   After the switch it retains the old claim until evidence permits
+   reduction.  It records the outcome before authorizing an operation
+   dependent on that reduction.  A timeout can trigger a query or a
+   retry.  Passage of a control-message timeout alone provides no bound
+   on outstanding load.
+
+6.3.  Interpreting Drain Evidence
+
+   Evidence identifies the ingress, original operation, demand, old
+   path, affected resources, and observation interval.  A successor can
+   validate evidence for a predecessor's operation against an
+   outstanding claim.  It cannot use that evidence for a later use of
+   the same path.  A report that a new path is active does not by itself
+   establish when the last previously admitted packet leaves a
+   downstream queue.
+
+   For example, an ingress could establish that it has stopped admitting
+   packets to the old path.  If a deployment also enforces a maximum
+   residence time across the relevant links and queues, an observer
+   could wait that bound after receiving the indication, accounting for
+   clock and measurement uncertainty.  The bound must cover protection
+   paths, buffering and any further replication.  In an environment
+   without such a bound, silence or a single zero counter delta is
+   insufficient.
+
+7.  Implementation Test Cases
+
+7.1.  Delayed Command from a Prior Generation
+
+   Two ingresses each have a 40 Gbit/s demand to restore.  Two candidate
+   links each have 100 Gbit/s of capacity.  The first carries 30 Gbit/s
+   of background traffic and the second carries none.  Either assignment
+   that places one demand on each link is feasible.
+
+   The earlier coordinator instructs ingress A to use the first link.
+   Delay that instruction.  A replacement obtains promises from both
+   ingresses and assigns ingress B to the first link.  Now deliver the
+   old instruction to A.  If A rejects it, the first link carries 70
+
+
+
+Kapiyoldas                 Expires 3 July 2027                  [Page 8]
+
+Internet-Draft       Capacity Reuse During Recovery        December 2026
+
+
+   Gbit/s.  If A has forgotten its promise and accepts it, the first
+   link can receive 110 Gbit/s.  The test requires two different
+   feasible assignments.  Repeating an identical plan can hide the
+   fault.
+
+7.2.  Same Selected Path, Different Decisions
+
+   Replay the example in Section 1 twice with the same reported active
+   path.  In one run the last old packet has left the resource.  In the
+   other run an old queue can still supply 38 Gbit/s over the interval.
+   With only the selected path visible, a successor cannot distinguish
+   the runs.  It retains the larger bound in both.  With independent
+   evidence, the following decisions are possible.  All rates are in
+   Gbit/s.
+
+         +===========================+================+==========+
+         | Evidence for O            | Bound on total | Decision |
+         +===========================+================+==========+
+         | Only original bound of 38 | 115            | Defer    |
+         +---------------------------+----------------+----------+
+         | Reduced to 24             | 101            | Defer    |
+         +---------------------------+----------------+----------+
+         | Reduced to 23             | 100            | Admit    |
+         +---------------------------+----------------+----------+
+         | Drained to zero           | 77             | Admit    |
+         +---------------------------+----------------+----------+
+
+            Table 2: Admission with B = 57, N = 20, and C = 100
+
+   Repeat with a command accepted before transfer but scheduled to
+   install later.  Even an empty queue at transfer cannot rule out
+   future injection.  Cancel the installation with confirmation or
+   include its possible load before repeating the test.
+
+7.3.  Switch Acknowledged before Drain
+
+   Use the loads in Section 1.  Delay the drain indication beyond a
+   retry interval.  Confirm that a duplicate switch request does not
+   release the claim.  Replace the coordinator after the switch but
+   before drain.  Check that the recovered account retains the old
+   contribution.  Deliver evidence for an unrelated step and verify that
+   the claim remains.  Finally deliver valid evidence and re-evaluate
+   the admission test.  Completion of an earlier operation cannot
+   acknowledge a step in the new generation.  Reuse the same path in a
+   later operation and replay the earlier evidence to check this
+   distinction.
+
+
+
+
+
+Kapiyoldas                 Expires 3 July 2027                  [Page 9]
+
+Internet-Draft       Capacity Reuse During Recovery        December 2026
+
+
+7.4.  Missing Ingress and Restart
+
+   Withhold a report from one ingress.  Deliver a duplicate from
+   another.  Verify that the dependent operation remains blocked under
+   the all-ingress procedure.  Restart an ingress after recording a
+   promise and before replying.  Verify that it still rejects a delayed
+   earlier instruction.  Repeat with an outstanding old-path claim and
+   verify that the claim survives the restart.
+
+8.  Applicability and Evidence Requirements
+
+   This document describes a sufficient accounting rule under explicit
+   assumptions, not a general guarantee that a traffic engineering
+   controller can observe or enforce downstream packet drain.  A
+   deployment evaluating the rule needs to establish the following
+   properties for each protected resource and accounting interval:
+
+   1.  *Closed contributor set:* every ingress or independent forwarding
+       mechanism capable of adding relevant traffic is included in the
+       account, or its contribution has a separately enforced upper
+       bound.  A control-plane membership view is not itself proof of
+       this property.
+
+   2.  *Conservative traffic envelope:* demand, background load,
+       protection traffic, replication and possible retransmission are
+       bounded on the same interval and resource.  A change in those
+       bounds invalidates the previous admission decision.
+
+   3.  *Durable command cut:* each relevant ingress persists its
+       generation promise and reconciles accepted but unfinished
+       commands before its report is used.  An unresponsive ingress is
+       not assumed idle.
+
+   4.  *Claim-specific evidence:* evidence for a reduction of
+       outstanding load identifies the original operation and resources,
+       has a defensible observation interval and cannot be reused to
+       release a later claim.
+
+   5.  *Atomic competing admission:* concurrent decisions affecting the
+       same resource serialize their capacity checks and reservations,
+       or use an independently justified bound that covers all possible
+       concurrent outcomes.
+
+
+
+
+
+
+
+
+
+Kapiyoldas                 Expires 3 July 2027                 [Page 10]
+
+Internet-Draft       Capacity Reuse During Recovery        December 2026
+
+
+   If any required bound is unavailable, the conservative decision is to
+   defer the dependent operation.  The procedure does not require
+   waiting for zero outstanding traffic if a smaller, defensible upper
+   bound suffices.  Conversely, a forwarding-table snapshot, successful
+   control-plane acknowledgment, timer expiration, or absence of recent
+   packets does not alone justify reducing the old-path bound.
+
+   The all-ingress generation cut prevents an old instruction from being
+   accepted after the cut at a cooperating ingress.  It does not elect a
+   coordinator, provide distributed consensus, prevent a compromised
+   ingress from lying, or guarantee safety when independent admission
+   systems bypass the common resource account.  In particular, a local
+   file lock used in a laboratory implementation cannot provide split-
+   brain protection between physically separate devices.
+
+9.  Evidence Evaluation Test Matrix
+
+   The following test matrix is intended for independent implementations
+   of the accounting model.  The expected result is an admission
+   decision for a specific resource and interval, not a claim about an
+   observed packet-loss rate.  Use the 100 Gbit/s resource from
+   Section 1 with B = 57 Gbit/s and N = 20 Gbit/s.  Keep the previous
+   bound O = 38 Gbit/s unless an observation meeting the requirements in
+   Section 5 justifies reducing it.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Kapiyoldas                 Expires 3 July 2027                 [Page 11]
+
+Internet-Draft       Capacity Reuse During Recovery        December 2026
+
+
+   +======+==============================+============================+
+   | Case | Evidence or fault injection  | Expected outcome           |
+   +======+==============================+============================+
+   | E01  | New selected path reported;  | Defer: O remains 38; total |
+   |      | no residual-load evidence.   | bound 115.                 |
+   +------+------------------------------+----------------------------+
+   | E02  | Bound O at 24 for the same   | Defer: total bound 101.    |
+   |      | resource and interval.       |                            |
+   +------+------------------------------+----------------------------+
+   | E03  | Independent, applicable      | Admit if all other         |
+   |      | bound O at 23.               | assumptions hold: total    |
+   |      |                              | bound 100.                 |
+   +------+------------------------------+----------------------------+
+   | E04  | Applicable bound O at 20,    | Admit if all other         |
+   |      | without complete drain.      | assumptions hold: total    |
+   |      |                              | bound 97.                  |
+   +------+------------------------------+----------------------------+
+   | E05  | Valid evidence for a prior   | Defer: evidence does not   |
+   |      | operation, replayed after    | reduce the current claim.  |
+   |      | path-ID reuse.               |                            |
+   +------+------------------------------+----------------------------+
+   | E06  | One relevant ingress has not | Defer unless its possible  |
+   |      | promised the new generation. | contribution is            |
+   |      |                              | independently bounded.     |
+   +------+------------------------------+----------------------------+
+   | E07  | Old-path injection stopped,  | Defer until that action is |
+   |      | but an accepted installation | canceled with confirmation |
+   |      | can reactivate it.           | or accounted for.          |
+   +------+------------------------------+----------------------------+
+   | E08  | Zero counter delta, without  | Defer: the observation     |
+   |      | a bounded queue residence    | alone does not justify     |
+   |      | time.                        | reducing O.                |
+   +------+------------------------------+----------------------------+
+   | E09  | Two coordinators             | Reject the uncoordinated   |
+   |      | concurrently reserve the     | admission procedure; a     |
+   |      | same remaining headroom      | per-request bound is       |
+   |      | without serialization.       | insufficient.              |
+   +------+------------------------------+----------------------------+
+
+          Table 3: Admission decisions under controlled evidence
+
+
+
+
+
+
+
+
+
+
+
+Kapiyoldas                 Expires 3 July 2027                 [Page 12]
+
+Internet-Draft       Capacity Reuse During Recovery        December 2026
+
+
+   For E03 and E04, record the observer, operation identity, affected
+   resources, interval, and uncertainty.  A test that simply supplies a
+   trusted boolean completion flag is a model of the decision interface,
+   not validation of a real drain measurement.  For E09, an
+   implementation can use an atomic shared reservation ledger or a
+   conservative bound covering every permitted concurrent decision; a
+   local mutex on a single host is not evidence of distributed
+   exclusion.
+
+   Report both positive and negative controls, including a case in which
+   the selected-path report is identical while old-path residual load
+   differs.  Document which conditions are enforced by the
+   implementation, which are assumed, and which remain unverified.  The
+   matrix is a proposed validation procedure; it is not a statement that
+   every case has been executed on physical routers.
+
+10.  Implementation Experience
+
+   The Peaceful Routing Protocol (PRP) research prototype models the
+   procedure with four ingress nodes, three transit nodes and three
+   destinations.  In the delayed-command test, one coordinator selected
+   the opposite assignment to its predecessor.  The model yielded 70
+   Gbit/s with the recorded generation intact and 110 Gbit/s when the
+   test deliberately discarded one ingress promise.  This result is a
+   constructed example.  It does not establish how frequently this
+   condition occurs.
+
+   In a separate experiment on one host, ten control processes and a
+   user-space datagram relay harness exercised a single plan per run.
+   In three of twelve runs the harness deliberately withheld one old-
+   path datagram.  All three recorded delivery on the new path, but the
+   missing sequence number prevented confirmation of the old sequence
+   and blocked the next step.  A missing datagram could have been lost
+   permanently.  This illustrates the cost of conservative blocking and
+   does not demonstrate continuing link use.
+
+   The harness assumes a finite, nonduplicated packet sequence and a
+   fixed relay path.  It uses a binary completion test.  The partial
+   bounds in Section 7 are analytical examples.  The experiment neither
+   programmed router hardware nor transferred control between running
+   coordinators.  The modeled rates are not measured throughput.
+
+
+
+
+
+
+
+
+
+
+Kapiyoldas                 Expires 3 July 2027                 [Page 13]
+
+Internet-Draft       Capacity Reuse During Recovery        December 2026
+
+
+11.  Operational Considerations
+
+   Requiring every relevant ingress to respond reduces availability
+   during partitions.  Restricting the set of participants requires
+   proof that omitted nodes cannot add traffic to the protected
+   resources.  Removing a router from a control-plane membership list
+   alone does not provide this proof.  Operators benefit from a record
+   of blocked demands, the resource and claim preventing each change,
+   and the age and source of the last observation.
+
+   Open questions include which existing reports identify residual load
+   at the necessary granularity, how to express evidence across a change
+   in path identifiers, and which enforcement mechanisms provide a
+   usable residence-time bound.
+
+12.  Security Considerations
+
+   A forged completion report can release capacity prematurely.  A
+   forged promise or a false generation change can block recovery.
+   Deployments need authenticated and authorized participants, integrity
+   and replay protection, and durable state protected against rollback.
+   Authentication of a report does not establish the accuracy of a
+   measurement.  A shared group key alone cannot distinguish a malicious
+   group member from another member.  A compromised ingress, an
+   unbounded source or an untrusted observer can invalidate the
+   accounting assumptions.  Path and demand information may expose
+   sensitive topology and utilization data and warrants confidentiality
+   protections.
+
+13.  IANA Considerations
+
+   This document has no IANA actions.
+
+14.  Informative References
+
+   [RFC3209]  Awduche, D., Berger, L., Gan, D., Li, T., Srinivasan, V.,
+              and G. Swallow, "RSVP-TE: Extensions to RSVP for LSP
+              Tunnels", RFC 3209, DOI 10.17487/RFC3209, December 2001,
+              <https://www.rfc-editor.org/rfc/rfc3209>.
+
+   [RFC8231]  Crabbe, E., Minei, I., Medved, J., and R. Varga, "Path
+              Computation Element Communication Protocol (PCEP)
+              Extensions for Stateful PCE", RFC 8231,
+              DOI 10.17487/RFC8231, September 2017,
+              <https://www.rfc-editor.org/rfc/rfc8231>.
+
+
+
+
+
+
+Kapiyoldas                 Expires 3 July 2027                 [Page 14]
+
+Internet-Draft       Capacity Reuse During Recovery        December 2026
+
+
+   [RFC8232]  Crabbe, E., Minei, I., Medved, J., Varga, R., Zhang, X.,
+              and D. Dhody, "Optimizations of Label Switched Path State
+              Synchronization Procedures for a Stateful PCE", RFC 8232,
+              DOI 10.17487/RFC8232, September 2017,
+              <https://www.rfc-editor.org/rfc/rfc8232>.
+
+   [I-D.zhao-pce-recovery-admission]
+              Zhao, J., Ed. and S. Zhang, Ed., "PCEP Extensions for
+              Conditional Recovery Admission and Coordination", Work in
+              Progress, Internet-Draft, draft-zhao-pce-recovery-
+              admission-00, 2 November 2026,
+              <https://datatracker.ietf.org/doc/draft-zhao-pce-recovery-
+              admission/00/>.
+
+   [SWAN]     Hong, C-Y., Kandula, S., Mahajan, R., Zhang, M., Gill, V.,
+              and M. Nanduri, "Achieving High Utilization with Software-
+              Driven WAN", Microsoft Research Technical Report MSR-TR-
+              2013-54, August 2013, <https://www.microsoft.com/en-
+              us/research/publication/achieving-high-utilization-with-
+              software-driven-wan/>.
+
+Author's Address
+
+   Barış Kapıyoldaş
+   Independent
+   Email: kapiyoldas.baris@gmail.com
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Kapiyoldas                 Expires 3 July 2027                 [Page 15]

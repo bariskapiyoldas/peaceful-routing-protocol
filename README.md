@@ -75,7 +75,7 @@ Of 2,740 simulated failures affecting at least one flow, 977 allowed full recove
 
 ## RFC publication track
 
-The individual [recovery-capacity Internet-Draft](draft/draft-kapiyoldas-teas-recovery-capacity-01.xml) has a working `-01` source in this repository. The public Datatracker record linked above identifies the **submitted `-00` revision**; a repository file named `-01` is not proof that revision `-01` has been submitted. The draft is Informational, defines no PRP wire protocol, and has not been adopted as an RFC. See the [prior-art and review-gate assessment](docs/rfc-positioning.md). New submissions require author approval.
+The [published individual Internet-Draft](https://datatracker.ietf.org/doc/draft-kapiyoldas-teas-recovery-capacity/) is revision `-00`. The [candidate revision -01](draft/draft-kapiyoldas-teas-recovery-capacity-01.txt) is available for technical review on GitHub. See the [review packet](draft/external-review-packet-01.md) and leave feedback on [GitHub issue #3](https://github.com/bariskapiyoldas/peaceful-routing-protocol/issues/3). The document concerns capacity reuse during coordinator handover. It defines no PRP wire protocol.
 
 ## Open questions
 
