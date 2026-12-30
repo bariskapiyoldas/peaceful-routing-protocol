@@ -45,3 +45,14 @@ The strongest negative control is a pair of executions with the **same selected-
 - An individual Internet-Draft is not an RFC, a WG adoption, or IETF endorsement.
 - Keep the draft Informational and avoid normative interoperability claims until a genuine wire protocol is specified and reviewed.
 - Do not submit a new Datatracker revision without author approval.
+
+## Source-checked overlap assessment (30 December 2026)
+
+Sources inspected:
+
+- [RFC 8231, Section 5.6 (State Synchronization) and Section 5.7 (LSP Delegation)](https://www.rfc-editor.org/rfc/rfc8231.html): state synchronization supplies a checkpoint-in-time replica of PCC LSP state; delegation governs the PCE's temporary authority to update LSP attributes. **Neither should be described as absent or broken.** The RFC's stated synchronization purpose does not itself constitute a measurement of packets already admitted to downstream queues.
+- [draft-zhao-pce-recovery-admission-00, Sections 3.2.2, 4, 6.3 and 6.6](https://datatracker.ietf.org/doc/html/draft-zhao-pce-recovery-admission-00): explicitly covers uncertain claims, recovery epochs, admission IDs, serializing competing resource holds, restart reconciliation, and the distinction between an installed LSP and guaranteed data-plane traffic behavior. It also requires a claim not be freed solely because a session or timer expires. **These topics are overlapping prior work, not novel PRP contributions.**
+
+**Provisional differentiation, subject to PCE/TEAS review:** a *resource- and interval-specific evidentiary criterion* for reducing the bound on **traffic already admitted to an old path**, with a two-history indistinguishability test and explicit treatment of pending future injections. The cited recovery-admission draft already requires confirming absence of resource occupation or reconciling it into the baseline. The remaining question is whether specifying sufficient observations for that confirmation provides useful independent guidance. This is an **open question**, not a verified novelty finding.
+
+**Decision gate:** if reviewers identify an existing specification that already provides adequate residual-traffic evidence requirements, avoid a standalone novelty claim; propose an implementation-experience contribution or integration into existing PCE recovery-admission work instead.
