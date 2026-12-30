@@ -54,7 +54,7 @@ No single arbitrary weighted sum is universally best. PRP should define **policy
 
 **G3:** Demonstrate six-router / three-AS prefix convergence and failures, then multi-metric path selection on a topology with competing traffic demands. The separate in-process inter-domain model and intra-domain topology selector are prototypes; integrating them into a common RIB and multi-ingress admission remains open.
 
-**G4:** Demonstrate coordinated admission and safe transition across multiple ingresses without double-counting overlay/underlay demand.
+**G4:** Demonstrate coordinated admission and safe transition across multiple ingresses without double-counting overlay/underlay demand. Initial implementation: `src/prp_transition.py` provides a serial, single-coordinator make-before-break reservation model with per-flow generation fencing and explicit evidence-gated release. `src/prp_experiment.py` composes HELLO/LSDB failure reconvergence with this transition model. The experiments do **not** implement authenticated evidence, durable reservations, concurrent coordinator replicas, underlay/overlay accounting or real FIB operations.
 
 **G5:** Implement authenticated transport, real forwarding, restart recovery, adversarial tests and performance comparisons against OSPF/IS-IS/BGP baselines.
 
