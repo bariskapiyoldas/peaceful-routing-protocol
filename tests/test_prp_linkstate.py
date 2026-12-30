@@ -87,6 +87,40 @@ class TestLinkState(unittest.TestCase):
         self.assertFalse(node.install(LSA("a", 99999, (link("a", "b"),), 1)))
         self.assertEqual(node.database["a"].incarnation, 2)
 
+    def test_aging_expires_remote_lsa_without_expiring_local(self):
+        self.lab.flood()
+        node = self.lab.nodes["a"]
+        self.assertIn("d", node.database)
+        expired = node.age(5, max_age=5)
+        self.assertIn("d", expired)
+        self.assertEqual(set(node.database), {"a"})
+        self.assertIn("a", node.database)
+
+    def test_expired_lsa_cannot_be_replayed(self):
+        self.lab.flood()
+        node = self.lab.nodes["a"]
+        old = node.database["b"]
+        node.age(5, max_age=5)
+        self.assertFalse(node.install(old))
+        self.assertNotIn("b", node.database)
+        newer = LSA("b", old.sequence + 1, old.links, old.incarnation)
+        self.assertTrue(node.install(newer))
+
+    def test_duplicate_flood_does_not_reset_lsa_age(self):
+        self.lab.flood()
+        node = self.lab.nodes["a"]
+        old = node.database["b"]
+        node.age(3, max_age=5)
+        self.assertFalse(node.install(old))
+        self.assertEqual(node.installed_at["b"], 0)
+        self.assertIn("b", node.age(5, max_age=5))
+
+    def test_aging_rejects_clock_rollback(self):
+        node = self.lab.nodes["a"]
+        node.age(3, max_age=5)
+        with self.assertRaises(ValueError):
+            node.age(2, max_age=5)
+
     def test_invalid_round_limit(self):
         with self.assertRaises(ValueError):
             self.lab.flood(0)
