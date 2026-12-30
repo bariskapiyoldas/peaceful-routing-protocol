@@ -56,10 +56,14 @@ class AdjacencyLab:
     snapshot; a HELLO cannot authenticate its origin in this model.
     """
 
-    def __init__(self, dead_interval: int = 3):
-        if dead_interval < 1:
-            raise ValueError("dead interval must be positive")
+    def __init__(self, dead_interval: int = 3, lsa_max_age: int = 12,
+                 lsa_refresh_interval: int = 4):
+        if (dead_interval < 1 or lsa_refresh_interval < 1
+                or lsa_max_age <= lsa_refresh_interval):
+            raise ValueError("invalid adjacency or LSA timing")
         self.dead_interval = dead_interval
+        self.lsa_max_age = lsa_max_age
+        self.lsa_refresh_interval = lsa_refresh_interval
         self.round_no = 0
         self.linkstate = LinkStateLab()
         self.nodes: Dict[str, AdjacencyNode] = {}
@@ -101,6 +105,7 @@ class AdjacencyLab:
         for node in self.nodes.values():
             node.expire(self.round_no)
         for name, node in sorted(self.nodes.items()):
+            self.linkstate.nodes[name].age(self.round_no, self.lsa_max_age)
             active = tuple(sorted(
                 (link for (a, b), link in self.physical.items()
                  if a == name and node.alive(b, self.round_no)
@@ -108,8 +113,10 @@ class AdjacencyLab:
                 key=lambda x: x.target
             ))
             previous = self.linkstate.nodes[name].database[name].links
-            if active != previous:
-                self.linkstate.nodes[name].originate(active)
+            local = self.linkstate.nodes[name]
+            if (active != previous or
+                    self.round_no - local.installed_at[name] >= self.lsa_refresh_interval):
+                local.originate(active)
         # Model transport sends only across mutually live adjacencies.
         for a, b in self.physical:
             self.linkstate.nodes[a].peers.discard(b)
