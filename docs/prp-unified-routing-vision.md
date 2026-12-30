@@ -48,7 +48,7 @@ No single arbitrary weighted sum is universally best. PRP should define **policy
 
 ## Engineering gates
 
-**G1:** Define metric semantics, units, feasibility rules, traffic classes, freshness and confidence.
+**G1:** Define metric semantics, units, feasibility rules, traffic classes, freshness and confidence. Initial [metric-profile research specification](prp-metric-profiles.md) and [Python selector](../src/prp_multimetric.py) added; measurement freshness and confidence remain open.
 
 **G2:** Specify intra-domain topology distribution, inter-domain policy/reachability and their boundaries.
 
