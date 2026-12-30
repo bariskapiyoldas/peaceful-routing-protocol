@@ -157,6 +157,28 @@ class SafeCoordinator:
         del self.evidence[grant.flow]
         self.assert_capacity()
 
+    def reconcile(self, name: str) -> Transition:
+        """Rebind a fenced transition to this coordinator epoch.
+
+        Reconciliation does not release capacity or trust pre-restart
+        evidence. A new generation and two fresh evidence classes are
+        required before FINISH can free the old path.
+        """
+        transition = self.transitions.get(name)
+        if transition is None or transition.epoch >= self.epoch:
+            raise ValueError("no fenced transition")
+        generation = self.generation[name] + 1
+        grant = Grant(name, transition.target, generation)
+        self.generation[name] = generation
+        # A prepared transition might have been activated immediately
+        # before the crash; conservatively assume forwarding may occur.
+        recovered = Transition(grant, "activated", transition.old_path,
+                               transition.target, self.epoch)
+        self.transitions[name] = recovered
+        self.evidence[name] = frozenset()
+        self.assert_capacity()
+        return recovered
+
     def restart(self, next_epoch: int):
         """Fail closed: keep all reservations and fence old grants.
 
