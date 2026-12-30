@@ -98,7 +98,8 @@ class AdjacencyLab:
         incoming = []
         for a, b in sorted(self.physical):
             if (a, b) not in self.blocked:
-                sender_sees_receiver = self.nodes[a].alive(b, self.round_no)
+                sender_sees_receiver = (b in self.nodes[a].neighbors and
+                    self.round_no - self.nodes[a].neighbors[b].last_hello_round < self.dead_interval)
                 incoming.append((b, a, sender_sees_receiver))
         for receiver, sender, sees_us in incoming:
             self.nodes[receiver].receive_hello(sender, self.round_no, sees_us)
