@@ -14,6 +14,12 @@ The standalone `src/capacity_admission.py` oracle and `tests/test_capacity_admis
 
 This is a narrower E09 precursor, **not** a distributed reservation system. The ledger is volatile, applies to one resource, and relies on an externally supplied, correctly scoped residual bound. It does not prove safe cross-process admission, crash recovery, fencing of multiple coordinators, or real traffic measurement. Passing these tests must not be interpreted as physical or distributed safety evidence.
 
+## Update: durable single-writer reservation experiment (30 December 2026)
+
+`src/durable_reservation.py` and `tests/test_durable_reservation.py` implement a separate JSON/fsync journal experiment. A successful reserve or confirmed release is written through a temporary file, atomic replacement and directory fsync before returning success. Restart tests retain pending capacity, reject a duplicate completed operation, and refuse malformed or overcommitted journal state. A new object reading the same journal represents **sequential restart**, not concurrent independent processes.
+
+**Critical restrictions:** This model assumes exactly one writer at a time, a trusted and durable local filesystem, and a journal file that has not been deleted or replaced. An unexpected I/O error must halt the operator and require reconciliation. It does not provide an inter-process lock, leader fencing, distributed agreement, authenticated device evidence, or automatic recovery from a partially failed filesystem write. The caller-supplied residual bound is still an unverified assumption. This experiment does not justify cross-process or network-level admission.
+
 ## Coverage by scenario
 
 | Draft case | Relevant existing source or result | Coverage assessment | What remains |
