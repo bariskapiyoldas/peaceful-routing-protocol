@@ -4,7 +4,7 @@ PRP is an experimental routing control plane by Barış Kapıyoldaş. Each route
 
 **Internet-Draft:** [Reusing Link Capacity after a Change of Traffic Engineering Coordinator](https://datatracker.ietf.org/doc/draft-kapiyoldas-teas-recovery-capacity/) — individual submission, revision 00 (29 December 2026). This is a published Internet-Draft, not an RFC or an IETF working-group specification.
 
-The repository contains a research implementation, tests, bounded verification, packet experiments, and reproducibility records. The latest implemented laboratory work is [v0.8](docs/v08.md); [v0.9](docs/v09-handover-test-plan.md) describes planned handover and restart tests, not completed results. The lab uses loopback traffic and does not install kernel routes.
+The repository contains a research implementation, tests, bounded verification, packet experiments, and reproducibility records. The packet-forwarding laboratory is documented in [v0.8](docs/v08.md). [v0.9](docs/v09-handover-test-plan.md) now includes **executed model, persisted-state, subprocess restart, crash-injection and concurrent-ingress regression tests** for parts of H01–H10; the full multi-coordinator partition and hardware-drain acceptance campaign remains incomplete. The lab uses loopback traffic and does not install kernel routes.
 
 ## Run the lab
 
@@ -31,7 +31,7 @@ Use `python3 run.py lab --pause` to inspect each process after startup. The harn
 - `draft/` — Informational Internet-Draft source and example checks.
 - `docs/` and `results/` — methodology and retained reproducibility evidence.
 
-The directory refactor requires a clean-environment regression run; do not infer a passing test suite from archived results. Historical documents may show pre-refactor paths; use the commands above for the current layout.
+GitHub Actions runs Python regression on Ubuntu and macOS and validates the draft and research pipeline. The [PRP validation run #46](https://github.com/bariskapiyoldas/peaceful-routing-protocol/actions/runs/52771717663) and [Python regression run #8](https://github.com/bariskapiyoldas/peaceful-routing-protocol/actions/runs/52771717527) passed on commit `612d819` (30 December 2026). These results do not prove production-grade partition safety or physical queue drain. Historical documents may show pre-refactor paths; use the commands above for the current layout.
 
 ## Architecture
 
@@ -69,9 +69,13 @@ The detailed lab notes are in Turkish. Run the current lab from the repository r
 | [0.6](docs/v06.md) | Epoch-fenced, drain-confirmed execution (model only) | [Interleaving check](results/v06-commit.txt) · [35 tests](results/v06-tests.txt) |
 | [0.7](docs/v07.md) | UDP execution and delayed commands | [UDP log](results/udp-preview.txt) · [45 tests](results/udp-tests.txt) · [Epoch example](verification/verify_epoch.py) |
 | [0.8](docs/v08.md) | Sequence-based drain check on loopback | [12 trials](results/v08-packets.json) · [51 tests](results/v08-tests.txt) |
-| [0.9 — planned](docs/v09-handover-test-plan.md) | Independent coordinator handover and crash/restart verification | Test design only; no execution results |
+| [0.9 — partial verification](docs/v09-handover-test-plan.md) | Epoch fencing, persisted ingress recovery, crash-boundary journal checks, concurrent command serialization, admission model | [Test sources](tests/) · [Validation CI](https://github.com/bariskapiyoldas/peaceful-routing-protocol/actions/runs/52771717663) · Full H01–H10 campaign still open |
 
 Of 2,740 simulated failures affecting at least one flow, 977 allowed full recovery with existing paths pinned. Moving at most one healthy flow raised the count to 1,631. Allowing each healthy flow to move once raised it to 1,931. The model assumes confirmed drain before reuse. The original execution mode uses simulated confirmation. Packet mode observes the lab streams directly. See [v0.4](https://github.com/bariskapiyoldas/peaceful-routing-protocol/tree/a7c58837d5443fea4d88aadf75a366cac39d8f7a) to reproduce the earlier control plane.
+
+## RFC publication track
+
+The individual [recovery-capacity Internet-Draft](draft/draft-kapiyoldas-teas-recovery-capacity-01.xml) has a working `-01` source in this repository. The public Datatracker record linked above identifies the **submitted `-00` revision**; a repository file named `-01` is not proof that revision `-01` has been submitted. The draft is Informational, defines no PRP wire protocol, and has not been adopted as an RFC. See the [prior-art and review-gate assessment](docs/rfc-positioning.md). New submissions require author approval.
 
 ## Open questions
 
