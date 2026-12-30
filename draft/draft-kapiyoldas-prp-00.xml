@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rfc consensus="true" version="3" category="std" submissionType="IETF" docName="draft-kapiyoldas-prp-00" ipr="trust200902">
+<front>
+<title abbrev="Peaceful Routing Protocol">Peaceful Routing Protocol (PRP)</title>
+<seriesInfo name="Internet-Draft" value="draft-kapiyoldas-prp-00"/>
+<author fullname="Barış Kapıyoldaş" asciiFullname="Baris Kapiyoldas" initials="B." surname="Kapıyoldaş" asciiSurname="Kapiyoldas"><organization>Independent</organization><address><email>kapiyoldas.baris@gmail.com</email></address></author>
+<date year="2026" month="December" day="30"/>
+<area>Routing</area>
+<abstract>
+<t>Two ingress routers can each select a better path and together overload it. The Peaceful Routing Protocol (PRP) coordinates path selection across a single administrative domain. Each participant evaluates the same demands in decreasing rate order against a shared physical topology. A proposed move changes the scores for later demands immediately, while the admission check retains capacity on the old path. This initial specification covers deterministic selection for existing paths. It leaves state exchange, agreement and forwarding installation open.</t>
+</abstract>
+</front>
+<middle>
+<section><name>Scope</name>
+<t>PRP aims to apply one decision procedure to infrastructure traffic and tenant traffic. A tenant path is expanded into physical links before selection. An encapsulated packet consumes its full outer size on each link. A transit tunnel and the demands it carries cannot both be charged for the same traffic.</t>
+<t>Consider a domain in which two ingress routers independently see 66 kbit/s available on a common path. Both a 40 kbit/s demand and a 30 kbit/s demand fit alone. The routers need a common answer to which demand gets the path, even if they receive the measurements in opposite orders.</t>
+<t>This revision assumes explicit paths, a fixed membership, a known physical topology and pre-authorized candidate paths. It optimizes a feasible assignment. Initial reachability, prefix distribution, failure repair, tunnel discovery, parallel links between the same ordered pair of nodes and per-hop route installation are outside this profile. A path is enforced as a unit at its ingress. Independent hop-by-hop changes would invalidate the analysis.</t>
+</section>
+<section><name>Building a common round</name>
+<t>Participants periodically collect measurements and ingress demands. The proposed exchange assigns each directed link to its transmitting router and each demand to one ingress. A round manifest identifies the domain, membership generation, round number, selection profile and the exact report version from every owner. Each participant needs the same committed history, authorized path sets and reports. Conflicting versions, missing owners or a mismatch in the proposed decisions block execution. A report timestamp can aid age checks. Clock agreement alone cannot establish that two participants saw the same report.</t>
+<t>The selection interface takes an already reconciled snapshot. The caller checks authority, completeness and freshness, freezes the inputs and supplies a positive integer round exactly one greater than the previous committed round. A retry uses the same inputs and cannot advance a streak twice. Start at round zero with the installed assignment and empty streaks. Only advance history once the whole round has settled, including confirmation that traffic has left old paths. A failed or partially installed plan requires reconciliation before another optimization. Timeout alone provides no release evidence.</t>
+<t>The measurement interval is a domain parameter. With ten-second rounds and no stalls, six rounds represent one minute. Different local timers cannot change the input order. This document does not define a clock tolerance, manifest encoding, transport, authentication scheme or agreement algorithm.</t>
+</section>
+<section><name>Snapshot and validation</name>
+<t>All numeric inputs are nonnegative integers. Compare numbers numerically and use exact intermediate arithmetic. Reject a snapshot if an input violates these constraints or an implementation cannot represent the result.</t>
+<ul>
+<li>A directed link has distinct source and target node identifiers, positive capacity, background rate, positive MTU in octets, one-way delay in microseconds, loss in parts per million from zero through one million, and the current sample round. Each ordered node pair occurs once.</li>
+<li>A demand has a domain-wide unique identifier, scope identifier (zero for infrastructure, positive for a tenant), positive rate, positive maximum inner packet size in octets and fixed encapsulation overhead in octets. Rates and capacities use kbit/s at the same accounting layer, including encapsulation. Rates bound traffic throughout the transition. Background excludes all modeled demands.</li>
+<li>Each demand lists distinct candidate paths including the active path. Each path lists at least two distinct nodes with no repeats, identical endpoints across candidates and a known directed edge for each hop. Every active edge must accommodate the inner size plus overhead. A path with different encapsulation requirements needs a richer profile.</li>
+<li>History contains the installation round at or before the previous round and either an empty streak or a different candidate with one or two consecutive wins. For h positive wins the previous round is at least the installation round plus five plus h. Clear streaks when the authorized path set or demand identity changes.</li>
+</ul>
+<t>Initialize projected load L on each link to background plus all active rates using it. Reject any initial overload. Copy L to reservation R. A rejected snapshot produces no plan. Missing connectivity calls for a separate repair procedure.</t>
+</section>
+<section><name>Selection procedure</name>
+<t>Visit demands by decreasing rate, breaking ties by increasing demand identifier across all scopes. For a demand of rate d on path A, retain A with an empty streak if fewer than six rounds have elapsed since installation. Otherwise evaluate each candidate P, including A.</t>
+<t>For each directed edge e in P, let extra(e) be zero on A and d elsewhere. Discard P if any edge has insufficient MTU or if R(e) + extra(e) exceeds capacity C(e). Compute the following integer score on the remaining paths. All maxima and sums range over edges of P.</t>
+<artwork><![CDATA[
+U = max floor(1000000 * (L(e) + extra(e)) / C(e))
+D = sum delay_us(e)
+Q = min(1000000, sum loss_ppm(e))
+score(P) = U + D + Q
+]]></artwork>
+<t>These weights express a test policy. One millisecond of delay costs the same as one thousand parts per million of peak utilization. The loss term is a ranking penalty, not a prediction of end-to-end loss. Different policies need distinct profile identifiers.</t>
+<t>Minimize the score. Prefer the active path in a tie, then the lexicographically smallest node sequence. Clear the streak and retain A if A wins or if five times the winning score exceeds four times the active score. Otherwise increment the streak for the same winner or start a streak of one for a different winner. Retain A until the third consecutive qualifying win.</t>
+<t>On the third win, propose P, record this round as its installation round and clear the streak. Add d to both L and R on edges in P only, subtract d from L alone on edges in A only, and leave common edges unchanged. Continue with the next demand. Return proposed paths and histories in decision order. The result authorizes no forwarding changes by itself.</t>
+</section>
+<section><name>Worked example</name>
+<t>For a minimal example, paths A, B and C use the same ingress and egress. They are link-disjoint with two hops each via nodes 2, 3 and 4 respectively. Each link adds 10 microseconds and one part per million of loss. Each MTU is 1500. The following rates are in kbit/s per link.</t>
+<artwork><![CDATA[
+Path   Capacity   Background   Active demand   Scope
+ A       100          50        40 (ID 20)       0
+ B       100          50        30 (ID 10)       7
+ C        90          24        none
+]]></artwork>
+<t>The infrastructure packet is 1500 octets. The tenant packet is 1450 octets with 50 octets of overhead. Each demand may use only its current path or C. Both start at round zero. At rounds six and seven C wins for both. At round eight ID 20 moves first in the proposal. Its score falls from 900022 to 711133. C now reserves 64. ID 10 would require 94 on a link of capacity 90, so it stays on B and loses its streak. This also holds if ID 10 was reported first.</t>
+</section>
+<section><name>Safety and limits</name>
+<t>On any link R starts with all old demands and grows by every newly entering demand. Each addition is checked against capacity. By induction, R bounds any subset of completed moves, provided each demand uses at most its declared rate on the link, including during switchover. A shared edge is counted once. Replication on that edge, bursts outside the rate envelope or rerouting by an independent controller can violate the bound. The bound says nothing about queueing delay or packet ordering.</t>
+<t>Reserving old capacity can postpone a useful swap. Large demands can repeatedly preempt smaller opportunities. Neither fairness nor convergence follows from the waiting rules. The next design step is to specify how a participant verifies that the snapshot and installation history remain valid during a coordinator change.</t>
+</section>
+<section><name>Relationship to existing work</name>
+<t>OSPF traffic engineering metric extensions <xref target="RFC7471"/> illustrate how a domain can advertise link performance. PRP selection consumes normalized measurements and additionally needs demand ownership and common decision history. Stateful PCEP <xref target="RFC8231"/> is a candidate for integration with path control. Whether existing mechanisms can carry the required state remains an open design question.</t>
+</section>
+<section><name>Manageability</name>
+<t>Record the manifest identifier, installation rounds, streaks, per-path scores, rejection reasons and reservation changes. Compare proposed histories across participants before execution. If they differ, freeze optimization and retain the conflicting reports for diagnosis. Monitor stalled rounds and time spent waiting for release evidence separately from link performance. Restrict access to these records as they reveal tenant activity.</t>
+</section>
+<section><name>Security Considerations</name>
+<t>An ingress can inflate its demand to win priority. A link owner can understate loss to attract traffic. An operator needs authenticated origin binding, rate enforcement, replay protection across restarts and independent checks on measurements. Tenant demand distribution exposes traffic patterns and requires access controls. A missing participant can stall progress. Until agreement, fencing and release evidence have been specified, deployments should confine this procedure to offline evaluation.</t>
+</section>
+<section><name>IANA Considerations</name><t>This document requests no IANA action.</t></section>
+</middle>
+<back><references><name>Informative References</name>
+<reference anchor="RFC7471"><front><title>OSPF Traffic Engineering (TE) Metric Extensions</title><author initials="S." surname="Giacalone"/><author initials="D." surname="Ward"/><author initials="J." surname="Drake"/><author initials="A." surname="Atlas"/><author initials="S." surname="Previdi"/><date year="2015" month="March"/></front><seriesInfo name="RFC" value="7471"/><seriesInfo name="DOI" value="10.17487/RFC7471"/></reference>
+<reference anchor="RFC8231"><front><title>Path Computation Element Communication Protocol (PCEP) Extensions for Stateful PCE</title><author initials="E." surname="Crabbe"/><author initials="I." surname="Minei"/><author initials="J." surname="Medved"/><author initials="R." surname="Varga"/><date year="2017" month="September"/></front><seriesInfo name="RFC" value="8231"/><seriesInfo name="DOI" value="10.17487/RFC8231"/></reference>
+</references></back></rfc>

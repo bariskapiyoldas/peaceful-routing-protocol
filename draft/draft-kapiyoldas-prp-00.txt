@@ -1,0 +1,392 @@
+
+
+
+
+Network Working Group                                      B. Kapıyoldaş
+Internet-Draft                                               Independent
+Intended status: Standards Track                        30 December 2026
+Expires: 3 July 2027
+
+
+                    Peaceful Routing Protocol (PRP)
+                        draft-kapiyoldas-prp-00
+
+Abstract
+
+   Two ingress routers can each select a better path and together
+   overload it.  The Peaceful Routing Protocol (PRP) coordinates path
+   selection across a single administrative domain.  Each participant
+   evaluates the same demands in decreasing rate order against a shared
+   physical topology.  A proposed move changes the scores for later
+   demands immediately, while the admission check retains capacity on
+   the old path.  This initial specification covers deterministic
+   selection for existing paths.  It leaves state exchange, agreement
+   and forwarding installation open.
+
+Status of This Memo
+
+   This Internet-Draft is submitted in full conformance with the
+   provisions of BCP 78 and BCP 79.
+
+   Internet-Drafts are working documents of the Internet Engineering
+   Task Force (IETF).  Note that other groups may also distribute
+   working documents as Internet-Drafts.  The list of current Internet-
+   Drafts is at https://datatracker.ietf.org/drafts/current/.
+
+   Internet-Drafts are draft documents valid for a maximum of six months
+   and may be updated, replaced, or obsoleted by other documents at any
+   time.  It is inappropriate to use Internet-Drafts as reference
+   material or to cite them other than as "work in progress."
+
+   This Internet-Draft will expire on 3 July 2027.
+
+Copyright Notice
+
+   Copyright (c) 2026 IETF Trust and the persons identified as the
+   document authors.  All rights reserved.
+
+   This document is subject to BCP 78 and the IETF Trust's Legal
+   Provisions Relating to IETF Documents (https://trustee.ietf.org/
+   license-info) in effect on the date of publication of this document.
+   Please review these documents carefully, as they describe your rights
+   and restrictions with respect to this document.  Code Components
+
+
+
+Kapiyoldas                 Expires 3 July 2027                  [Page 1]
+
+Internet-Draft          Peaceful Routing Protocol          December 2026
+
+
+   extracted from this document must include Revised BSD License text as
+   described in Section 4.e of the Trust Legal Provisions and are
+   provided without warranty as described in the Revised BSD License.
+
+Table of Contents
+
+   1.  Scope . . . . . . . . . . . . . . . . . . . . . . . . . . . .   2
+   2.  Building a common round . . . . . . . . . . . . . . . . . . .   3
+   3.  Snapshot and validation . . . . . . . . . . . . . . . . . . .   3
+   4.  Selection procedure . . . . . . . . . . . . . . . . . . . . .   4
+   5.  Worked example  . . . . . . . . . . . . . . . . . . . . . . .   5
+   6.  Safety and limits . . . . . . . . . . . . . . . . . . . . . .   5
+   7.  Relationship to existing work . . . . . . . . . . . . . . . .   6
+   8.  Manageability . . . . . . . . . . . . . . . . . . . . . . . .   6
+   9.  Security Considerations . . . . . . . . . . . . . . . . . . .   6
+   10. IANA Considerations . . . . . . . . . . . . . . . . . . . . .   6
+   11. Informative References  . . . . . . . . . . . . . . . . . . .   6
+   Author's Address  . . . . . . . . . . . . . . . . . . . . . . . .   7
+
+1.  Scope
+
+   PRP aims to apply one decision procedure to infrastructure traffic
+   and tenant traffic.  A tenant path is expanded into physical links
+   before selection.  An encapsulated packet consumes its full outer
+   size on each link.  A transit tunnel and the demands it carries
+   cannot both be charged for the same traffic.
+
+   Consider a domain in which two ingress routers independently see 66
+   kbit/s available on a common path.  Both a 40 kbit/s demand and a 30
+   kbit/s demand fit alone.  The routers need a common answer to which
+   demand gets the path, even if they receive the measurements in
+   opposite orders.
+
+   This revision assumes explicit paths, a fixed membership, a known
+   physical topology and pre-authorized candidate paths.  It optimizes a
+   feasible assignment.  Initial reachability, prefix distribution,
+   failure repair, tunnel discovery, parallel links between the same
+   ordered pair of nodes and per-hop route installation are outside this
+   profile.  A path is enforced as a unit at its ingress.  Independent
+   hop-by-hop changes would invalidate the analysis.
+
+
+
+
+
+
+
+
+
+
+
+Kapiyoldas                 Expires 3 July 2027                  [Page 2]
+
+Internet-Draft          Peaceful Routing Protocol          December 2026
+
+
+2.  Building a common round
+
+   Participants periodically collect measurements and ingress demands.
+   The proposed exchange assigns each directed link to its transmitting
+   router and each demand to one ingress.  A round manifest identifies
+   the domain, membership generation, round number, selection profile
+   and the exact report version from every owner.  Each participant
+   needs the same committed history, authorized path sets and reports.
+   Conflicting versions, missing owners or a mismatch in the proposed
+   decisions block execution.  A report timestamp can aid age checks.
+   Clock agreement alone cannot establish that two participants saw the
+   same report.
+
+   The selection interface takes an already reconciled snapshot.  The
+   caller checks authority, completeness and freshness, freezes the
+   inputs and supplies a positive integer round exactly one greater than
+   the previous committed round.  A retry uses the same inputs and
+   cannot advance a streak twice.  Start at round zero with the
+   installed assignment and empty streaks.  Only advance history once
+   the whole round has settled, including confirmation that traffic has
+   left old paths.  A failed or partially installed plan requires
+   reconciliation before another optimization.  Timeout alone provides
+   no release evidence.
+
+   The measurement interval is a domain parameter.  With ten-second
+   rounds and no stalls, six rounds represent one minute.  Different
+   local timers cannot change the input order.  This document does not
+   define a clock tolerance, manifest encoding, transport,
+   authentication scheme or agreement algorithm.
+
+3.  Snapshot and validation
+
+   All numeric inputs are nonnegative integers.  Compare numbers
+   numerically and use exact intermediate arithmetic.  Reject a snapshot
+   if an input violates these constraints or an implementation cannot
+   represent the result.
+
+   *  A directed link has distinct source and target node identifiers,
+      positive capacity, background rate, positive MTU in octets, one-
+      way delay in microseconds, loss in parts per million from zero
+      through one million, and the current sample round.  Each ordered
+      node pair occurs once.
+
+
+
+
+
+
+
+
+
+Kapiyoldas                 Expires 3 July 2027                  [Page 3]
+
+Internet-Draft          Peaceful Routing Protocol          December 2026
+
+
+   *  A demand has a domain-wide unique identifier, scope identifier
+      (zero for infrastructure, positive for a tenant), positive rate,
+      positive maximum inner packet size in octets and fixed
+      encapsulation overhead in octets.  Rates and capacities use kbit/s
+      at the same accounting layer, including encapsulation.  Rates
+      bound traffic throughout the transition.  Background excludes all
+      modeled demands.
+
+   *  Each demand lists distinct candidate paths including the active
+      path.  Each path lists at least two distinct nodes with no
+      repeats, identical endpoints across candidates and a known
+      directed edge for each hop.  Every active edge must accommodate
+      the inner size plus overhead.  A path with different encapsulation
+      requirements needs a richer profile.
+
+   *  History contains the installation round at or before the previous
+      round and either an empty streak or a different candidate with one
+      or two consecutive wins.  For h positive wins the previous round
+      is at least the installation round plus five plus h.  Clear
+      streaks when the authorized path set or demand identity changes.
+
+   Initialize projected load L on each link to background plus all
+   active rates using it.  Reject any initial overload.  Copy L to
+   reservation R.  A rejected snapshot produces no plan.  Missing
+   connectivity calls for a separate repair procedure.
+
+4.  Selection procedure
+
+   Visit demands by decreasing rate, breaking ties by increasing demand
+   identifier across all scopes.  For a demand of rate d on path A,
+   retain A with an empty streak if fewer than six rounds have elapsed
+   since installation.  Otherwise evaluate each candidate P, including
+   A.
+
+   For each directed edge e in P, let extra(e) be zero on A and d
+   elsewhere.  Discard P if any edge has insufficient MTU or if R(e) +
+   extra(e) exceeds capacity C(e).  Compute the following integer score
+   on the remaining paths.  All maxima and sums range over edges of P.
+
+   U = max floor(1000000 * (L(e) + extra(e)) / C(e))
+   D = sum delay_us(e)
+   Q = min(1000000, sum loss_ppm(e))
+   score(P) = U + D + Q
+
+   These weights express a test policy.  One millisecond of delay costs
+   the same as one thousand parts per million of peak utilization.  The
+   loss term is a ranking penalty, not a prediction of end-to-end loss.
+   Different policies need distinct profile identifiers.
+
+
+
+Kapiyoldas                 Expires 3 July 2027                  [Page 4]
+
+Internet-Draft          Peaceful Routing Protocol          December 2026
+
+
+   Minimize the score.  Prefer the active path in a tie, then the
+   lexicographically smallest node sequence.  Clear the streak and
+   retain A if A wins or if five times the winning score exceeds four
+   times the active score.  Otherwise increment the streak for the same
+   winner or start a streak of one for a different winner.  Retain A
+   until the third consecutive qualifying win.
+
+   On the third win, propose P, record this round as its installation
+   round and clear the streak.  Add d to both L and R on edges in P
+   only, subtract d from L alone on edges in A only, and leave common
+   edges unchanged.  Continue with the next demand.  Return proposed
+   paths and histories in decision order.  The result authorizes no
+   forwarding changes by itself.
+
+5.  Worked example
+
+   For a minimal example, paths A, B and C use the same ingress and
+   egress.  They are link-disjoint with two hops each via nodes 2, 3 and
+   4 respectively.  Each link adds 10 microseconds and one part per
+   million of loss.  Each MTU is 1500.  The following rates are in kbit/
+   s per link.
+
+   Path   Capacity   Background   Active demand   Scope
+    A       100          50        40 (ID 20)       0
+    B       100          50        30 (ID 10)       7
+    C        90          24        none
+
+   The infrastructure packet is 1500 octets.  The tenant packet is 1450
+   octets with 50 octets of overhead.  Each demand may use only its
+   current path or C.  Both start at round zero.  At rounds six and
+   seven C wins for both.  At round eight ID 20 moves first in the
+   proposal.  Its score falls from 900022 to 711133.  C now reserves 64.
+   ID 10 would require 94 on a link of capacity 90, so it stays on B and
+   loses its streak.  This also holds if ID 10 was reported first.
+
+6.  Safety and limits
+
+   On any link R starts with all old demands and grows by every newly
+   entering demand.  Each addition is checked against capacity.  By
+   induction, R bounds any subset of completed moves, provided each
+   demand uses at most its declared rate on the link, including during
+   switchover.  A shared edge is counted once.  Replication on that
+   edge, bursts outside the rate envelope or rerouting by an independent
+   controller can violate the bound.  The bound says nothing about
+   queueing delay or packet ordering.
+
+
+
+
+
+
+Kapiyoldas                 Expires 3 July 2027                  [Page 5]
+
+Internet-Draft          Peaceful Routing Protocol          December 2026
+
+
+   Reserving old capacity can postpone a useful swap.  Large demands can
+   repeatedly preempt smaller opportunities.  Neither fairness nor
+   convergence follows from the waiting rules.  The next design step is
+   to specify how a participant verifies that the snapshot and
+   installation history remain valid during a coordinator change.
+
+7.  Relationship to existing work
+
+   OSPF traffic engineering metric extensions [RFC7471] illustrate how a
+   domain can advertise link performance.  PRP selection consumes
+   normalized measurements and additionally needs demand ownership and
+   common decision history.  Stateful PCEP [RFC8231] is a candidate for
+   integration with path control.  Whether existing mechanisms can carry
+   the required state remains an open design question.
+
+8.  Manageability
+
+   Record the manifest identifier, installation rounds, streaks, per-
+   path scores, rejection reasons and reservation changes.  Compare
+   proposed histories across participants before execution.  If they
+   differ, freeze optimization and retain the conflicting reports for
+   diagnosis.  Monitor stalled rounds and time spent waiting for release
+   evidence separately from link performance.  Restrict access to these
+   records as they reveal tenant activity.
+
+9.  Security Considerations
+
+   An ingress can inflate its demand to win priority.  A link owner can
+   understate loss to attract traffic.  An operator needs authenticated
+   origin binding, rate enforcement, replay protection across restarts
+   and independent checks on measurements.  Tenant demand distribution
+   exposes traffic patterns and requires access controls.  A missing
+   participant can stall progress.  Until agreement, fencing and release
+   evidence have been specified, deployments should confine this
+   procedure to offline evaluation.
+
+10.  IANA Considerations
+
+   This document requests no IANA action.
+
+11.  Informative References
+
+   [RFC7471]  Giacalone, S., Ward, D., Drake, J., Atlas, A., and S.
+              Previdi, "OSPF Traffic Engineering (TE) Metric
+              Extensions", RFC 7471, DOI 10.17487/RFC7471, March 2015,
+              <https://www.rfc-editor.org/rfc/rfc7471>.
+
+
+
+
+
+Kapiyoldas                 Expires 3 July 2027                  [Page 6]
+
+Internet-Draft          Peaceful Routing Protocol          December 2026
+
+
+   [RFC8231]  Crabbe, E., Minei, I., Medved, J., and R. Varga, "Path
+              Computation Element Communication Protocol (PCEP)
+              Extensions for Stateful PCE", RFC 8231,
+              DOI 10.17487/RFC8231, September 2017,
+              <https://www.rfc-editor.org/rfc/rfc8231>.
+
+Author's Address
+
+   Barış Kapıyoldaş
+   Independent
+   Email: kapiyoldas.baris@gmail.com
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Kapiyoldas                 Expires 3 July 2027                  [Page 7]

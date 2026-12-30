@@ -2,7 +2,13 @@
 
 PRP is an experimental routing control plane by Barış Kapıyoldaş. Each router builds a shared view of traffic demands and link measurements, then computes a path proposal locally. The experiment asks whether a router can move traffic safely when another router has yet to leave a congested link.
 
-**Internet-Draft:** [Reusing Link Capacity after a Change of Traffic Engineering Coordinator](https://datatracker.ietf.org/doc/draft-kapiyoldas-teas-recovery-capacity/) — individual submission, revision 00 (29 December 2026). This is a published Internet-Draft, not an RFC or an IETF working-group specification.
+## Peaceful Routing Protocol specification
+
+[PRP working draft (text)](draft/draft-kapiyoldas-prp-00.txt) · [RFCXML](draft/draft-kapiyoldas-prp-00.xml) · [Selection code](src/prp_selection.py) · [Conformance tests](tests/test_prp_selection.py)
+
+The unsubmitted `draft-kapiyoldas-prp-00` defines deterministic selection for infrastructure and tenant demands on a shared topology. Run `python3 -m unittest tests.test_prp_selection -v` from the repository root. The worked example is exercised by `test_competing_scopes`. The replica test shuffles the same topology, demands and candidates across ten local evaluations over twenty rounds. It assumes identical snapshots and successful installation between rounds. The existing UDP lab still uses its earlier planner. The new profile has no wire encoding or route installer yet.
+
+**Related capacity study:** [Reusing Link Capacity after a Change of Traffic Engineering Coordinator](https://datatracker.ietf.org/doc/draft-kapiyoldas-teas-recovery-capacity/) — individual submission. This is a published Internet-Draft, not an RFC or an IETF working-group specification.
 
 The repository contains a research implementation, tests, bounded verification, packet experiments, and reproducibility records. The packet-forwarding laboratory is documented in [v0.8](docs/v08.md). [v0.9](docs/v09-handover-test-plan.md) now includes **executed model, persisted-state, subprocess restart, crash-injection and concurrent-ingress regression tests** for parts of H01–H10; the full multi-coordinator partition and hardware-drain acceptance campaign remains incomplete. The lab uses loopback traffic and does not install kernel routes.
 
@@ -28,10 +34,10 @@ Use `python3 run.py lab --pause` to inspect each process after startup. The harn
 - `tests/` — unit tests; discover using the command above.
 - `verification/` — bounded model-checking and independent verification scripts.
 - `run.py` — repository-root launcher that preserves the original script imports.
-- `draft/` — Informational Internet-Draft source and example checks.
+- `draft/` — PRP working draft, related capacity study and example checks.
 - `docs/` and `results/` — methodology and retained reproducibility evidence.
 
-GitHub Actions runs Python regression on Ubuntu and macOS and validates the draft and research pipeline. The [PRP validation run #46](https://github.com/bariskapiyoldas/peaceful-routing-protocol/actions/runs/52771717663) and [Python regression run #8](https://github.com/bariskapiyoldas/peaceful-routing-protocol/actions/runs/52771717527) passed on commit `612d819` (30 December 2026). These results do not prove production-grade partition safety or physical queue drain. Historical documents may show pre-refactor paths; use the commands above for the current layout.
+GitHub Actions runs Python regression on Ubuntu and macOS and checks RFCXML syntax, renders the recovery study candidate and runs the research pipeline. The [PRP validation run #46](https://github.com/bariskapiyoldas/peaceful-routing-protocol/actions/runs/52771717663) and [Python regression run #8](https://github.com/bariskapiyoldas/peaceful-routing-protocol/actions/runs/52771717527) passed on commit `612d819` (30 December 2026). These results do not prove production-grade partition safety or physical queue drain. Historical documents may show pre-refactor paths; use the commands above for the current layout.
 
 ## Architecture
 
@@ -73,9 +79,9 @@ The detailed lab notes are in Turkish. Run the current lab from the repository r
 
 Of 2,740 simulated failures affecting at least one flow, 977 allowed full recovery with existing paths pinned. Moving at most one healthy flow raised the count to 1,631. Allowing each healthy flow to move once raised it to 1,931. The model assumes confirmed drain before reuse. The original execution mode uses simulated confirmation. Packet mode observes the lab streams directly. See [v0.4](https://github.com/bariskapiyoldas/peaceful-routing-protocol/tree/a7c58837d5443fea4d88aadf75a366cac39d8f7a) to reproduce the earlier control plane.
 
-## RFC publication track
+## Related capacity study
 
-The [published individual Internet-Draft](https://datatracker.ietf.org/doc/draft-kapiyoldas-teas-recovery-capacity/) is revision `-00`. The [candidate revision -01](draft/draft-kapiyoldas-teas-recovery-capacity-01.txt) is available for technical review on GitHub. See the [review packet](draft/external-review-packet-01.md) and leave feedback on [GitHub issue #3](https://github.com/bariskapiyoldas/peaceful-routing-protocol/issues/3). The document concerns capacity reuse during coordinator handover. It defines no PRP wire protocol.
+See the [Datatracker record](https://datatracker.ietf.org/doc/draft-kapiyoldas-teas-recovery-capacity/) for the published version and the [review packet](draft/external-review-packet-01.md) for the repository snapshot. The document concerns capacity reuse during coordinator handover. It defines no PRP wire protocol.
 
 ## Open questions
 

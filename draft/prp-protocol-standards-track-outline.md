@@ -2,9 +2,11 @@
 
 **Status:** design work in progress; **not submitted to IETF**; **not an RFC**. This is a proposed separate protocol specification, not a revision of the posted Informational individual draft `draft-kapiyoldas-teas-recovery-capacity-00`.
 
+The [PRP working draft](draft-kapiyoldas-prp-00.txt) specifies offline path selection. This outline covers the proposed transition layer. The earlier coordinated-transition XML is a requirements sketch.
+
 ## 1. Scope and applicability
 
-PRP aims to coordinate changes in traffic-engineered forwarding paths without reusing link capacity that may still be occupied by outstanding installations or traffic on the old path. It is not an IGP, does not replace BGP, and does not itself discover topology. Its relationship to existing PCEP and RSVP-TE mechanisms requires explicit review before protocol standardization.
+The transition layer aims to coordinate changes in traffic-engineered forwarding paths without reusing link capacity that may still be occupied by outstanding installations or traffic on the old path. The initial profile assumes known topology and authorized paths. Its relationship to existing PCEP and RSVP-TE mechanisms requires explicit review before protocol standardization.
 
 ## 2. Protocol roles
 
@@ -55,7 +57,7 @@ These are **candidate normative requirements**, not claims of implemented behavi
 - [ ] Define and implement crash-consistent coordinator and ingress state machines.
 - [ ] Execute H01–H10, including negative controls, process crash/restart, split-brain and stale evidence.
 - [ ] Produce two independent implementations or a credible interoperability plan.
-- [ ] Write RFCXML Internet-Draft with Security Considerations, IANA Considerations, Manageability, examples and references.
+- [x] Write initial selection RFCXML Internet-Draft with Security Considerations, IANA Considerations, Manageability, examples and references.
 - [ ] Request author approval before any Datatracker submission.
 
 ## 7. Relationship to existing publication

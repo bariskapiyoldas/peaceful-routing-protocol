@@ -1,9 +1,10 @@
 # PRP protocol standardization readiness matrix
 
-Status: working notes, not submitted. Updated 2026-12-29.
+Status: working notes, not submitted. Updated 2026-12-30.
 
 | Area | Existing repository evidence | Missing for interoperable Standards Track protocol | Gate |
 |---|---|---|---|
+| Path selection | [Initial PRP profile](draft-kapiyoldas-prp-00.txt), [offline tests](../tests/test_prp_selection.py) | Owner reports, snapshot agreement, integration with live forwarding | Open |
 | Problem and motivation | Posted individual Informational I-D; PRP model | Clear applicability boundary and comparison to stateful PCEP | Open |
 | Epoch fencing | `src/commit.py`; model tests H01/H06/H07 | Persistent operation identifiers, competing coordinator authorization | Open |
 | Ingress persistence | `src/transport.py` file-backed state; subprocess exit tests | Atomic write failure injection, durable coordinator journal, hardware reconciliation | Open |
@@ -22,7 +23,9 @@ Status: working notes, not submitted. Updated 2026-12-29.
 - RFC 3209 defines RSVP-TE signaling; the draft must not equate a signaling response with independently verified drain completion.
 - No new PCEP object, TLV, error code, port, or IANA value is proposed until that analysis is complete.
 
-See [the focused PCEP comparison](pcep-gap-analysis.md) for the architectural decision gate.\n\n## Decision for next revision
+See [the focused PCEP comparison](pcep-gap-analysis.md) for the architectural decision gate.
+
+## Transition signaling decision
 
 Prefer a focused **PCEP extension feasibility analysis** before choosing a new standalone protocol. If existing mechanisms fully address the issue, narrow the document to operational requirements or clarification rather than inventing duplicate protocol semantics.
 
