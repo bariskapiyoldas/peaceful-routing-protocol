@@ -1,10 +1,13 @@
 # Peaceful Routing Protocol history
 
+**Publication update (30 December 2026):** [PRP -02](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/) was posted as an individual Internet-Draft. Submission validation passed (one idnits warning and two informational idnits3 comments). This is not an RFC or IETF working-group adoption.
+
+
 The original laboratory working name was UTSR. The repository uses Peaceful Routing Protocol (PRP) throughout. Earlier results refer to the same experiments. The topology has 21 directed links, correcting the count of 18 in early notes.
 
 ## PRP -02 repository candidate (30 December 2026)
 
-Added [draft-kapiyoldas-prp-02.xml](draft/draft-kapiyoldas-prp-02.xml), defining candidate bounded capacity-safe transition phases, evidence-gated release, prearmed local repair, retry, epoch fencing, and conservative restart/recovery semantics. Updated the [active validation workflow](.github/workflows/ci.yml) to render and lint -02. [CI #193](https://github.com/bariskapiyoldas/peaceful-routing-protocol/actions/runs/52835754216) passed. The revision is a **repository candidate**, not a confirmed new Datatracker publication, adopted working-group document or RFC.
+Added [draft-kapiyoldas-prp-02.xml](draft/draft-kapiyoldas-prp-02.xml), defining candidate bounded capacity-safe transition phases, evidence-gated release, prearmed local repair, retry, epoch fencing, and conservative restart/recovery semantics. Updated the [active validation workflow](.github/workflows/ci.yml) to render and lint -02. [CI #193](https://github.com/bariskapiyoldas/peaceful-routing-protocol/actions/runs/52835754216) passed. The revision is a **repository candidate**, a published individual Internet-Draft revision, not an adopted working-group document or RFC.
 
 Reference modules added: [unreliable control channel](src/prp_control_channel.py), [bounded retransmission](src/prp_control_retry.py), [checkpoint recovery](src/prp_checkpoint.py), and [abstract write-ahead journal](src/prp_wal.py), with regression tests and limitations documented under [docs/](docs/). These models do not provide durable disk logging, authenticated independent forwarding evidence, leader fencing or a deployable interoperable wire protocol.
 
