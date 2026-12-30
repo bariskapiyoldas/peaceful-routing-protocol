@@ -13,6 +13,12 @@ An adversarial, section-oriented [external review packet](external-review-packet
 
 **Next gate:** capture an exact-commit `xml2rfc` / `idnits` result and full test run, then obtain independent review. Do not infer completion from a historical workflow result. Outreach and submission still require explicit author approval.
 
+## Exact-commit CI verification (30 December 2026)
+
+For commit `5221b4b`, [PRP validation run #73](https://github.com/bariskapiyoldas/peaceful-routing-protocol/actions/runs/52780766314) completed successfully: RFCXML text rendering, unit tests, draft examples, epoch verification and research recomputation passed. [Python regression run #35](https://github.com/bariskapiyoldas/peaceful-routing-protocol/actions/runs/52780766268) passed on Ubuntu; macOS was still queued at the time of inspection. These are the actual observed states, not a claim about later commits.
+
+Commit `4065f58` adds a submission-mode `idnits` CI step and archives its output. **Its result has not yet been verified.** If it fails, inspect the diagnostics and fix the source or tooling before marking the gate complete.
+
 ## Pre-submission release gates
 
 1. Verify all reference metadata and current I-D versions against Datatracker.
