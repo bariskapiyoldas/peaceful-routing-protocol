@@ -30,6 +30,21 @@ jobs:
           path: /tmp/recovery-capacity-01.txt
           if-no-files-found: error
           retention-days: 30
+      - name: Install Internet-Draft lint tool
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y idnits
+      - name: Lint exact -01 Internet-Draft
+        run: |
+          idnits --mode submission draft/draft-kapiyoldas-teas-recovery-capacity-01.xml 2>&1 | tee /tmp/recovery-capacity-01-idnits.log
+      - name: Archive idnits output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: recovery-capacity-01-idnits
+          path: /tmp/recovery-capacity-01-idnits.log
+          if-no-files-found: ignore
+          retention-days: 30
       - name: Check draft examples
         run: python draft/check_examples.py
       - name: Generate synthetic research tables
