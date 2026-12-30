@@ -36,16 +36,16 @@ jobs:
       - name: Render and check the Peaceful Routing Protocol draft
         run: |
           set -eo pipefail
-          xml2rfc --text --no-network --out /tmp/prp-00.txt draft/draft-kapiyoldas-prp-00.xml
-          idnits --mode submission --fail-on warnings --no-progress --no-color -o simple draft/draft-kapiyoldas-prp-00.xml 2>&1 | tee /tmp/prp-00-idnits.log
+          xml2rfc --text --no-network --out /tmp/prp-01.txt draft/draft-kapiyoldas-prp-01.xml
+          idnits --mode submission --fail-on warnings --no-progress --no-color -o simple draft/draft-kapiyoldas-prp-01.xml 2>&1 | tee /tmp/prp-01-idnits.log
       - name: Archive PRP rendering and lint results
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: peaceful-routing-protocol-00
+          name: peaceful-routing-protocol-01
           path: |
-            /tmp/prp-00.txt
-            /tmp/prp-00-idnits.log
+            /tmp/prp-01.txt
+            /tmp/prp-01-idnits.log
           retention-days: 30
       - name: Lint exact -01 Internet-Draft
         run: |
