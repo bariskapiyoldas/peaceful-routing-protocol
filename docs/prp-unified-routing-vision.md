@@ -1,5 +1,8 @@
 # PRP unified routing vision
 
+**Publication update (30 December 2026):** [PRP -02](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/) was posted as an individual Internet-Draft. Submission validation passed (one idnits warning and two informational idnits3 comments). This is not an RFC or IETF working-group adoption.
+
+
 Status: architectural direction and research requirements; not a claim of a working production routing protocol.
 
 ## Mission
@@ -43,7 +46,7 @@ No single arbitrary weighted sum is universally best. PRP should define **policy
 - No Internet-wide synchronous snapshot or unanimous vote is required for basic reachability. Coordination remains local to a bounded domain/group.
 - Cross-AS bandwidth and loss measurements cannot be assumed trustworthy. Policy, privacy and measurement provenance need explicit models.
 - Underlay and overlay traffic must not be double-counted. Physical link constraints apply after encapsulation expansion.
-- PRP-00 remains a historical single-domain experiment. The [PRP -02 repository candidate](../draft/draft-kapiyoldas-prp-02.xml) describes the broader architecture and candidate capacity-safe transition rules; Datatracker publication status must be checked separately.
+- PRP-00 remains a historical single-domain experiment. The [PRP -02 repository candidate](../draft/draft-kapiyoldas-prp-02.xml) describes the broader architecture and candidate capacity-safe transition rules; revision -02 was posted on Datatracker on 30 December 2026.
 - Current `src/prp_interdomain.py` is **only one reachability research component**; it does not implement this full vision.
 
 ## Performance-first architecture and measurement contract
@@ -71,4 +74,4 @@ Fast recovery is a first-class requirement, but no measured millisecond converge
 
 **G5:** Implement authenticated transport, real forwarding, restart recovery, adversarial tests and performance comparisons against OSPF/IS-IS/BGP baselines.
 
-**G6:** PRP -02 RFCXML is prepared and [CI #193](https://github.com/bariskapiyoldas/peaceful-routing-protocol/actions/runs/52835754216) passed. External technical review, message-level interoperability semantics, and author-led Datatracker submission remain separate gates.
+**G6:** PRP -02 RFCXML is prepared and [CI #193](https://github.com/bariskapiyoldas/peaceful-routing-protocol/actions/runs/52835754216) passed. External technical review, message-level interoperability semantics, and author-led Datatracker submission is complete; independent technical review remains a separate gate.
