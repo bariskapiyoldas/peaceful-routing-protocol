@@ -60,6 +60,32 @@ class TestAdjacency(unittest.TestCase):
         node.receive_hello("a", 0, True)
         self.assertEqual(node.neighbors["a"].last_hello_round, 2)
 
+    def test_periodic_refresh_prevents_false_expiration(self):
+        self.advance(25)
+        self.assertEqual(self.lab.select("a", "c", 10, 1400).candidate.nodes,
+                         ("a", "b", "c"))
+        self.assertIn("c", self.lab.linkstate.nodes["a"].database)
+
+    def test_partition_ages_unreachable_origin(self):
+        self.advance(2)
+        self.lab.block("b", "c")
+        self.lab.block("c", "b")
+        self.advance(15)
+        self.assertNotIn("c", self.lab.linkstate.nodes["a"].database)
+        self.assertIsNone(self.lab.select("a", "c", 10, 1400))
+
+    def test_partition_recovery_restores_newer_lsa(self):
+        self.advance(2)
+        self.lab.block("b", "c")
+        self.lab.block("c", "b")
+        self.advance(15)
+        self.lab.block("b", "c", False)
+        self.lab.block("c", "b", False)
+        self.advance(3)
+        self.assertIn("c", self.lab.linkstate.nodes["a"].database)
+        self.assertEqual(self.lab.select("a", "c", 10, 1400).candidate.nodes,
+                         ("a", "b", "c"))
+
     def test_bad_dead_interval(self):
         with self.assertRaises(ValueError):
             AdjacencyLab(dead_interval=0)
