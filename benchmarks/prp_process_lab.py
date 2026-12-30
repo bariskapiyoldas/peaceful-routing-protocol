@@ -124,7 +124,7 @@ def sample(runs=5, **kwargs):
     return {
         "runs": runs, "trials": trials,
         "median_first_backup_ms": statistics.median(values) if values else None,
-        "p95_first_backup_ms": values[min(len(values)-1, int(.95*len(values))] if values else None,
+        "p95_first_backup_ms": values[min(len(values)-1, int(.95*len(values)))] if values else None,
         "scope": "independent localhost OS processes, synthetic failure, not network FIB",
     }
 
