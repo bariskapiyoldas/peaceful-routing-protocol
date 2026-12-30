@@ -55,7 +55,7 @@ class TestSafeTransition(unittest.TestCase):
         lab.register(Flow("two", 40, PRIMARY))
         first = lab.prepare("one", BACKUP)
         with self.assertRaises(ValueError):
-            lab.prepare("two", BACKUP) if False else lab.prepare("two", BACKUP)
+            lab.prepare("two", BACKUP)
         lab.assert_capacity()
         lab.cancel(first.grant)
         lab.prepare("two", BACKUP)
