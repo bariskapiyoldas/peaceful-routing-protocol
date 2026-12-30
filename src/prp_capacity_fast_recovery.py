@@ -79,6 +79,22 @@ class CapacitySafeFastRecovery:
         self.triggered.remove(flow_name)
         del self.armed[flow_name]
 
+    def reconcile(self, flow_name: str) -> ArmedRecovery:
+        """Rearm a fenced recovery without relinquishing capacity.
+
+        Reconciliation conservatively treats a pre-crash prepared
+        transition as potentially activated. It does not run path search
+        or perform new admission; fresh evidence is required for finish.
+        """
+        old = self.armed.get(flow_name)
+        if old is None:
+            raise ValueError("unknown armed flow")
+        transition = self.coordinator.reconcile(flow_name)
+        renewed = ArmedRecovery(flow_name, old.primary, old.backup, transition)
+        self.armed[flow_name] = renewed
+        self.triggered.add(flow_name)
+        return renewed
+
     def cancel(self, flow_name: str):
         if flow_name in self.triggered:
             raise ValueError("cannot cancel after failover")
