@@ -17,9 +17,10 @@ class LSA:
     origin: str
     sequence: int
     links: Tuple[Link, ...]
+    incarnation: int = 0
 
     def __post_init__(self):
-        if not self.origin or self.sequence < 0:
+        if not self.origin or self.sequence < 0 or self.incarnation < 0:
             raise ValueError("invalid LSA identity or sequence")
         if len({(x.source, x.target) for x in self.links}) != len(self.links):
             raise ValueError("duplicate advertised links")
@@ -33,19 +34,32 @@ class Node:
     peers: Set[str] = field(default_factory=set)
     database: Dict[str, LSA] = field(default_factory=dict)
     local_sequence: int = 0
+    local_incarnation: int = 0
 
     def originate(self, links: Tuple[Link, ...]) -> LSA:
         self.local_sequence += 1
-        lsa = LSA(self.name, self.local_sequence, links)
+        lsa = LSA(self.name, self.local_sequence, links, self.local_incarnation)
         self.database[self.name] = lsa
         return lsa
+
+    def restart(self, new_incarnation: int) -> LSA:
+        """Explicit externally fenced restart epoch, never a random local reset.
+
+        The caller must persist/coordinate monotonically increasing epochs.
+        This model does not implement that external fencing service.
+        """
+        if new_incarnation <= self.local_incarnation:
+            raise ValueError("restart incarnation must increase")
+        self.local_incarnation = new_incarnation
+        self.local_sequence = 0
+        return self.originate(())  # withdraw old links until revalidated
 
     def install(self, lsa: LSA) -> bool:
         previous = self.database.get(lsa.origin)
         if previous is not None:
-            if lsa.sequence < previous.sequence:
+            if (lsa.incarnation, lsa.sequence) < (previous.incarnation, previous.sequence):
                 return False
-            if lsa.sequence == previous.sequence:
+            if (lsa.incarnation, lsa.sequence) == (previous.incarnation, previous.sequence):
                 if lsa != previous:
                     raise ValueError("conflicting LSA for the same origin and sequence")
                 return False
@@ -99,9 +113,9 @@ class LinkStateLab:
                 for peer in sorted(node.peers):
                     for origin, lsa in node.database.items():
                         existing = incoming[peer].get(origin)
-                        if existing is None or lsa.sequence > existing.sequence:
+                        if existing is None or (lsa.incarnation, lsa.sequence) > (existing.incarnation, existing.sequence):
                             incoming[peer][origin] = lsa
-                        elif lsa.sequence == existing.sequence and lsa != existing:
+                        elif (lsa.incarnation, lsa.sequence) == (existing.incarnation, existing.sequence) and lsa != existing:
                             raise ValueError("conflicting same-sequence LSA")
             changed = False
             for name, received in incoming.items():
