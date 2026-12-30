@@ -2,6 +2,14 @@
 
 The original laboratory working name was UTSR. The repository uses Peaceful Routing Protocol (PRP) throughout. Earlier results refer to the same experiments. The topology has 21 directed links, correcting the count of 18 in early notes.
 
+## PRP -02 repository candidate (30 December 2026)
+
+Added [draft-kapiyoldas-prp-02.xml](draft/draft-kapiyoldas-prp-02.xml), defining candidate bounded capacity-safe transition phases, evidence-gated release, prearmed local repair, retry, epoch fencing, and conservative restart/recovery semantics. Updated the [active validation workflow](.github/workflows/ci.yml) to render and lint -02. [CI #193](https://github.com/bariskapiyoldas/peaceful-routing-protocol/actions/runs/52835754216) passed. The revision is a **repository candidate**, not a confirmed new Datatracker publication, adopted working-group document or RFC.
+
+Reference modules added: [unreliable control channel](src/prp_control_channel.py), [bounded retransmission](src/prp_control_retry.py), [checkpoint recovery](src/prp_checkpoint.py), and [abstract write-ahead journal](src/prp_wal.py), with regression tests and limitations documented under [docs/](docs/). These models do not provide durable disk logging, authenticated independent forwarding evidence, leader fencing or a deployable interoperable wire protocol.
+
+Updated the landing README, [draft index](draft/README.md), [readiness gates](docs/prp-rfc-readiness.md), and [unified routing vision](docs/prp-unified-routing-vision.md) to distinguish current candidate work from historical lab versions.
+
 ## Individual Internet-Draft publication
 
 Revision 00 of [draft-kapiyoldas-teas-recovery-capacity](https://datatracker.ietf.org/doc/draft-kapiyoldas-teas-recovery-capacity/) was posted on 29 December 2026 as an individual Internet-Draft. This is not RFC publication or working-group adoption.
