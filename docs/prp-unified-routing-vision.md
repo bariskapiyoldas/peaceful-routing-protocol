@@ -46,6 +46,19 @@ No single arbitrary weighted sum is universally best. PRP should define **policy
 - The published PRP-00 remains an accurate historical single-domain experiment. The next draft must describe the broader architecture honestly.
 - Current `src/prp_interdomain.py` is **only one reachability research component**; it does not implement this full vision.
 
+## Performance-first architecture and measurement contract
+
+Fast recovery is a first-class requirement, but no measured millisecond convergence claim is made yet.
+
+1. **Protection preparation (slow path):** precompute an edge-disjoint alternate path, check MTU and reserve additional capacity. The bounded research implementation is in src/prp_fast_protection.py.
+2. **Local failure reaction (fast path):** a local link-failure signal selects an already armed backup using constant-time dictionary lookup, without waiting for HELLO timeout, LSDB flooding or fresh path enumeration. Hardware FIB switching is not implemented.
+3. **Network-wide repair (slow path):** update the LSDB, recompute routes, and coordinate release of old-path reservations after independently verified evidence.
+4. **Fallback:** if no protected backup was armed, fail closed instead of exceeding capacity.
+
+**Performance metrics:** separately report detection latency, protection lookup latency, forwarding switchover latency, packet-loss window, global reconvergence, message/byte overhead, memory per router, backup reservation overhead, and path stretch. Report median/p95/p99 under defined fault injection and compare against appropriate OSPF/IS-IS/BGP and fast-reroute baselines. Simulated logical rounds are not hardware timing evidence.
+
+**Safety limits:** edge-disjoint backups protect a single primary-edge failure, not shared-risk groups or arbitrary concurrent faults. Pre-reservation consumes capacity. Authenticated triggers, backup invalidation on topology changes, coordinator restart, and actual FIB installation remain open.
+
 ## Engineering gates
 
 **G1:** Define metric semantics, units, feasibility rules, traffic classes, freshness and confidence. Initial [metric-profile research specification](prp-metric-profiles.md) and [Python selector](../src/prp_multimetric.py) added; an optional fail-closed round-based freshness gate is implemented; authenticated measurement provenance and confidence remain open.
