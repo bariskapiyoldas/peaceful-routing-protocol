@@ -47,9 +47,9 @@ The Zhao/Zhang draft is an individual Internet-Draft, not an approved standard. 
 - [x] Overlap with Zhao/Zhang is explicitly acknowledged.
 - [x] Draft distinguishes analytical rate bounds from packet and hardware observations.
 - [x] Model-level E01–E09 examples and separate single-writer restart experiments are documented with limitations.
-- [ ] Re-run `xml2rfc --text --no-network` and `idnits --mode submission` on the exact candidate commit and inspect output.
+- [x] At commit `7720bbd`, RFCXML rendering and `idnits 3.4.0 --mode submission` completed; the lint log reports `PASS No nit found for this document` ([validation #76](https://github.com/bariskapiyoldas/peaceful-routing-protocol/actions/runs/52781258632)).
 - [ ] Confirm every bibliography entry and exact current Internet-Draft revision.
-- [ ] Run full tests and record successful CI artifact links for the exact candidate commit.
+- [x] Validation #76 passed its full job, including unit tests, example checks, and research recomputation; Ubuntu regression #38 passed. macOS regression was still queued at last inspection. See [CI run](https://github.com/bariskapiyoldas/peaceful-routing-protocol/actions/runs/52781258551).
 - [ ] Obtain at least one independent PCE/TEAS technical critique and log disagreements.
 - [ ] Obtain explicit author approval before outreach or Datatracker submission.
 
