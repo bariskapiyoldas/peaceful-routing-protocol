@@ -19,6 +19,12 @@ For commit `5221b4b`, [PRP validation run #73](https://github.com/bariskapiyolda
 
 Commit `4065f58` adds a submission-mode `idnits` CI step and archives its output. **Its result has not yet been verified.** If it fails, inspect the diagnostics and fix the source or tooling before marking the gate complete.
 
+## Verified submission-format check (30 December 2026)
+
+At commit `7720bbd`, [PRP validation #76](https://github.com/bariskapiyoldas/peaceful-routing-protocol/actions/runs/52781258632) completed successfully. The job rendered the candidate RFCXML, ran unit and example checks, recomputed research results, and executed `idnits 3.4.0 --mode submission` against the exact `-01.xml`. Its log states **"PASS No nit found for this document."** This verifies the formatting gate for that exact commit; it does **not** constitute independent technical review or acceptance by Datatracker. The [idnits artifact](https://github.com/bariskapiyoldas/peaceful-routing-protocol/actions/runs/52781258632) is archived with the run. Ubuntu regression #38 succeeded; the macOS runner was queued when checked.
+
+The next blocking gate is independent technical feedback on overlap and the resource-specific residual-load evidence assumption. The author must approve external outreach and submission separately.
+
 ## Pre-submission release gates
 
 1. Verify all reference metadata and current I-D versions against Datatracker.
