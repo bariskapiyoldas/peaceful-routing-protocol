@@ -4,7 +4,7 @@ Protection is armed only after its backup path's additional capacity has
 been reserved. Failover does not wait for HELLO expiry or LSDB flooding.
 This models control decisions, not physical forwarding latency or hardware.
 """
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Dict, Optional, Tuple
 
 from src.prp_multimetric import Link, Profile
@@ -82,9 +82,9 @@ class FastProtection:
         return protection
 
     def update_topology(self, unavailable_edges: Tuple[Edge, ...]) -> int:
-        """Invalidate cached grants on any topology-availability change.
+        """Invalidate only backup grants intersecting unavailable links.
 
-        Conservative: invalidate every armed protection and release its
+        Preserve unaffected prepared backups; invalidate affected and release their
         *untriggered* backup reservation. Triggered transitions retain
         reservations until independent release evidence or reconciliation.
         """
@@ -99,9 +99,14 @@ class FastProtection:
         for name, protection in list(self.armed.items()):
             if name in self.failed:
                 continue  # never free potentially in-flight capacity
-            self.coordinator.abort(protection.grant)
-            del self.armed[name]
-            invalidated += 1
+            if edges(protection.backup) & new:
+                self.coordinator.abort(protection.grant)
+                del self.armed[name]
+                invalidated += 1
+            else:
+                # Unrelated changes must not force expensive backup searches.
+                self.armed[name] = replace(
+                    protection, topology_generation=self.topology_generation)
         return invalidated
 
     def finish(self, flow_name: str, *,
