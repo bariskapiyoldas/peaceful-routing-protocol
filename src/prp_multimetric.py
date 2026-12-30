@@ -17,12 +17,15 @@ class Link:
     loss_ppm: int
     mtu: int
     jitter_us: int = 0
+    measured_round: Optional[int] = None
 
     def __post_init__(self):
         if (self.capacity_kbps <= 0 or self.load_kbps < 0
                 or self.load_kbps > self.capacity_kbps or self.delay_us < 0
                 or not 0 <= self.loss_ppm <= 1_000_000
-                or self.mtu <= 0 or self.jitter_us < 0):
+                or self.mtu <= 0 or self.jitter_us < 0
+                or (self.measured_round is not None and self.measured_round < 0)
+                or self.source == self.target):
             raise ValueError("invalid link metrics")
 
 
@@ -42,11 +45,15 @@ class Profile:
     loss_weight: int = 1
     utilization_weight: int = 1
     jitter_weight: int = 0
+    max_measurement_age_rounds: Optional[int] = None
 
     def __post_init__(self):
         if min(self.delay_weight, self.loss_weight,
                self.utilization_weight, self.jitter_weight) < 0:
             raise ValueError("weights must be nonnegative")
+        if (self.max_measurement_age_rounds is not None
+                and self.max_measurement_age_rounds < 0):
+            raise ValueError("maximum measurement age must be nonnegative")
 
 
 @dataclass(frozen=True)
@@ -66,6 +73,7 @@ def evaluate(
     packet_octets: int,
     active: Optional[Tuple[str, ...]] = None,
     profile: Profile = Profile(),
+    current_round: Optional[int] = None,
 ) -> Optional[Evaluation]:
     """Return None for infeasible paths.
 
@@ -74,13 +82,26 @@ def evaluate(
     All integer arithmetic is exact. Loss uses a bounded sum as an explicit
     *ranking penalty*, not an estimate of end-to-end delivery probability.
     """
+    if current_round is not None and current_round < 0:
+        raise ValueError("current round must be nonnegative")
+    if profile.max_measurement_age_rounds is not None and current_round is None:
+        raise ValueError("freshness policy requires current_round")
+    if active is not None and (len(active) < 2 or len(active) != len(set(active))):
+        raise ValueError("active path must be simple")
+    if active is not None and (candidate.nodes[0], candidate.nodes[-1]) != (active[0], active[-1]):
+        return None
     if demand_kbps <= 0 or packet_octets <= 0:
         raise ValueError("demand and packet size must be positive")
     active_edges = set(zip(active, active[1:])) if active else set()
     peak = delay = loss = jitter = 0
     for edge in zip(candidate.nodes, candidate.nodes[1:]):
         link = links.get(edge)
-        if link is None or packet_octets > link.mtu:
+        if link is None or (link.source, link.target) != edge or packet_octets > link.mtu:
+            return None
+        if profile.max_measurement_age_rounds is not None:
+            if (link.measured_round is None or link.measured_round > current_round
+                    or current_round - link.measured_round > profile.max_measurement_age_rounds):
+                return None
             return None
         extra = 0 if edge in active_edges else demand_kbps
         if link.load_kbps + extra > link.capacity_kbps:
@@ -104,12 +125,13 @@ def best_path(
     packet_octets: int,
     active: Optional[Tuple[str, ...]] = None,
     profile: Profile = Profile(),
+    current_round: Optional[int] = None,
 ) -> Optional[Evaluation]:
     """Policy tier precedes numeric score; active path wins exact ties."""
     results = [
         result for candidate in candidates
         if (result := evaluate(candidate, links, demand_kbps,
-                               packet_octets, active, profile)) is not None
+                               packet_octets, active, profile, current_round)) is not None
     ]
     if not results:
         return None
