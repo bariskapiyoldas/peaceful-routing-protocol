@@ -7,9 +7,11 @@ from src.prp_safe_transition import Evidence, SafeCoordinator
 from src.prp_transition import Flow
 
 
-def coordinator(capacity=100):
+def coordinator(capacity=100, backup_capacity=None):
     pairs = (("a", "b"), ("b", "d"), ("a", "c"), ("c", "d"))
-    links = {(a, b): Link(a, b, capacity, 0, 10, 0, 1500)
+    links = {(a, b): Link(a, b, (backup_capacity if backup_capacity is not None else capacity)
+                             if (a, b) in {('a', 'c'), ('c', 'd')} else capacity,
+                             0, 10, 0, 1500)
              for a, b in pairs}
     return SafeCoordinator(links)
 
@@ -50,7 +52,7 @@ class TestSafeTransition(unittest.TestCase):
         self.assertEqual(second.grant.generation, 2)
 
     def test_capacity_admission_serialized(self):
-        lab = coordinator()
+        lab = coordinator(backup_capacity=80)
         lab.register(Flow("one", 60, PRIMARY))
         lab.register(Flow("two", 40, PRIMARY))
         first = lab.prepare("one", BACKUP)
