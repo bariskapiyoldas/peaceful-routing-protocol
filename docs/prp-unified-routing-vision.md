@@ -48,11 +48,11 @@ No single arbitrary weighted sum is universally best. PRP should define **policy
 
 ## Engineering gates
 
-**G1:** Define metric semantics, units, feasibility rules, traffic classes, freshness and confidence. Initial [metric-profile research specification](prp-metric-profiles.md) and [Python selector](../src/prp_multimetric.py) added; measurement freshness and confidence remain open.
+**G1:** Define metric semantics, units, feasibility rules, traffic classes, freshness and confidence. Initial [metric-profile research specification](prp-metric-profiles.md) and [Python selector](../src/prp_multimetric.py) added; an optional fail-closed round-based freshness gate is implemented; authenticated measurement provenance and confidence remain open.
 
-**G2:** Specify intra-domain topology distribution, inter-domain policy/reachability and their boundaries.
+**G2:** Specify intra-domain topology distribution, inter-domain policy/reachability and their boundaries. An initial bounded, deterministic simple-path enumerator (`src/prp_topology.py`) now consumes an explicit directed topology snapshot and feeds the multi-metric selector. It is **not** link-state flooding, a neighbor protocol, or distributed convergence.
 
-**G3:** Demonstrate six-router / three-AS prefix convergence and failures, then multi-metric path selection on a topology with competing traffic demands.
+**G3:** Demonstrate six-router / three-AS prefix convergence and failures, then multi-metric path selection on a topology with competing traffic demands. The separate in-process inter-domain model and intra-domain topology selector are prototypes; integrating them into a common RIB and multi-ingress admission remains open.
 
 **G4:** Demonstrate coordinated admission and safe transition across multiple ingresses without double-counting overlay/underlay demand.
 
