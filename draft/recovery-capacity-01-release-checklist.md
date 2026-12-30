@@ -7,6 +7,12 @@
 - Existing-work discussion recognizes overlap with the Zhao/Zhang PCEP recovery-admission proposal, including retained uncertain claims and epoch reconciliation.
 - The document remains **Informational** with no new wire format or IANA requests.
 
+## External-review preparation update (30 December 2026)
+
+An adversarial, section-oriented [external review packet](external-review-packet-01.md) now accompanies the candidate. The live Datatracker pages checked on 30 December still list the published predecessor as `-00` and Zhao/Zhang's conditional recovery-admission draft as `-00`. Neither is an adopted RFC. This confirms the comparison target for this review snapshot, **not** the correctness of every bibliography field.
+
+**Next gate:** capture an exact-commit `xml2rfc` / `idnits` result and full test run, then obtain independent review. Do not infer completion from a historical workflow result. Outreach and submission still require explicit author approval.
+
 ## Pre-submission release gates
 
 1. Verify all reference metadata and current I-D versions against Datatracker.
