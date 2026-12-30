@@ -34,6 +34,12 @@ The Zhao/Zhang draft is an individual Internet-Draft, not an approved standard. 
 4. **Sliding window:** A residual budget of 2,875,000 bytes fits the first full millisecond after observation. A crossing window can still average 105 Gbit/s. Can the assumed arrival envelopes be enforced at the resource, and what burst allowance would a packetized deployment require? The 356 microsecond guard is specific to the fluid example.
 5. **Burst and timing uncertainty:** Section 5.2 permits a 125,000-byte burst with a separate sliding cap. With 25 microseconds of possible early arrival, 430 microseconds can fail and 431 suffices under the example assumptions. Which measurement or enforcement mechanism establishes the independent rolling cap? Without that cap, a delayed residual can coincide with a later burst regardless of the scheduled guard.
 
+## Packet replay and scope
+
+The [scaled replay](../docs/window-replay.md) separates scheduled traffic from application receipts. Which observation at a protected resource could supply a defensible upper bound on arrivals when the remaining margin is smaller than one packet?
+
+[RFC 8231, Section 6.2](https://www.rfc-editor.org/rfc/rfc8231.html#section-6.2) describes reporting old-path removal. [Zhao and Zhang, Section 4.3](https://datatracker.ietf.org/doc/html/draft-zhao-pce-recovery-admission-00#section-4.3) already cover confirmation or reconciliation of outstanding resource use. The open question is how to substantiate that confirmation for a sliding interval. The replay does not test either protocol.
+
 ## Specific review requests
 
 1. Identify exact RFC or Internet-Draft sections that already answer the old-path residual-evidence question, including data-plane buffering and delayed accepted operations.
