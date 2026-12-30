@@ -66,6 +66,16 @@
 <t>The old contribution reaches 38 at x = 15/38. Up to that point the total increases with x. Thereafter it cannot increase. Evaluating the bound there gives g at least 27/76 for a total at most 100. A guard of 356 microseconds suffices in this example. At 355 microseconds the bound exceeds 100 and is attainable by sending the old traffic at its peak until the remaining bytes are exhausted.</t>
 <t>This guard applies only to the stated envelopes and window length. It does not establish drain. A packetized implementation needs to account for bursts, packet boundaries, timing uncertainty and the earliest possible arrival of new traffic. A configured average rate alone cannot justify the subinterval bounds used here.</t>
 </section>
+<section anchor="window-burst"><name>Bursts and Uncertain Start Times</name>
+<t>Keep the old and background bounds from <xref target="window-example"/>. Allow the new traffic to vary. In any subinterval of duration y milliseconds, where 0 &lt;= y &lt;= 1, suppose that new arrivals are bounded by the following number of megabits:</t>
+<artwork type="ascii-art"><![CDATA[
+                 A(y) = min(40*y, 20*y + 1, 20)
+]]></artwork>
+<t>The three limits represent a 40 Gbit/s peak, a 20 Gbit/s rate with a 125,000-byte burst allowance, and a separate cap of 20 megabits in every sliding millisecond. The last limit matters. Without it, a later window could contain 57 megabits of background traffic, 23 megabits of delayed old traffic and 21 megabits of new traffic. If the old bytes can be delayed arbitrarily, no fixed wait alone rules out that combination.</t>
+<t>Let h be the earliest possible start at the resource in milliseconds after the observation. In a crossing window, replace the new contribution in <xref target="window-example"/> by A(max(0, 1-x-h)). At x = 15/38 the old and background traffic can consume 95 megabits. The remaining 5 megabits accommodate at most 0.2 ms of new traffic at its envelope. Thus h must be at least 23/38 - 0.2 ms, or about 405.263 microseconds.</t>
+<t>At this threshold, increasing x cannot increase the total because the old contribution has reached its cap. Decreasing x by any amount d reduces the old bound by 38*d megabits and increases the new bound by at most 20*d. Windows entirely after the observation fit by the separate 20-megabit cap. A later start preserves these bounds.</t>
+<t>If the actual gap can be up to 25 microseconds shorter than scheduled, the smallest whole-microsecond guard under these assumptions is 431 microseconds. At 430 microseconds, a new flow starting at 405 microseconds can send at 40 Gbit/s for 50 microseconds and then at 20 Gbit/s for 151 microseconds before stopping. With the old traffic at its peak until 23 megabits have arrived after time zero, a crossing window exceeds the limit. This is an analytical example. The timing allowance is an assumed bound on the combined error, not a measured clock accuracy.</t>
+</section>
 </section>
 <section anchor="handover"><name>Coordinator Handover</name>
 <section><name>Establishing a Cut in Command History</name>

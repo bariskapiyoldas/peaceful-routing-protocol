@@ -72,6 +72,51 @@ class ReviewExamples(unittest.TestCase):
         for guard in (355, 356):
             self.assertIn(f"{guard} microseconds", prose)
 
+    def test_burst_and_start_uncertainty(self):
+        root = ET.parse(HERE / "draft-kapiyoldas-teas-recovery-capacity-01.xml")
+        prose = " ".join(root.find(".//section[@anchor='window-burst']").itertext())
+        self.assertIn("min(40*y, 20*y + 1, 20)", prose)
+        self.assertIn("431 microseconds", prose)
+        # Microseconds and kilobits. Check every slope change in the
+        # crossing-window envelope, including the peak and rolling cap.
+        end = F(23000, 38)
+        def worst(start):
+            cuts = {F(0), F(1000), end, start, start+50, start+950}
+            def total(t):
+                y = max(0, t-start)
+                return 57000 + 38*(1000-t) + min(23000, 38*t) + min(40*y, 20*y+1000, 20000)
+            return max(total(t) for t in cuts if 0 <= t <= 1000)
+
+        self.assertEqual(worst(end-200), 100000)
+        for error in (0, 5, 25, 50):
+            first = 406 + error
+            self.assertGreater(worst(first-1-error), 100000)
+            self.assertLessEqual(worst(first-error), 100000)
+        self.assertGreater(worst(356), 100000)
+        # A finite variable-rate witness. Inspect all sliding windows
+        # by shifting each rate-change point onto each window edge.
+        def replay(start):
+            segments = [(start, start+50, 40), (start+50, start+201, 20)]
+            def total(t):
+                left = t-1000
+                old = 38*max(0, min(t, end)-left)
+                new = sum(rate*max(0, min(t,b)-max(left,a)) for a,b,rate in segments)
+                return 57000 + old + new
+            return max(total(e+offset) for e in (end,start,start+50,start+201)
+                       for offset in (0,1000))
+        self.assertEqual(replay(405), F(95000)+2000+20*(end-455))
+        self.assertGreater(replay(405), 100000)
+        self.assertLessEqual(replay(406), 100000)
+
+    def test_delayed_residual_without_rolling_cap(self):
+        # Move both finite traces together to any later 1 ms window.
+        # Old sends its entire budget at 38 Gbit/s, new uses the burst
+        # allowance then continues at 20 Gbit/s through the window.
+        old = min(38*1000, 23000)
+        new = 40*50 + 20*950
+        self.assertEqual(57000 + old + new, 101000)
+        self.assertEqual(57000 + old + min(new, 20000), 100000)
+
     def test_stored_negative_controls(self):
         runs = json.loads((HERE.parent / "results/v08-packets.json").read_text())
         self.assertEqual(len(runs), 12)

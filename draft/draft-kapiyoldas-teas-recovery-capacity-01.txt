@@ -71,23 +71,24 @@ Table of Contents
    4.  Accounting for a Transition . . . . . . . . . . . . . . . . .   4
    5.  Assessing Evidence for Capacity Release . . . . . . . . . . .   5
      5.1.  A Window Crossing the Observation . . . . . . . . . . . .   7
-   6.  Coordinator Handover  . . . . . . . . . . . . . . . . . . . .   8
-     6.1.  Establishing a Cut in Command History . . . . . . . . . .   8
-     6.2.  Reconstructing Resource Claims  . . . . . . . . . . . . .   8
-     6.3.  Interpreting Drain Evidence . . . . . . . . . . . . . . .   9
-   7.  Implementation Test Cases . . . . . . . . . . . . . . . . . .   9
-     7.1.  Delayed Command from a Prior Generation . . . . . . . . .   9
+     5.2.  Bursts and Uncertain Start Times  . . . . . . . . . . . .   8
+   6.  Coordinator Handover  . . . . . . . . . . . . . . . . . . . .   9
+     6.1.  Establishing a Cut in Command History . . . . . . . . . .   9
+     6.2.  Reconstructing Resource Claims  . . . . . . . . . . . . .   9
+     6.3.  Interpreting Drain Evidence . . . . . . . . . . . . . . .  10
+   7.  Implementation Test Cases . . . . . . . . . . . . . . . . . .  10
+     7.1.  Delayed Command from a Prior Generation . . . . . . . . .  10
      7.2.  Same Selected Path, Different Decisions . . . . . . . . .  10
-     7.3.  Switch Acknowledged before Drain  . . . . . . . . . . . .  10
+     7.3.  Switch Acknowledged before Drain  . . . . . . . . . . . .  11
      7.4.  Missing Ingress and Restart . . . . . . . . . . . . . . .  11
    8.  Applicability and Evidence Requirements . . . . . . . . . . .  11
-   9.  Evidence Evaluation Test Matrix . . . . . . . . . . . . . . .  12
-   10. Implementation Experience . . . . . . . . . . . . . . . . . .  14
-   11. Operational Considerations  . . . . . . . . . . . . . . . . .  15
-   12. Security Considerations . . . . . . . . . . . . . . . . . . .  15
-   13. IANA Considerations . . . . . . . . . . . . . . . . . . . . .  15
-   14. Informative References  . . . . . . . . . . . . . . . . . . .  15
-   Author's Address  . . . . . . . . . . . . . . . . . . . . . . . .  16
+   9.  Evidence Evaluation Test Matrix . . . . . . . . . . . . . . .  13
+   10. Implementation Experience . . . . . . . . . . . . . . . . . .  15
+   11. Operational Considerations  . . . . . . . . . . . . . . . . .  16
+   12. Security Considerations . . . . . . . . . . . . . . . . . . .  16
+   13. IANA Considerations . . . . . . . . . . . . . . . . . . . . .  16
+   14. Informative References  . . . . . . . . . . . . . . . . . . .  16
+   Author's Address  . . . . . . . . . . . . . . . . . . . . . . . .  17
 
 1.  Introduction
 
@@ -103,7 +104,6 @@ Table of Contents
    forwarding?  Which earlier paths can still consume capacity?  A
    report of the currently selected path alone need not answer either
    question.
-
 
 
 
@@ -400,6 +400,56 @@ Internet-Draft       Capacity Reuse During Recovery        December 2026
    earliest possible arrival of new traffic.  A configured average rate
    alone cannot justify the subinterval bounds used here.
 
+5.2.  Bursts and Uncertain Start Times
+
+   Keep the old and background bounds from Section 5.1.  Allow the new
+   traffic to vary.  In any subinterval of duration y milliseconds,
+   where 0 <= y <= 1, suppose that new arrivals are bounded by the
+   following number of megabits:
+
+                    A(y) = min(40*y, 20*y + 1, 20)
+
+   The three limits represent a 40 Gbit/s peak, a 20 Gbit/s rate with a
+   125,000-byte burst allowance, and a separate cap of 20 megabits in
+   every sliding millisecond.  The last limit matters.  Without it, a
+   later window could contain 57 megabits of background traffic, 23
+   megabits of delayed old traffic and 21 megabits of new traffic.  If
+   the old bytes can be delayed arbitrarily, no fixed wait alone rules
+   out that combination.
+
+   Let h be the earliest possible start at the resource in milliseconds
+   after the observation.  In a crossing window, replace the new
+   contribution in Section 5.1 by A(max(0, 1-x-h)).  At x = 15/38 the
+   old and background traffic can consume 95 megabits.  The remaining 5
+   megabits accommodate at most 0.2 ms of new traffic at its envelope.
+   Thus h must be at least 23/38 - 0.2 ms, or about 405.263
+   microseconds.
+
+   At this threshold, increasing x cannot increase the total because the
+   old contribution has reached its cap.  Decreasing x by any amount d
+   reduces the old bound by 38*d megabits and increases the new bound by
+   at most 20*d.  Windows entirely after the observation fit by the
+   separate 20-megabit cap.  A later start preserves these bounds.
+
+   If the actual gap can be up to 25 microseconds shorter than
+   scheduled, the smallest whole-microsecond guard under these
+   assumptions is 431 microseconds.  At 430 microseconds, a new flow
+   starting at 405 microseconds can send at 40 Gbit/s for 50
+   microseconds and then at 20 Gbit/s for 151 microseconds before
+   stopping.  With the old traffic at its peak until 23 megabits have
+   arrived after time zero, a crossing window exceeds the limit.  This
+   is an analytical example.  The timing allowance is an assumed bound
+   on the combined error, not a measured clock accuracy.
+
+
+
+
+
+Kapiyoldas                 Expires 3 July 2027                  [Page 8]
+
+Internet-Draft       Capacity Reuse During Recovery        December 2026
+
+
 6.  Coordinator Handover
 
 6.1.  Establishing a Cut in Command History
@@ -442,20 +492,19 @@ Internet-Draft       Capacity Reuse During Recovery        December 2026
    journal calls for reconciliation with the forwarding system before
    dependent steps proceed.
 
-
-
-
-Kapiyoldas                 Expires 3 July 2027                  [Page 8]
-
-Internet-Draft       Capacity Reuse During Recovery        December 2026
-
-
    The coordinator reserves the next path before initiating a switch.
    After the switch it retains the old claim until evidence permits
    reduction.  It records the outcome before authorizing an operation
    dependent on that reduction.  A timeout can trigger a query or a
    retry.  Passage of a control-message timeout alone provides no bound
    on outstanding load.
+
+
+
+Kapiyoldas                 Expires 3 July 2027                  [Page 9]
+
+Internet-Draft       Capacity Reuse During Recovery        December 2026
+
 
 6.3.  Interpreting Drain Evidence
 
@@ -494,18 +543,6 @@ Internet-Draft       Capacity Reuse During Recovery        December 2026
    feasible assignments.  Repeating an identical plan can hide the
    fault.
 
-
-
-
-
-
-
-
-Kapiyoldas                 Expires 3 July 2027                  [Page 9]
-
-Internet-Draft       Capacity Reuse During Recovery        December 2026
-
-
 7.2.  Same Selected Path, Different Decisions
 
    Replay the example in Section 1 twice with the same reported active
@@ -515,6 +552,15 @@ Internet-Draft       Capacity Reuse During Recovery        December 2026
    the runs.  It retains the larger bound in both.  With independent
    evidence, the following decisions are possible.  All rates are in
    Gbit/s.
+
+
+
+
+
+Kapiyoldas                 Expires 3 July 2027                 [Page 10]
+
+Internet-Draft       Capacity Reuse During Recovery        December 2026
+
 
          +===========================+================+==========+
          | Evidence for O            | Bound on total | Decision |
@@ -548,20 +594,6 @@ Internet-Draft       Capacity Reuse During Recovery        December 2026
    later operation and replay the earlier evidence to check this
    distinction.
 
-
-
-
-
-
-
-
-
-
-Kapiyoldas                 Expires 3 July 2027                 [Page 10]
-
-Internet-Draft       Capacity Reuse During Recovery        December 2026
-
-
 7.4.  Missing Ingress and Restart
 
    Withhold a report from one ingress.  Deliver a duplicate from
@@ -578,6 +610,13 @@ Internet-Draft       Capacity Reuse During Recovery        December 2026
    controller can observe or enforce downstream packet drain.  A
    deployment evaluating the rule needs to establish the following
    properties for each protected resource and accounting interval:
+
+
+
+Kapiyoldas                 Expires 3 July 2027                 [Page 11]
+
+Internet-Draft       Capacity Reuse During Recovery        December 2026
+
 
    1.  *Closed contributor set:* every ingress or independent forwarding
        mechanism capable of adding relevant traffic is included in the
@@ -605,19 +644,6 @@ Internet-Draft       Capacity Reuse During Recovery        December 2026
        or use an independently justified bound that covers all possible
        concurrent outcomes.
 
-
-
-
-
-
-
-
-
-Kapiyoldas                 Expires 3 July 2027                 [Page 11]
-
-Internet-Draft       Capacity Reuse During Recovery        December 2026
-
-
    If any required bound is unavailable, the conservative decision is to
    defer the dependent operation.  The procedure does not require
    waiting for zero outstanding traffic if a smaller, defensible upper
@@ -632,6 +658,21 @@ Internet-Draft       Capacity Reuse During Recovery        December 2026
    systems bypass the common resource account.  In particular, a local
    file lock used in a laboratory implementation cannot provide split-
    brain protection between physically separate devices.
+
+
+
+
+
+
+
+
+
+
+
+Kapiyoldas                 Expires 3 July 2027                 [Page 12]
+
+Internet-Draft       Capacity Reuse During Recovery        December 2026
+
 
 9.  Evidence Evaluation Test Matrix
 
@@ -669,7 +710,22 @@ Internet-Draft       Capacity Reuse During Recovery        December 2026
 
 
 
-Kapiyoldas                 Expires 3 July 2027                 [Page 12]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Kapiyoldas                 Expires 3 July 2027                 [Page 13]
 
 Internet-Draft       Capacity Reuse During Recovery        December 2026
 
@@ -725,7 +781,7 @@ Internet-Draft       Capacity Reuse During Recovery        December 2026
 
 
 
-Kapiyoldas                 Expires 3 July 2027                 [Page 13]
+Kapiyoldas                 Expires 3 July 2027                 [Page 14]
 
 Internet-Draft       Capacity Reuse During Recovery        December 2026
 
@@ -781,7 +837,7 @@ Internet-Draft       Capacity Reuse During Recovery        December 2026
 
 
 
-Kapiyoldas                 Expires 3 July 2027                 [Page 14]
+Kapiyoldas                 Expires 3 July 2027                 [Page 15]
 
 Internet-Draft       Capacity Reuse During Recovery        December 2026
 
@@ -837,7 +893,7 @@ Internet-Draft       Capacity Reuse During Recovery        December 2026
 
 
 
-Kapiyoldas                 Expires 3 July 2027                 [Page 15]
+Kapiyoldas                 Expires 3 July 2027                 [Page 16]
 
 Internet-Draft       Capacity Reuse During Recovery        December 2026
 
@@ -893,4 +949,4 @@ Author's Address
 
 
 
-Kapiyoldas                 Expires 3 July 2027                 [Page 16]
+Kapiyoldas                 Expires 3 July 2027                 [Page 17]
