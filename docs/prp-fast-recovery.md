@@ -31,6 +31,28 @@ Measure only cached Python decision overhead:
 python3 -m benchmarks.prp_fast_protection
 ```
 
+## Packet interruption trace (logical simulation)
+
+`src/prp_packet_trace.py` samples the selected forwarding path at fixed
+microsecond intervals. After an injected directed-link failure, a packet is
+counted as lost if the currently selected path traverses that failed link.
+The model reports delivered/lost packets, longest consecutive loss burst,
+first recovered sample and a sample-interval upper bound. It does not
+send packets, observe queues, model per-hop propagation or validate actual
+hardware behavior.
+
+```sh
+python3 -m benchmarks.prp_packet_recovery
+python3 -m unittest discover -s tests -p 'test_*.py' -v
+```
+
+The default **assumed** 1,000 us detection plus 100 us switch and 100 us
+sampling yield 11 lost samples out of 200 in the preinstalled case. Without
+a preinstalled backup, the simulated path remains broken for the trace.
+These figures are deterministic outputs of chosen parameters, **not measured
+PRP performance**. The simulated control convergence event is informational;
+it does not magically install a new route.
+
 ## Safety and performance design rules
 
 1. Never perform path enumeration or LSDB synchronization on the local
