@@ -2,7 +2,7 @@
 
 **Status:** design work in progress; **not submitted to IETF**; **not an RFC**. This is a proposed separate protocol specification, not a revision of the posted Informational individual draft `draft-kapiyoldas-teas-recovery-capacity-00`.
 
-The [PRP working draft](draft-kapiyoldas-prp-00.txt) specifies offline path selection. This outline covers the proposed transition layer. The earlier coordinated-transition XML is a requirements sketch.
+The [PRP working draft](draft-kapiyoldas-prp-00.txt) specifies path selection and a bounded REPORT/VOTE exchange. This outline covers the proposed transition layer. The earlier coordinated-transition XML is a requirements sketch.
 
 ## 1. Scope and applicability
 

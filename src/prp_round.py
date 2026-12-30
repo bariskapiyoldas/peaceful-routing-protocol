@@ -38,10 +38,45 @@ def unique(values):
     return set(items)
 
 
+@dataclass(frozen=True)
+class Checkpoint:
+    """Local, externally settled state. Never reconstruct it from incoming reports."""
+    domain: int
+    generation: int
+    number: int
+    decisions: tuple[Demand, ...]
+
+
+def reconcile(old, current):
+    require(old.active == current.active and old.installed == current.installed)
+    require(natural(current.installed, current.hits, *current.winner))
+    require(type(current.winner) is tuple)
+    changed = (old.scope != current.scope or sorted(old.paths) != sorted(current.paths)
+               or old.packet != current.packet or old.overhead != current.overhead
+               or old.rate != current.rate)
+    prior = (old.winner, old.hits)
+    reported = (current.winner, current.hits)
+    if changed:
+        require(reported in (prior, ((), 0)))
+        return replace(current, winner=(), hits=0)
+    require(reported == prior)
+    return current
+
+
 def propose(context, previous, reports, *, settled):
     """Validate a closed batch of (authenticated sender, report) pairs."""
     c = context
     require(natural(c.domain, c.generation, c.number, *c.members) and c.members)
+    require(isinstance(previous, Checkpoint))
+    require((previous.domain, previous.generation) == (c.domain, c.generation))
+    require(natural(previous.domain, previous.generation, previous.number))
+    require(unique(d.identifier for d in previous.decisions) == {i for i, _ in c.owners})
+    prior = {d.identifier: d for d in previous.decisions}
+    for d in prior.values():
+        require(natural(d.installed, d.hits) and d.installed <= previous.number)
+        require((d.hits == 0 and d.winner == ()) or
+                (d.hits in (1, 2) and d.winner in d.paths and d.winner != d.active
+                 and previous.number - d.installed >= 5 + d.hits))
     group = unique(c.members)
     expected = unique(c.edges)
     for a, b in expected:
@@ -62,11 +97,12 @@ def propose(context, previous, reports, *, settled):
             links.append(link)
         for d in report.demands:
             require(owners.get(d.identifier) == sender and d.active and d.active[0] == sender)
-            demands.append(replace(d, paths=tuple(sorted(d.paths))))
+            normalized = reconcile(prior[d.identifier], d)
+            demands.append(replace(normalized, paths=tuple(sorted(d.paths))))
     require(group == versions.keys())
     require(unique((e.source, e.target) for e in links) == expected)
     require(unique(d.identifier for d in demands) == ids)
-    plan = select(c.number, previous, links, demands, settled=settled)
+    plan = select(c.number, previous.number, links, demands, settled=settled)
     record = [1, c.domain, c.generation, c.number, sorted(versions.items()),
               [[e.source, e.target, e.capacity, e.background, e.mtu, e.delay_us,
                 e.loss_ppm, e.sample_round] for e in sorted(links, key=lambda x: (x.source, x.target))],

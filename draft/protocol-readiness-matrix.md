@@ -4,16 +4,17 @@ Status: working notes, not submitted. Updated 2026-12-30.
 
 | Area | Existing repository evidence | Missing for interoperable Standards Track protocol | Gate |
 |---|---|---|---|
-| Path selection | [Initial PRP profile](draft-kapiyoldas-prp-00.txt), [offline tests](../tests/test_prp_selection.py) | Authenticated report transport, distributed commit and forwarding integration | Open |
-| Round comparison | [Profile 1 records](../src/prp_round.py), [worked vector and disagreement tests](../tests/test_prp_round.py) | Trusted inventory distribution, independent implementation and bounded framing | Open |
+| Path selection | [Initial PRP profile](draft-kapiyoldas-prp-00.txt), [offline tests](../tests/test_prp_selection.py) | Production transport, installation and forwarding integration | Open |
+| Round comparison | [Profile 1 records](../src/prp_round.py), [worked vector and disagreement tests](../tests/test_prp_round.py) | Trusted inventory distribution and independent implementation | Open |
 | Problem and motivation | Posted individual Informational I-D; PRP model | Clear applicability boundary and comparison to stateful PCEP | Open |
+| Checkpoint and vote | [History reset](../src/prp_round.py), [restart and disagreement tests](../tests/test_prp_exchange.py) | Checkpoint authority, storage loss, membership change, partition recovery | Open |
 | Epoch fencing | `src/commit.py`; model tests H01/H06/H07 | Persistent operation identifiers, competing coordinator authorization | Open |
 | Ingress persistence | `src/transport.py` file-backed state; subprocess exit tests | Atomic write failure injection, durable coordinator journal, hardware reconciliation | Open |
 | Duplicate handling | Existing COMMIT retransmission tests | Payload fingerprint and idempotence across distinct operations/reused identifiers | Open |
 | Drain evidence | Trusted `LAB_DRAIN` / `RX_DRAIN` test hooks | Independently verifiable, operation-bound evidence; negative controls H08 | Open |
 | Split brain | Epoch-ordering model | H10 coordinator partition and external leader/fencing mechanism | Open |
-| Wire encoding | Experimental JSON/HMAC lab messages | RFC-level field syntax, framing, negotiation, errors, extensions | Open |
-| Transport security | Lab HMAC-SHA256 per request/reply | Identity, authorization, replay protection, key rotation, confidentiality, DoS bounds | Open |
+| Wire encoding | [Profile 1 UDP framing](../src/prp_exchange.py), bounded loopback tests | Negotiation, scalable transport, error recovery, extensions | Open |
+| Transport security | Pairwise HMAC-SHA256 in profile 1 | Identity, authorization, replay protection, key rotation, confidentiality, DoS bounds | Open |
 | Interoperability | Single Python research codebase | Independent implementation and interop testing | Open |
 | IETF process | Related individual Informational I-D posted | Architectural review, Standards Track consensus path, complete validated RFCXML | Open |
 

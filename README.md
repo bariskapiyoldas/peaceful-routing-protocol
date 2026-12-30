@@ -8,6 +8,10 @@ PRP is an experimental routing control plane by Barış Kapıyoldaş. Each route
 
 The unsubmitted `draft-kapiyoldas-prp-00` defines deterministic selection for infrastructure and tenant demands on a shared topology. Run `python3 -m unittest tests.test_prp_selection -v` from the repository root. The worked example is exercised by `test_competing_scopes`. The replica test shuffles the same topology, demands and candidates across ten local evaluations over twenty rounds. It assumes identical snapshots and successful installation between rounds. The existing UDP lab still uses its earlier planner. [Round comparison](src/prp_round.py) checks ownership, inventory coverage and exact agreement on a serialized snapshot and proposed histories. Run `python3 -m unittest tests.test_prp_round -v` for the [comparison tests](tests/test_prp_round.py). The profile assumes authenticated inputs. Comparison alone cannot authorize an installation.
 
+[Profile 1 laboratory and results](docs/prp-profile-1.md) · [Authenticated exchange](src/prp_exchange.py) · [Selection benchmark](src/prp_benchmark.py)
+
+Five loopback endpoints exchange reports and votes. A persistent per-round vote prevents conflicting proposals after a logical restart with intact storage. The decision is local and requires every member. Installation and drain confirmation remain outside the exchange.
+
 **Related capacity study:** [Reusing Link Capacity after a Change of Traffic Engineering Coordinator](https://datatracker.ietf.org/doc/draft-kapiyoldas-teas-recovery-capacity/) — individual submission. This is a published Internet-Draft, not an RFC or an IETF working-group specification.
 
 The repository contains a research implementation, tests, bounded verification, packet experiments, and reproducibility records. The packet-forwarding laboratory is documented in [v0.8](docs/v08.md). [v0.9](docs/v09-handover-test-plan.md) now includes **executed model, persisted-state, subprocess restart, crash-injection and concurrent-ingress regression tests** for parts of H01–H10; the full multi-coordinator partition and hardware-drain acceptance campaign remains incomplete. The lab uses loopback traffic and does not install kernel routes.
@@ -37,7 +41,7 @@ Use `python3 run.py lab --pause` to inspect each process after startup. The harn
 - `draft/` — PRP working draft, related capacity study and example checks.
 - `docs/` and `results/` — methodology and retained reproducibility evidence.
 
-GitHub Actions runs Python regression on Ubuntu and macOS and checks RFCXML syntax, renders the recovery study candidate and runs the research pipeline. The [PRP validation run #46](https://github.com/bariskapiyoldas/peaceful-routing-protocol/actions/runs/52771717663) and [Python regression run #8](https://github.com/bariskapiyoldas/peaceful-routing-protocol/actions/runs/52771717527) passed on commit `612d819` (30 December 2026). These results do not prove production-grade partition safety or physical queue drain. Historical documents may show pre-refactor paths; use the commands above for the current layout.
+GitHub Actions runs Python regression on Ubuntu and macOS and checks RFCXML syntax, renders and checks the PRP and recovery study candidates and runs the research pipeline. The [PRP validation run #46](https://github.com/bariskapiyoldas/peaceful-routing-protocol/actions/runs/52771717663) and [Python regression run #8](https://github.com/bariskapiyoldas/peaceful-routing-protocol/actions/runs/52771717527) passed on commit `612d819` (30 December 2026). These results do not prove production-grade partition safety or physical queue drain. Historical documents may show pre-refactor paths; use the commands above for the current layout.
 
 ## Architecture
 

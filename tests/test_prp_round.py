@@ -2,7 +2,7 @@ import itertools
 import unittest
 from dataclasses import replace
 
-from prp_round import Round, Report, propose, matches
+from prp_round import Checkpoint, Round, Report, propose, matches
 from tests.test_prp_selection import LARGE, SMALL, C, B, view
 
 LINKS = tuple(replace(e, capacity=90, background=24) if 4 in (e.source, e.target)
@@ -14,8 +14,11 @@ REPORTS = tuple((m, Report(17, 3, 8, 1, tuple(e for e in LINKS if e.source == m)
                            if m == 1 else ())) for m in CTX.members)
 
 
-def snapshot(reports=REPORTS, ctx=CTX):
-    return propose(ctx, 7, reports, settled=True)
+PREVIOUS = Checkpoint(17, 3, 7, REPORTS[0][1].demands)
+
+
+def snapshot(reports=REPORTS, ctx=CTX, previous=PREVIOUS):
+    return propose(ctx, previous, reports, settled=True)
 
 
 def change(**kw):
@@ -94,7 +97,29 @@ class DraftConsistency(unittest.TestCase):
         ctx = replace(CTX, members=nodes, owners=((10, 6), (20, 1)),
                       edges=CTX.edges + ((6, 3), (6, 4)))
         reports = change(demands=REPORTS[0][1].demands[:1]) + ((6, Report(17, 3, 8, 1, links, (y,))),)
-        p = snapshot(reports, ctx)
+        previous = replace(PREVIOUS, decisions=(REPORTS[0][1].demands[0], y))
+        p = snapshot(reports, ctx, previous)
         self.assertEqual([d.active for d in p.decisions], [C, (6, 3, 5)])
-        self.assertTrue(matches(p, [(m, snapshot(reports[m:]+reports[:m], ctx).record)
+        self.assertTrue(matches(p, [(m, snapshot(reports[m:]+reports[:m], ctx, previous).record)
                                     for m in nodes]))
+
+
+class History(unittest.TestCase):
+    def test_changed_authorization_cannot_reuse_wins(self):
+        x, y = PREVIOUS.decisions
+        for altered in (replace(x, paths=(*x.paths, B)), replace(x, rate=39),
+                        replace(x, packet=1499), replace(x, scope=9)):
+            for win, hits in ((C, 2), ((), 0)):
+                result = snapshot(change(demands=(replace(altered, winner=win, hits=hits), y)))
+                self.assertEqual(result.decisions[0].active, x.active)
+                self.assertEqual(result.decisions[0].hits, 1)
+
+    def test_false_history_and_wrong_checkpoint(self):
+        x, y = PREVIOUS.decisions
+        for bad in (replace(x, hits=1), replace(x, active=C), replace(x, installed=1)):
+            with self.assertRaises(ValueError):
+                snapshot(change(demands=(bad, y)))
+        for bad in (None, 7, replace(PREVIOUS, number=6), replace(PREVIOUS, generation=4),
+                    replace(PREVIOUS, decisions=(x,)), replace(PREVIOUS, domain=1)):
+            with self.assertRaises(ValueError):
+                snapshot(previous=bad)

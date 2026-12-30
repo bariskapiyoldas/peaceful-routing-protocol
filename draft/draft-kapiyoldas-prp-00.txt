@@ -21,8 +21,10 @@ Abstract
    demands immediately, while the admission check retains capacity on
    the old path.  This initial specification defines deterministic
    selection for existing paths and a comparison record that exposes
-   differences in inputs even when path choices match.  It leaves report
-   transport, distributed commit and forwarding installation open.
+   differences in inputs even when path choices match.  A bounded
+   laboratory exchange uses durable votes to identify a common proposal.
+   Forwarding installation and recovery from incomplete installation
+   remain open.
 
 Status of This Memo
 
@@ -46,10 +48,8 @@ Copyright Notice
    Copyright (c) 2026 IETF Trust and the persons identified as the
    document authors.  All rights reserved.
 
-   This document is subject to BCP 78 and the IETF Trust's Legal
-   Provisions Relating to IETF Documents (https://trustee.ietf.org/
-   license-info) in effect on the date of publication of this document.
-   Please review these documents carefully, as they describe your rights
+
+
 
 
 
@@ -58,6 +58,10 @@ Kapiyoldas                 Expires 3 July 2027                  [Page 1]
 Internet-Draft          Peaceful Routing Protocol          December 2026
 
 
+   This document is subject to BCP 78 and the IETF Trust's Legal
+   Provisions Relating to IETF Documents (https://trustee.ietf.org/
+   license-info) in effect on the date of publication of this document.
+   Please review these documents carefully, as they describe your rights
    and restrictions with respect to this document.  Code Components
    extracted from this document must include Revised BSD License text as
    described in Section 4.e of the Trust Legal Provisions and are
@@ -68,19 +72,22 @@ Table of Contents
    1.  Scope . . . . . . . . . . . . . . . . . . . . . . . . . . . .   2
    2.  Building a common round . . . . . . . . . . . . . . . . . . .   3
    3.  Snapshot and validation . . . . . . . . . . . . . . . . . . .   3
-   4.  Selection procedure . . . . . . . . . . . . . . . . . . . . .   4
-   5.  Round comparison profile 1  . . . . . . . . . . . . . . . . .   5
-     5.1.  Inventory and report checks . . . . . . . . . . . . . . .   5
-     5.2.  Record representation . . . . . . . . . . . . . . . . . .   6
-     5.3.  Comparison result . . . . . . . . . . . . . . . . . . . .   6
-   6.  Worked example  . . . . . . . . . . . . . . . . . . . . . . .   7
-   7.  Safety and limits . . . . . . . . . . . . . . . . . . . . . .   7
-   8.  Relationship to existing work . . . . . . . . . . . . . . . .   8
-   9.  Manageability . . . . . . . . . . . . . . . . . . . . . . . .   8
-   10. Security Considerations . . . . . . . . . . . . . . . . . . .   8
-   11. IANA Considerations . . . . . . . . . . . . . . . . . . . . .   8
-   12. Informative References  . . . . . . . . . . . . . . . . . . .   8
-   Author's Address  . . . . . . . . . . . . . . . . . . . . . . . .   9
+   4.  History validation  . . . . . . . . . . . . . . . . . . . . .   4
+   5.  Selection procedure . . . . . . . . . . . . . . . . . . . . .   5
+   6.  Round comparison profile 1  . . . . . . . . . . . . . . . . .   6
+     6.1.  Inventory and report checks . . . . . . . . . . . . . . .   6
+     6.2.  Record representation . . . . . . . . . . . . . . . . . .   6
+     6.3.  Comparison result . . . . . . . . . . . . . . . . . . . .   7
+   7.  Bounded laboratory exchange . . . . . . . . . . . . . . . . .   7
+   8.  Worked example  . . . . . . . . . . . . . . . . . . . . . . .   8
+   9.  Safety and limits . . . . . . . . . . . . . . . . . . . . . .   9
+   10. Relationship to existing work . . . . . . . . . . . . . . . .  10
+   11. Manageability . . . . . . . . . . . . . . . . . . . . . . . .  10
+   12. Security Considerations . . . . . . . . . . . . . . . . . . .  11
+   13. IANA Considerations . . . . . . . . . . . . . . . . . . . . .  11
+   14. Normative References  . . . . . . . . . . . . . . . . . . . .  11
+   15. Informative References  . . . . . . . . . . . . . . . . . . .  11
+   Author's Address  . . . . . . . . . . . . . . . . . . . . . . . .  12
 
 1.  Scope
 
@@ -99,13 +106,6 @@ Table of Contents
    This revision assumes explicit paths, a fixed membership, a known
    physical topology and pre-authorized candidate paths.  It optimizes a
    feasible assignment.  Initial reachability, prefix distribution,
-   failure repair, tunnel discovery, parallel links between the same
-   ordered pair of nodes and per-hop route installation are outside this
-   profile.  A path is enforced as a unit at its ingress.  Independent
-   hop-by-hop changes would invalidate the analysis.
-
-
-
 
 
 
@@ -113,6 +113,11 @@ Kapiyoldas                 Expires 3 July 2027                  [Page 2]
 
 Internet-Draft          Peaceful Routing Protocol          December 2026
 
+
+   failure repair, tunnel discovery, parallel links between the same
+   ordered pair of nodes and per-hop route installation are outside this
+   profile.  A path is enforced as a unit at its ingress.  Independent
+   hop-by-hop changes would invalidate the analysis.
 
 2.  Building a common round
 
@@ -128,8 +133,8 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
    same report.
 
    The selection interface takes a reconciled snapshot.  The comparison
-   procedure below checks that the participants used identical inputs
-   and produced identical proposed histories.  The caller checks
+   procedure below checks that the participants used identical effective
+   inputs and produced identical proposed histories.  The caller checks
    authority, completeness and freshness, freezes the inputs and
    supplies a positive integer round exactly one greater than the
    previous committed round.  A retry uses the same inputs and cannot
@@ -142,9 +147,9 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
 
    The measurement interval is a domain parameter.  With ten-second
    rounds and no stalls, six rounds represent one minute.  Different
-   local timers cannot change the input order.  This document does not
-   define a clock tolerance, report transport, authentication scheme or
-   commit algorithm.
+   local timers cannot change the input order.  The laboratory exchange
+   below assumes a fixed group.  It does not define clock tolerance,
+   membership reconfiguration or atomic forwarding installation.
 
 3.  Snapshot and validation
 
@@ -152,6 +157,18 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
    numerically and use exact intermediate arithmetic.  Reject a snapshot
    if an input violates these constraints or an implementation cannot
    represent the result.
+
+
+
+
+
+
+
+
+Kapiyoldas                 Expires 3 July 2027                  [Page 3]
+
+Internet-Draft          Peaceful Routing Protocol          December 2026
+
 
    *  A directed link has distinct source and target node identifiers,
       positive capacity, background rate, positive MTU in octets, one-
@@ -162,14 +179,6 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
    *  A demand has a domain-wide unique identifier, scope identifier
       (zero for infrastructure, positive for a tenant), positive rate,
       positive maximum inner packet size in octets and fixed
-
-
-
-Kapiyoldas                 Expires 3 July 2027                  [Page 3]
-
-Internet-Draft          Peaceful Routing Protocol          December 2026
-
-
       encapsulation overhead in octets.  Rates and capacities use kbit/s
       at the same accounting layer, including encapsulation.  Rates
       bound traffic throughout the transition.  Background excludes all
@@ -185,15 +194,51 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
    *  History contains the installation round at or before the previous
       round and either an empty streak or a different candidate with one
       or two consecutive wins.  For h positive wins the previous round
-      is at least the installation round plus five plus h.  Clear
-      streaks when the authorized path set or demand identity changes.
+      is at least the installation round plus five plus h.  Use the
+      checkpoint rules below before testing a new winner.
 
    Initialize projected load L on each link to background plus all
    active rates using it.  Reject any initial overload.  Copy L to
    reservation R.  A rejected snapshot produces no plan.  Missing
    connectivity calls for a separate repair procedure.
 
-4.  Selection procedure
+4.  History validation
+
+   Each participant starts with a trusted local checkpoint for the same
+   domain and generation, exactly one round behind.  It contains one
+   settled decision and its demand parameters per provisioned
+   identifier.  Never derive this checkpoint from reports for the new
+   round.  At bootstrap, provision round zero with verified active
+   paths, installation round zero and empty streaks.  Missing state,
+   changed identifiers or a generation change require external
+   reconciliation.  A restart cannot silently bootstrap again.
+
+   Reject a reported active path or installation round that differs from
+   the checkpoint.  Compare scope, rate, inner packet size, overhead and
+   the set of permitted paths with their checkpoint values.  If
+   unchanged, require the exact saved winner and hit count.  Otherwise
+   accept only the saved pair or an empty pair and clear the streak
+
+
+
+Kapiyoldas                 Expires 3 July 2027                  [Page 4]
+
+Internet-Draft          Peaceful Routing Protocol          December 2026
+
+
+   before selection.  Reordering an identical path set has no effect.
+   The comparison record carries the effective input after this reset.
+   A changed parameter can therefore earn at most one new win in this
+   round.  Measurements on existing links can vary without resetting
+   history.
+
+   For example, add path B to demand 20 in the worked example just
+   before round eight.  Even if the owner reports two previous wins for
+   C, demand 20 stays on A.  C has only one qualifying win under the new
+   policy.  This rule assumes the supplied candidate set has been
+   independently authorized.
+
+5.  Selection procedure
 
    Visit demands by decreasing rate, breaking ties by increasing demand
    identifier across all scopes.  For a demand of rate d on path A,
@@ -216,16 +261,6 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
    loss term is a ranking penalty, not a prediction of end-to-end loss.
    Different policies need distinct profile identifiers.
 
-
-
-
-
-
-Kapiyoldas                 Expires 3 July 2027                  [Page 4]
-
-Internet-Draft          Peaceful Routing Protocol          December 2026
-
-
    Minimize the score.  Prefer the active path in a tie, then the
    lexicographically smallest node sequence.  Clear the streak and
    retain A if A wins or if five times the winning score exceeds four
@@ -240,7 +275,14 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
    paths and histories in decision order.  The result authorizes no
    forwarding changes by itself.
 
-5.  Round comparison profile 1
+
+
+Kapiyoldas                 Expires 3 July 2027                  [Page 5]
+
+Internet-Draft          Peaceful Routing Protocol          December 2026
+
+
+6.  Round comparison profile 1
 
    Matching paths alone can conceal inconsistent measurements or a
    different count of consecutive wins.  In either case the next
@@ -249,7 +291,7 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
    and an external authenticated report service.  The record is a byte
    string for comparison, independent of the framing used to carry it.
 
-5.1.  Inventory and report checks
+6.1.  Inventory and report checks
 
    Provision each participant with the same domain identifier,
    generation, nonempty member set, directed edge set and mapping of
@@ -268,20 +310,6 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
    can report it.  Only the provisioned ingress can report its demand,
    and that ingress is the first node of every candidate path.
 
-
-
-
-
-
-
-
-
-
-Kapiyoldas                 Expires 3 July 2027                  [Page 5]
-
-Internet-Draft          Peaceful Routing Protocol          December 2026
-
-
    Check the complete batch before selection.  Reject missing,
    additional or duplicate senders, links or demands, wrong ownership,
    and any domain, generation or round mismatch.  Transport
@@ -290,7 +318,7 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
    and round stops that round.  Matching records cannot establish
    whether an owner omitted a real flow from the provisioned inventory.
 
-5.2.  Record representation
+6.2.  Record representation
 
    Use nested arrays and unsigned decimal integers.  Encode in ASCII
    using only digits, left and right square brackets and commas.  Use
@@ -299,6 +327,16 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
    newline.  Empty lists use [].  Encode the following fields in the
    order shown.  The names below stand for values and are never
    transmitted.
+
+
+
+
+
+
+Kapiyoldas                 Expires 3 July 2027                  [Page 6]
+
+Internet-Draft          Peaceful Routing Protocol          December 2026
+
 
    record   = [1,domain,generation,round,versions,links,demands,plan]
    version  = [member,report_version]
@@ -319,7 +357,7 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
    selection order, including retained paths.  The initial 1 identifies
    this profile.  The previous round is implicit.
 
-5.3.  Comparison result
+6.3.  Comparison result
 
    Collect exactly one comparison record per authenticated member
    including self.  Compare each byte string to the local record without
@@ -329,16 +367,64 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
    a diagnostic result only.  It gives no guarantee that other members
    received all records or that a plan can be committed atomically.
 
+7.  Bounded laboratory exchange
+
+   Use one UDP datagram per message on administratively configured
+   loopback endpoints.  Configure a distinct random 32-octet secret per
+   unordered member pair.  No port is assigned.  The receiver identifies
+   the expected sender by the configured endpoint.  The datagram
+   contains a 32-octet HMAC-SHA-256 tag followed by an ASCII array using
+   the record syntax.  Compute the tag over the five ASCII octets PRP1/
+   followed by the complete array, using HMAC as described in [RFC2104].
+   Verify the tag before parsing.  Reject a datagram larger than 4096
+   octets, including the tag, without truncating it.  Do not split a
+   record across messages.  Use integers from zero through
+   9223372036854775807 inclusive on this transport, with exact
+   intermediate arithmetic.  The outer array has depth zero.  Reject any
+   value at depth greater than ten.
+
+   frame = [1,domain,generation,round,sender,recipient,kind,body]
+   kind 1 (REPORT) body = [report_version,links,demands]
+   kind 2 (VOTE)   body = record
 
 
 
-
-Kapiyoldas                 Expires 3 July 2027                  [Page 6]
+Kapiyoldas                 Expires 3 July 2027                  [Page 7]
 
 Internet-Draft          Peaceful Routing Protocol          December 2026
 
 
-6.  Worked example
+   Use the link and demand entries defined above.  REPORT contains only
+   the sender's own entries and carries history before local
+   reconciliation.  Each sender freezes a single ordering for
+   retransmission.  Discard unauthenticated, misaddressed, malformed or
+   out-of-context messages.  Treat identical retransmissions as one
+   contribution.  Stop on conflicting valid contributions of the same
+   kind from the same member.  An early VOTE may be buffered until local
+   selection.  An invalid batch produces no vote.
+
+   After selection, ensure the record fits every outgoing VOTE.  Before
+   sending any vote, durably bind the local member, domain, generation
+   and round to exactly one comparison record.  An atomic insert or
+   comparison against the existing value precedes transmission.  A
+   storage failure blocks voting.  On restart reuse that binding and the
+   same settled checkpoint.  A different value under the same key blocks
+   the round.  No timeout removes a binding.  Losing a journal requires
+   fencing the member and external reconciliation.
+
+   Count the local durable binding and one matching VOTE from every
+   other member.  Only this complete set identifies a locally chosen
+   proposal.  In a fixed group with honest members, intact journals and
+   authenticated identities, two different chosen records for one round
+   would require a member to vote twice.  This is a safety argument
+   only.  Loss or divergent votes can stop progress indefinitely.
+   Retransmit unchanged messages to recover from loss.  The result does
+   not certify that all peers learned the decision or that forwarding
+   changed.  Advance the checkpoint only after independent installation
+   and drain confirmation.  This exchange has no automatic abort, leader
+   election, generation fencing or recovery from a partition.
+
+8.  Worked example
 
    For a minimal example, paths A, B and C use the same ingress and
    egress.  They are link-disjoint with two hops each via nodes 2, 3 and
@@ -350,6 +436,19 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
     A       100          50        40 (ID 20)       0
     B       100          50        30 (ID 10)       7
     C        90          24        none
+
+
+
+
+
+
+
+
+
+Kapiyoldas                 Expires 3 July 2027                  [Page 8]
+
+Internet-Draft          Peaceful Routing Protocol          December 2026
+
 
    The infrastructure packet is 1500 octets.  The tenant packet is 1450
    octets with 50 octets of overhead.  Each demand may use only its
@@ -376,7 +475,7 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
    decisions unchanged.  Nevertheless, a peer with that report produces
    different bytes and the comparison fails.
 
-7.  Safety and limits
+9.  Safety and limits
 
    On any link R starts with all old demands and grows by every newly
    entering demand.  Each addition is checked against capacity.  By
@@ -387,29 +486,59 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
    controller can violate the bound.  The bound says nothing about
    queueing delay or packet ordering.
 
-
-
-Kapiyoldas                 Expires 3 July 2027                  [Page 7]
-
-Internet-Draft          Peaceful Routing Protocol          December 2026
-
-
    Reserving old capacity can postpone a useful swap.  Large demands can
    repeatedly preempt smaller opportunities.  Neither fairness nor
    convergence follows from the waiting rules.  The next design step is
    to specify how a participant verifies that the snapshot and
    installation history remain valid during a coordinator change.
 
-8.  Relationship to existing work
+
+
+
+
+
+
+
+
+
+Kapiyoldas                 Expires 3 July 2027                  [Page 9]
+
+Internet-Draft          Peaceful Routing Protocol          December 2026
+
+
+10.  Relationship to existing work
 
    OSPF traffic engineering metric extensions [RFC7471] illustrate how a
    domain can advertise link performance.  PRP selection consumes
    normalized measurements and additionally needs demand ownership and
    common decision history.  Stateful PCEP [RFC8231] is a candidate for
-   integration with path control.  Whether existing mechanisms can carry
-   the required state remains an open design question.
+   integration with path control.  IGP Flexible Algorithm [RFC9350]
+   distributes computation constraints.  PRP additionally orders
+   individual demands against a projected load and a separate
+   reservation bound.
 
-9.  Manageability
+   Global Concurrent Optimization [RFC5557] addresses joint computation
+   and ordering of path changes.  RSVP-TE [RFC3209] describes make-
+   before-break and shared reservations on common links.  Here the
+   computation order does not prescribe the order in which ingress
+   routers must complete moves.  Retaining each departing load for the
+   whole round trades utilization for that flexibility.
+
+   The Segment Routing proposal [I-D.hegde-spring-sr-distributed-bw]
+   addresses distributed reservation and simultaneous claims.  The
+   distributed bandwidth architecture [I-D.smjh-teas-dist-bw-mgmt-arch]
+   considers admission and priority.  Profile 1 assumes an explicit
+   inventory and a complete snapshot.  It compares an ordered proposal
+   and its decision history before any separate installation procedure.
+
+   SWAN [SWAN] uses spare capacity for congestion-free updates.
+   Dionysus [DIONYSUS] schedules updates using their dependencies.  The
+   present model permits no credit for departures inside a round.  It
+   can therefore reject a move that a dependency-aware scheduler could
+   admit.  Whether the comparison record warrants a separate protocol or
+   can use existing signaling remains open.
+
+11.  Manageability
 
    Record the manifest identifier, installation rounds, streaks, per-
    path scores, rejection reasons and reservation changes.  Compare
@@ -419,7 +548,21 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
    evidence separately from link performance.  Restrict access to these
    records as they reveal tenant activity.
 
-10.  Security Considerations
+
+
+
+
+
+
+
+
+
+Kapiyoldas                 Expires 3 July 2027                 [Page 10]
+
+Internet-Draft          Peaceful Routing Protocol          December 2026
+
+
+12.  Security Considerations
 
    An ingress can inflate its demand to win priority.  A link owner can
    understate loss to attract traffic.  An operator needs authenticated
@@ -429,26 +572,24 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
    over confidential channels.  Bound report and record sizes, candidate
    counts and processing time before accepting a batch.  Treat an
    exceeded limit as an incomplete round.  A missing participant can
-   stall progress.  Until agreement, fencing and release evidence have
-   been specified, deployments should confine this procedure to offline
-   evaluation.
+   stall progress.  Pairwise tags provide no confidentiality or
+   protection against a dishonest member.  Provision keys out of band.
+   Never reuse a generation after losing durable state.  Restrict this
+   exchange to isolated experiments until key management, fencing,
+   congestion control and release evidence have been specified.
 
-11.  IANA Considerations
+13.  IANA Considerations
 
    This document requests no IANA action.
 
-12.  Informative References
+14.  Normative References
 
+   [RFC2104]  Krawczyk, H., Bellare, M., and R. Canetti, "HMAC: Keyed-
+              Hashing for Message Authentication", RFC 2104,
+              DOI 10.17487/RFC2104, February 1997,
+              <https://www.rfc-editor.org/rfc/rfc2104>.
 
-
-
-
-
-
-Kapiyoldas                 Expires 3 July 2027                  [Page 8]
-
-Internet-Draft          Peaceful Routing Protocol          December 2026
-
+15.  Informative References
 
    [RFC7471]  Giacalone, S., Ward, D., Drake, J., Atlas, A., and S.
               Previdi, "OSPF Traffic Engineering (TE) Metric
@@ -460,6 +601,61 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
               Extensions for Stateful PCE", RFC 8231,
               DOI 10.17487/RFC8231, September 2017,
               <https://www.rfc-editor.org/rfc/rfc8231>.
+
+   [RFC3209]  Awduche, D., Berger, L., Gan, D., Li, T., Srinivasan, V.,
+              and G. Swallow, "RSVP-TE: Extensions to RSVP for LSP
+              Tunnels", RFC 3209, DOI 10.17487/RFC3209, December 2001,
+              <https://www.rfc-editor.org/rfc/rfc3209>.
+
+
+
+
+
+
+
+Kapiyoldas                 Expires 3 July 2027                 [Page 11]
+
+Internet-Draft          Peaceful Routing Protocol          December 2026
+
+
+   [RFC5557]  Lee, Y., Le Roux, JL., King, D., and E. Oki, "Path
+              Computation Element Communication Protocol (PCEP)
+              Requirements and Protocol Extensions in Support of Global
+              Concurrent Optimization", RFC 5557, DOI 10.17487/RFC5557,
+              July 2009, <https://www.rfc-editor.org/rfc/rfc5557>.
+
+   [RFC9350]  Psenak, P., Hegde, S., Filsfils, C., Talaulikar, K., and
+              A. Gulko, "IGP Flexible Algorithm", RFC 9350,
+              DOI 10.17487/RFC9350, February 2023,
+              <https://www.rfc-editor.org/rfc/rfc9350>.
+
+   [I-D.hegde-spring-sr-distributed-bw]
+              Hegde, S., Barth, C., and V. Beeram, "Distributed
+              Bandwidth Management for Segment Routing", Work in
+              Progress, Internet-Draft, draft-hegde-spring-sr-
+              distributed-bw-00, November 2026,
+              <https://datatracker.ietf.org/doc/html/draft-hegde-spring-
+              sr-distributed-bw-00>.
+
+   [I-D.smjh-teas-dist-bw-mgmt-arch]
+              Sadhana, M. and M.K. Jai Hari, "An Architecture for
+              Distributed Bandwidth Management Using TE Tunnels and
+              Policies", Work in Progress, Internet-Draft, draft-smjh-
+              teas-dist-bw-mgmt-arch-00, November 2026,
+              <https://datatracker.ietf.org/doc/html/draft-smjh-teas-
+              dist-bw-mgmt-arch-00>.
+
+   [SWAN]     Hong, C., Kandula, S., Mahajan, R., Zhang, M., Gill, V.,
+              and M. Nanduri, "Achieving High Utilization with Software-
+              Driven WAN", August 2013, <https://www.microsoft.com/en-
+              us/research/publication/achieving-high-utilization-with-
+              software-driven-wan/>.
+
+   [DIONYSUS] Jin, X., Liu, H., Gandhi, R., Kandula, S., Mahajan, R.,
+              Zhang, M., Rexford, J., and R. Wattenhofer, "Dynamic
+              Scheduling of Network Updates", August 2014,
+              <https://www.microsoft.com/en-us/research/publication/
+              dynamic-scheduling-of-network-updates-2/>.
 
 Author's Address
 
@@ -473,32 +669,4 @@ Author's Address
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-Kapiyoldas                 Expires 3 July 2027                  [Page 9]
+Kapiyoldas                 Expires 3 July 2027                 [Page 12]
