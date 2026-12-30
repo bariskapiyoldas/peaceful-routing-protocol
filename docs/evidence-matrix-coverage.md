@@ -2,6 +2,12 @@
 
 Status: **source-level coverage assessment**, 30 December 2026. This is not a new executed test campaign, a hardware validation, or an assertion that all draft scenarios pass. Source files were inspected on `main` before this document was written. The [draft's E01–E09 matrix](../draft/draft-kapiyoldas-teas-recovery-capacity-01.xml) defines expected decisions under explicit assumptions.
 
+## Update: executable E01–E09 decision examples (30 December 2026)
+
+The standalone `src/capacity_admission.py` oracle and `tests/test_capacity_admission.py` now implement **deterministic model-level** E01–E09 decisions. E02 (24), E03 (23) and E04 (20) exercise the exact 100 Gbit/s boundary. E05 rejects mismatched epoch, operation, interval, resource and direction. E06–E09 fail closed on incomplete contributors, unfenced old actions, unsupported zero-counter inference and missing serialization. Additional tests reject unauthorised and invalid bounds.
+
+**Scope warning:** These tests assume the supplied residual upper bound is sound. They do not derive it from real telemetry, authenticate evidence, perform distributed locking or validate hardware forwarding. The original table below records coverage *before* this implementation; its “not demonstrated” labels are retained as a historical snapshot rather than rewritten as physical acceptance.
+
 ## Coverage by scenario
 
 | Draft case | Relevant existing source or result | Coverage assessment | What remains |
