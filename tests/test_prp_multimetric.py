@@ -51,6 +51,38 @@ class TestMultiMetric(unittest.TestCase):
                            active=self.spare.nodes, profile=profile)
         self.assertEqual(winner.candidate.nodes, self.spare.nodes)
 
+    def test_freshness_rejects_missing_and_stale_samples(self):
+        from dataclasses import replace
+        profile = Profile(max_measurement_age_rounds=2)
+        self.assertIsNone(best_path([self.fast], self.links, 10, 1400,
+                                    profile=profile, current_round=10))
+        fresh = {edge: replace(link, measured_round=9)
+                 for edge, link in self.links.items()}
+        self.assertIsNotNone(best_path([self.fast], fresh, 10, 1400,
+                                      profile=profile, current_round=10))
+        stale = {edge: replace(link, measured_round=7)
+                 for edge, link in self.links.items()}
+        self.assertIsNone(best_path([self.fast], stale, 10, 1400,
+                                    profile=profile, current_round=10))
+        future = {edge: replace(link, measured_round=11)
+                  for edge, link in self.links.items()}
+        self.assertIsNone(best_path([self.fast], future, 10, 1400,
+                                    profile=profile, current_round=10))
+
+    def test_freshness_requires_round(self):
+        with self.assertRaises(ValueError):
+            best_path([self.fast], self.links, 10, 1400,
+                      profile=Profile(max_measurement_age_rounds=2))
+
+    def test_rejects_inconsistent_link_identity(self):
+        bad = dict(self.links)
+        bad[("a", "b")] = Link("x", "b", 100, 20, 100, 1, 1500)
+        self.assertIsNone(evaluate(self.fast, bad, 10, 1400))
+
+    def test_active_path_endpoints_must_match(self):
+        self.assertIsNone(evaluate(self.fast, self.links, 10, 1400,
+                                   active=("a", "c")))
+
     def test_invalid_input(self):
         with self.assertRaises(ValueError):
             Link("a", "b", 100, 101, 1, 0, 1500)
