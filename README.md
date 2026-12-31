@@ -29,13 +29,48 @@ PRP is currently an **experimental research architecture**, not a deployed routi
 ## Architectural Vision
 
 ```mermaid
-flowchart TD
-    A[Network Topology and Reachability] --> D[PRP Routing Intelligence]
-    B[Network Metrics and Capacity] --> D
-    C[Routing Policy] --> D
-    D --> E[Multi-Metric Path Selection]
-    E --> F[Capacity-Aware Transition Control]
-    F --> G[Routing and Recovery Decisions]
+flowchart TB
+    subgraph INPUT["01 · NETWORK INTELLIGENCE"]
+        direction LR
+        TOPO["Topology & Reachability"]
+        METRICS["Link Metrics & Capacity"]
+        POLICY["Routing Policy & Constraints"]
+    end
+
+    subgraph CORE["02 · PRP UNIFIED CONTROL PLANE"]
+        direction TB
+        VALIDATE["Topology & State Validation"]
+        SELECT["Deterministic Multi-Metric<br/>Path Selection"]
+        ADMIT["Capacity-Aware Admission<br/>& Transition Coordination"]
+        VALIDATE --> SELECT --> ADMIT
+    end
+
+    subgraph EXEC["03 · ROUTING & RESILIENCE"]
+        direction LR
+        ROUTE["Path Decision<br/>& Activation"]
+        RECOVER["Local Protection<br/>& Recovery"]
+        VERIFY["Retirement Evidence<br/>& Capacity Release"]
+        ROUTE --> VERIFY
+        RECOVER --> VERIFY
+    end
+
+    TOPO --> VALIDATE
+    METRICS --> VALIDATE
+    POLICY --> VALIDATE
+    ADMIT --> ROUTE
+    ADMIT --> RECOVER
+    VERIFY -. "validated state feedback" .-> VALIDATE
+
+    classDef input fill:#eef2f7,stroke:#8293aa,color:#253449,stroke-width:1px;
+    classDef core fill:#17324f,stroke:#345d82,color:#ffffff,stroke-width:1.5px;
+    classDef exec fill:#e8f1f0,stroke:#5d8983,color:#193e3a,stroke-width:1px;
+    class TOPO,METRICS,POLICY input;
+    class VALIDATE,SELECT,ADMIT core;
+    class ROUTE,RECOVER,VERIFY exec;
+    style INPUT fill:#f8fafc,stroke:#d6dfe8,stroke-width:1px,color:#475569
+    style CORE fill:#edf3f8,stroke:#b9c9d8,stroke-width:1px,color:#17324f
+    style EXEC fill:#f4f9f7,stroke:#c8ddd7,stroke-width:1px,color:#27514b
+    linkStyle default stroke:#8193a6,stroke-width:1.5px;
 ```
 
 PRP aims to make routing decisions that consider not only **which path is preferred**, but also **whether and when a transition to that path can occur safely**.
