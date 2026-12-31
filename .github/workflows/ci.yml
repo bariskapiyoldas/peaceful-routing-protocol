@@ -102,10 +102,35 @@ jobs:
           name: peaceful-routing-protocol
           path: /tmp/prp/
           retention-days: 30
-      - name: Check the recovery capacity -02 candidate
+      - name: Check the recovery capacity -02 submission
         run: |
           set -eo pipefail
           idnits --mode submission --fail-on errors --no-progress --no-color -o simple draft/draft-kapiyoldas-teas-recovery-capacity-02.xml 2>&1 | tee /tmp/recovery-capacity-02-idnits.log
+      - name: Compare TEAS -02 with the IETF archive
+        run: |
+          python - <<'PYTHON'
+          import hashlib
+          import json
+          import urllib.request
+          from pathlib import Path
+          name = "draft-kapiyoldas-teas-recovery-capacity"
+          local = Path(f"draft/{name}-02.xml").read_bytes()
+          try:
+              with urllib.request.urlopen(f"https://datatracker.ietf.org/api/v1/doc/document/{name}/", timeout=15) as response:
+                  record = json.load(response)
+              if record["name"] != name:
+                  raise ValueError("unexpected document")
+              print("TEAS Datatracker revision", record["rev"])
+              if int(record["rev"]) >= 2:
+                  with urllib.request.urlopen(f"https://www.ietf.org/archive/id/{name}-02.xml", timeout=15) as response:
+                      archive = response.read(2000000)
+                  print("TEAS archive SHA256", hashlib.sha256(archive).hexdigest())
+                  if archive != local:
+                      raise SystemExit("TEAS -02 archive differs from the repository. Review the XML.")
+                  print("TEAS -02 archive byte match")
+          except (OSError, KeyError, ValueError, TypeError) as error:
+              print("::warning::TEAS archive not verified", type(error).__name__)
+          PYTHON
       - name: Archive idnits output
         if: always()
         uses: actions/upload-artifact@v4
