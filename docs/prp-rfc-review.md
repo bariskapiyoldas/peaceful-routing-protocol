@@ -62,7 +62,7 @@ The experiment's success criteria describe goals for evaluation. Publishing an I
 
 ### Suggested cover email for the author
 
-Use only after confirming that revision 08 is posted and matches the intended submission. Complete the bracketed items and personally confirm the rights statement before sending. If a review is already open, update that correspondence instead.
+Before sending, add a public archive link to the RTGWG request if available. Summarize any replies, chair guidance or IESG discussion and explain how the author addressed substantive comments. Complete the bracketed items and personally confirm the rights statement before sending. If a review is already open, update that correspondence instead.
 
 > **To** rfc-ise@rfc-editor.org  
 > **Subject** Request for Independent Stream review of draft-kapiyoldas-prp-08 (Experimental)
@@ -75,7 +75,9 @@ Use only after confirming that revision 08 is posted and matches the intended su
 >
 > The document requests no IANA action and requires no allocation subject to IETF Review or Standards Action.
 >
-> Prior discussion in IETF working groups or the IESG — [summarize any discussion and outcome, or confirm none].
+> I asked the Routing Area Working Group (RTGWG) chairs for scope guidance on revision -02. For revision -08, I sent a technical review request to the RTGWG mailing list. I asked about forwarding loops during local repair with per-class routing, stability under measured link metrics, and origin authentication and replay protection, including the segment receive window. I made clear that I am pursuing Experimental publication in the Independent Stream and did not request working group adoption.
+>
+> At the time of that request, PRP had one implementation, tested in simulation and in Linux network namespaces on a single host. No independent review had taken place. The draft acknowledges AI assistance with the text and implementation.
 >
 > [Confirm or adapt before sending] I acknowledge the applicable IPR provisions of RFC 4846 and RFC 5744, including the default permission to create derivative works in whole or in part.
 >
