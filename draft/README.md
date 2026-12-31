@@ -6,7 +6,7 @@
 |---|---|---|
 | [draft-kapiyoldas-prp-06.xml](draft-kapiyoldas-prp-06.xml) | The PRP routing protocol | Published individual Internet-Draft (historical revision) |
 | [draft-kapiyoldas-prp-07.xml](draft-kapiyoldas-prp-07.xml) | Routing protocol with optional segmentation | Published individual Internet-Draft |
-| [draft-kapiyoldas-prp-08.xml](draft-kapiyoldas-prp-08.xml) | Synchronization, segment pacing, reordering and local convergence delay | Submitted · [Datatracker](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/08/) |
+| [draft-kapiyoldas-prp-08.xml](draft-kapiyoldas-prp-08.xml) | Synchronization, segment pacing, reordering and local convergence delay | Published individual Internet-Draft · [Datatracker](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/08/) |
 | [draft-kapiyoldas-prp-capacity-00.xml](draft-kapiyoldas-prp-capacity-00.xml) | Capacity-safe path transition (optional) | Not submitted |
 | [draft-kapiyoldas-teas-recovery-capacity-01.xml](draft-kapiyoldas-teas-recovery-capacity-01.xml) | Capacity reuse after coordinator change | Published individual draft; see [Datatracker](https://datatracker.ietf.org/doc/draft-kapiyoldas-teas-recovery-capacity/) |
 
