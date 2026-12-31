@@ -1,0 +1,15 @@
+{
+  "delivery": {
+    "cases": 192,
+    "duplicates_checked": 648,
+    "octets_sent": 157644,
+    "records_sent": 1128,
+    "round_1": 12,
+    "round_2": 180
+  },
+  "record_sizes": {
+    "example_complete_batch_octets": 419,
+    "example_retire_octets": 140,
+    "maximum_octets": 2446
+  }
+}
