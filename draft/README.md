@@ -14,14 +14,14 @@ PRP is a routing protocol under development. The RFCXML documents specify its ar
 
 The -03 revision extends the unified routing protocol architecture and a more precise *bounded capacity-coordination* component: reservation admission, PREPARED/ACTIVATED/VERIFIED transitions, independent evidence requirements, bounded retry, epoch fencing, checkpoint restoration and an abstract intent/commit journal. The source does not specify interoperable transport or message encoding, authenticated evidence, durable leader fencing or measured physical convergence. Revision -03 was posted to IETF Datatracker on 31 December 2026 as an individual Internet-Draft.
 
-**Current development revision:** [PRP -04 RFCXML](draft-kapiyoldas-prp-04.xml) · [submission checks](prp-04-submission-checklist.md). This revision is not yet posted to Datatracker.
+**Current development revision:** [PRP -05 RFCXML](draft-kapiyoldas-prp-05.xml) · [release validation](../.github/workflows/prp-05-release.yml). The -05 revision defines an experimental routing exchange profile and clarifies implementation boundaries. It is not yet posted to Datatracker.
 
 Reproduce the current development revision from the repository root:
 
 ```sh
 python3 -m unittest discover -s tests -t . -v
-xml2rfc --text --no-network --out /tmp/prp-04.txt draft/draft-kapiyoldas-prp-04.xml
-idnits --mode submission draft/draft-kapiyoldas-prp-04.xml
+xml2rfc --text --no-network --out /tmp/prp-05.txt draft/draft-kapiyoldas-prp-05.xml
+idnits --mode submission draft/draft-kapiyoldas-prp-05.xml
 ```
 
 See [RFC-readiness gates](../docs/prp-rfc-readiness.md), [bounded retry](../docs/prp-bounded-retransmission.md), [checkpoint recovery](../docs/prp-checkpoint-recovery.md), and [journal limitations](../docs/prp-write-ahead-recovery.md). PRP validation run #214 passed on the merged restart/receipt-loss regression baseline.
