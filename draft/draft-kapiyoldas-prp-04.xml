@@ -49,8 +49,8 @@ F(p) = W_util * U(p) + A(p) + W_loss * min(C,Q(p))
 <t>The coordinator grants a transition only when the resulting resource commitments fit the configured capacity budget. An acknowledgment that a replacement path was installed does not authorize release of the old path. The old reservation remains charged until evidence bound to the flow, generation, path, and coordinator epoch establishes that the old forwarding claim has retired.</t>
 <t>Local protection can operate without a synchronous coordinator round trip only when a previously authorized, capacity-backed permit is installed at the ingress. Coordinator failover does not cancel that permit by itself. The recovery procedures below define the additional fencing and observation requirements for safe reuse of its reserved capacity.</t>
 </section>
-<section><name>Research Implementation and Validation</name>
-<t>The reference implementation separates path selection, topology freshness, transition admission, local repair, recovery journaling, and retirement evidence into independently testable models. The test suite explores event orderings, replay, interrupted journal updates, delayed permit delivery, ingress restart, and competing capacity requests. The validation section identifies the bounded assumptions and observed results of these tests.</t>
+<section><name>Reference Implementation and Validation</name>
+<t>The PRP reference implementation separates path selection, topology freshness, transition admission, local repair, recovery journaling, and retirement evidence into independently testable models. The test suite explores event orderings, replay, interrupted journal updates, delayed permit delivery, ingress restart, and competing capacity requests. The validation section identifies the bounded assumptions and observed results of these tests.</t>
 <t>Interoperability requires additional specification and testing of adjacency and routing exchanges, independent implementations, transport security, forwarding installation, and durable authority services. These are engineering requirements of the full routing architecture, distinct from the safety properties established by the bounded reference models.</t>
 </section>
 <section><name>Terminology and Requirement Language</name>
@@ -220,6 +220,6 @@ aa4d5b83d026804b481d118008
 <reference anchor="RFC5063"><front><title>Extensions to GMPLS Resource Reservation Protocol (RSVP) Graceful Restart</title><author initials="A." surname="Satyanarayana" role="editor"/><author initials="R." surname="Rahman" role="editor"/><date year="2007" month="October"/></front><seriesInfo name="RFC" value="5063"/><seriesInfo name="DOI" value="10.17487/RFC5063"/></reference>
 <reference anchor="RFC5495"><front><title>Description of the Resource Reservation Protocol - Traffic-Engineered (RSVP-TE) Graceful Restart Procedures</title><author initials="D." surname="Li"/><author initials="J." surname="Gao"/><author initials="A." surname="Satyanarayana"/><author initials="S." surname="Bardalai"/><date year="2009" month="March"/></front><seriesInfo name="RFC" value="5495"/><seriesInfo name="DOI" value="10.17487/RFC5495"/></reference>
 </references>
-<section><name>Project Resources</name><t>The research source and supporting documents are maintained in the <eref target="https://github.com/bariskapiyoldas/peaceful-routing-protocol">PRP repository</eref>.</t></section>
+<section><name>Project Resources</name><t>The protocol source and supporting documents are maintained in the <eref target="https://github.com/bariskapiyoldas/peaceful-routing-protocol">PRP repository</eref>.</t></section>
 </back>
 </rfc>
