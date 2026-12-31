@@ -83,6 +83,13 @@ def counter(name, what):
 def parse_interface(config, default_key=""):
     """Validate the per-link configuration before opening sockets."""
     name = config["name"]
+    if config.get("external", "") not in ("", "customer", "peer", "provider"):
+        raise SystemExit(f"{name}: external must be customer, peer, or provider")
+    if not config.get("bandwidth_mbps", 1000) >= 0.001:
+        raise SystemExit(f"{name}: bandwidth_mbps must be at least 0.001")
+    delay = config.get("delay_us", 0)
+    if type(delay) is not int or not 0 <= delay < 2**32:
+        raise SystemExit(f"{name}: delay_us must be an integer of microseconds")
     link = Interface(
         name=name,
         key=bytes.fromhex(config.get("key", default_key)),
@@ -103,6 +110,11 @@ def parse_interface(config, default_key=""):
         if type(window) is not int or window < 1:
             raise SystemExit(f"{name}: sync_window must be a positive integer")
         link.sync_window = window
+    if "segment_rate" in config:
+        rate = config["segment_rate"]
+        if type(rate) is not int or rate < 0:
+            raise SystemExit(f"{name}: segment_rate must be zero or a positive integer")
+        link.segment_rate = rate
     return link
 
 
@@ -130,6 +142,7 @@ def main(path):
                     boot=boot, send=send, install=kernel.install,
                     packet_version=cfg.get("packet_version", 2),
                     load_metric=cfg.get("load_metric", False),
+                    local_delay=cfg.get("local_delay_ms", 0) / 1000,
                     signing_key=signing_key, directory=directory,
                     hello=cfg.get("hello_ms", 50) / 1000, dead=cfg.get("dead_ms", 200) / 1000,
                     min_metric_interval=cfg.get("min_metric_interval", 5.0))
