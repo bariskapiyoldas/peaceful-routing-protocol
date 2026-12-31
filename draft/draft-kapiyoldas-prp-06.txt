@@ -90,7 +90,7 @@ Table of Contents
    13. Implementation Status . . . . . . . . . . . . . . . . . . . .  11
    14. The Experiment  . . . . . . . . . . . . . . . . . . . . . . .  12
    15. Test Vectors  . . . . . . . . . . . . . . . . . . . . . . . .  12
-   16. Normative References  . . . . . . . . . . . . . . . . . . . .  12
+   16. Normative References  . . . . . . . . . . . . . . . . . . . .  13
    17. Informative References  . . . . . . . . . . . . . . . . . . .  13
    Acknowledgments . . . . . . . . . . . . . . . . . . . . . . . . .  14
    Author's Address  . . . . . . . . . . . . . . . . . . . . . . . .  14
@@ -583,10 +583,13 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
    PRP does not encrypt; topology is visible to an observer on a link.
    Replay state is kept in memory; the echoed session value prevents
    replayed packets from forming an adjacency after a restart.  An
-   implementation SHOULD rate limit signature verification and new
-   originations per neighbor, and bound the database to the directory's
-   routers.  The reference implementation bounds the database but does
-   not yet rate limit.
+   implementation SHOULD limit the rate of signature verifications per
+   neighbor and of new originations, and bound the database to the
+   directory's routers.  An LSP dropped by the limit is not
+   acknowledged, so the neighbor sends it again.  The reference
+   implementation allows 500 verifications per second with bursts of
+   1000 on each interface and bounds the database; it does not yet limit
+   originations.
 
 12.  IANA Considerations
 
@@ -598,6 +601,23 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
    Note to the RFC Editor: remove this section before publication.  See
    [RFC7942].
 
+
+
+
+
+
+
+
+
+
+
+
+
+Kapiyoldas                 Expires 4 July 2027                 [Page 11]
+
+Internet-Draft          Peaceful Routing Protocol          December 2026
+
+
    One implementation by the author, in Python, is available at
    https://github.com/bariskapiyoldas/peaceful-routing-protocol.  It
    implements this document for Linux, with tests on a simulated
@@ -608,15 +628,6 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
    measured FRR OSPF with BFD at 50 ms times 3 at 20 ms and 142 ms.
    These small-scale results do not show that PRP is faster in general.
    There is no independent implementation.
-
-
-
-
-
-Kapiyoldas                 Expires 4 July 2027                 [Page 11]
-
-Internet-Draft          Peaceful Routing Protocol          December 2026
-
 
 14.  The Experiment
 
@@ -656,6 +667,13 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
    1e60710865df54d6fafefad1d246a288c33308b2073ae9e00c6e436a28021b4a
    e77357f72023c510a610481a1903
 
+
+
+Kapiyoldas                 Expires 4 July 2027                 [Page 12]
+
+Internet-Draft          Peaceful Routing Protocol          December 2026
+
+
 16.  Normative References
 
    [RFC2104]  Krawczyk, H., Bellare, M., and R. Canetti, "HMAC: Keyed-
@@ -665,14 +683,6 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
    [RFC2119]  Bradner, S., "Key words for use in RFCs to Indicate
               Requirement Levels", RFC 2119, March 1997,
               <https://www.rfc-editor.org/rfc/rfc2119>.
-
-
-
-
-Kapiyoldas                 Expires 4 July 2027                 [Page 12]
-
-Internet-Draft          Peaceful Routing Protocol          December 2026
-
 
    [RFC8032]  Josefsson, S. and I. Liusvaara, "Edwards-Curve Digital
               Signature Algorithm (EdDSA)", RFC 8032, January 2017,
@@ -711,6 +721,15 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
               Guidelines", RFC 8085, March 2017,
               <https://www.rfc-editor.org/rfc/rfc8085>.
 
+
+
+
+
+Kapiyoldas                 Expires 4 July 2027                 [Page 13]
+
+Internet-Draft          Peaceful Routing Protocol          December 2026
+
+
    [RFC9234]  Azimov, A., Bogomazov, E., Bush, R., Patel, K., and K.
               Sriram, "Route Leak Prevention and Detection Using Roles
               in UPDATE and OPEN Messages", RFC 9234, May 2022,
@@ -720,15 +739,6 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
               Gao, L. and J. Rexford, "Stable Internet Routing Without
               Global Coordination", IEEE/ACM Transactions on Networking
               9(6), December 2001.
-
-
-
-
-
-Kapiyoldas                 Expires 4 July 2027                 [Page 13]
-
-Internet-Draft          Peaceful Routing Protocol          December 2026
-
 
    [I-D.kapiyoldas-prp-capacity]
               Kapıyoldaş, B., "PRP Capacity-Safe Path Transition and
@@ -748,16 +758,6 @@ Author's Address
    Barış Kapıyoldaş
    Independent
    Email: kapiyoldas.baris@gmail.com
-
-
-
-
-
-
-
-
-
-
 
 
 

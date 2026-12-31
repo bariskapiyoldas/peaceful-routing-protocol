@@ -6,7 +6,7 @@ import ipaddress
 import unittest
 
 from prpd.daemon import parse_interface
-from prpd.engine import Interface, Router
+from prpd.engine import VERIFY_BURST, Interface, Router
 from prpd import metrics, trust, wire
 from prpd.engine import Interface
 from prpd.sim import KEY, Network
@@ -312,6 +312,19 @@ class Limits(unittest.TestCase):
         self.assertEqual(len(self.routes(r, [entry(1), entry(2)])), 2)
         self.assertEqual(self.routes(r, [entry(1), entry(2), entry(3)], version=2), {})
         self.assertEqual(r.stats["over_limit"], 1)
+
+    def test_signature_checks_are_rate_limited_per_neighbor(self):
+        r, _ = self.router()
+        link = r.interfaces["n"]
+        forged = wire.pack_lsp(9, 1, 60, [], []) + bytes(trust.SIGNATURE)
+        for _ in range(VERIFY_BURST):
+            with self.assertRaisesRegex(ValueError, "unknown origin"):
+                r._on_lsp(link, forged, 1.0)
+        with self.assertRaisesRegex(ValueError, "rate"):
+            r._on_lsp(link, forged, 1.0)
+        with self.assertRaisesRegex(ValueError, "unknown origin"):
+            r._on_lsp(link, forged, 1.1)  # the bucket refills
+        self.assertEqual(r.stats["rate_limited"], 1)
 
     def test_route_origin_validation(self):
         r, _ = self.router([{"prefix": "10.2.0.0/16", "max_length": 24, "domain": 65002}])

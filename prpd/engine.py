@@ -13,6 +13,7 @@ from prpd import metrics, spf, trust, wire
 # origin class: local, learned from customer, peer, provider. Lower is preferred.
 LOCAL, CUSTOMER, PEER, PROVIDER = range(4)
 MAX_PATH = 32               # domains in an accepted path
+VERIFY_RATE, VERIFY_BURST = 500, 1000  # signature checks per second and at once, per interface
 RELATIONS = {"customer": CUSTOMER, "peer": PEER, "provider": PROVIDER}
 
 
@@ -49,6 +50,8 @@ class Interface:
     routes_acked: int = 0
     routes_seen: int = -1
     routes_sent_at: float = -1e9
+    verify_tokens: float = VERIFY_BURST
+    verify_at: float = 0.0
     sent_table: tuple = ()
 
 
@@ -89,7 +92,7 @@ class Router:
         self.spf_hold = 0.01
         self.last_spf = -1e9
         self.stats = {"rejected": 0, "spf": 0, "lfa_switch": 0,
-                      "over_limit": 0, "bad_origin": 0, "truncated": 0}
+                      "over_limit": 0, "bad_origin": 0, "truncated": 0, "rate_limited": 0}
 
     @staticmethod
     def _prefix(text):
@@ -309,6 +312,7 @@ class Router:
         have = self.lsdb.get(origin)
         # Verify before anything that would change state.
         if (seq > self.lsp_seq) if origin == self.id else (have is None or seq > have.seq):
+            self._take_verify_token(itf, now)
             self.directory.check(self.domain, origin, signed, signature, prefixes)
         if origin == self.id:
             self._send(itf, wire.ACK, wire.LSP_ID.pack(origin, seq))
@@ -331,6 +335,15 @@ class Router:
         else:
             self.unacked[(itf.name, origin)] = now
             self._send(itf, wire.LSP, self._lsp_bytes(origin, now))
+
+    def _take_verify_token(self, itf, now):
+        """Bound the signature checks one neighbor can cause. A dropped LSP is sent again."""
+        itf.verify_tokens = min(VERIFY_BURST, itf.verify_tokens + max(0.0, now - itf.verify_at) * VERIFY_RATE)
+        itf.verify_at = now
+        if itf.verify_tokens < 1:
+            self.stats["rate_limited"] += 1
+            raise ValueError("signature check rate exceeded")
+        itf.verify_tokens -= 1
 
     # ---- inter-domain ----------------------------------------------------
     def _export_table(self, itf):

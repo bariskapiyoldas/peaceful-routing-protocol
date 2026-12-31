@@ -14,6 +14,7 @@ The original laboratory working name was UTSR. The repository uses Peaceful Rout
 - CI now checks -06 and capacity -00 instead of -03.
 - Added the experimental routing core `prpd/`, its specification, tests and benchmarks.
 - Added per-interface `max_prefixes` configuration and validation for all rollover keys.
+- Signature verification is rate limited per interface.
 - The capacity companion covers transition and recovery within one domain.
 - Added state tables, drain methods, failure behavior, transport, key management, parameters, threat table and experiment criteria.
 - Added `src/prp_statemachine.py`, an exhaustive model of the state table with negative controls.
