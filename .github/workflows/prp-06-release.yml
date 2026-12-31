@@ -1,9 +1,9 @@
-name: PRP -05 Internet-Draft release checks
+name: PRP -06 Internet-Draft release checks
 on:
   push:
     paths:
-      - 'draft/draft-kapiyoldas-prp-05.xml'
-      - '.github/workflows/prp-05-release.yml'
+      - 'draft/draft-kapiyoldas-prp-06.xml'
+      - '.github/workflows/prp-06-release.yml'
   workflow_dispatch:
 jobs:
   validate:
@@ -22,10 +22,10 @@ jobs:
         run: |
           python - <<'PY'
           import xml.etree.ElementTree as ET
-          p='draft/draft-kapiyoldas-prp-05.xml'
+          p='draft/draft-kapiyoldas-prp-06.xml'
           r=ET.parse(p).getroot()
-          assert r.attrib['docName']=='draft-kapiyoldas-prp-05'
-          assert r.find('./front/seriesInfo').attrib['value']=='draft-kapiyoldas-prp-05'
+          assert r.attrib['docName']=='draft-kapiyoldas-prp-06'
+          assert r.find('./front/seriesInfo').attrib['value']=='draft-kapiyoldas-prp-06'
           assert r.find('./front/abstract/t') is not None
           assert r.find('./middle') is not None
           assert r.find('./back/references') is not None
@@ -37,18 +37,18 @@ jobs:
           PY
       - name: Render RFCXML to text and HTML
         run: |
-          mkdir -p release/prp-05
-          xml2rfc --text --no-network --out release/prp-05/draft-kapiyoldas-prp-05.txt draft/draft-kapiyoldas-prp-05.xml
-          xml2rfc --html --no-network --out release/prp-05/draft-kapiyoldas-prp-05.html draft/draft-kapiyoldas-prp-05.xml
+          mkdir -p release/prp-06
+          xml2rfc --text --no-network --out release/prp-06/draft-kapiyoldas-prp-06.txt draft/draft-kapiyoldas-prp-06.xml
+          xml2rfc --html --no-network --out release/prp-06/draft-kapiyoldas-prp-06.html draft/draft-kapiyoldas-prp-06.xml
       - name: Check submission nits
         run: |
           set -o pipefail
-          idnits --mode submission --fail-on errors --no-progress --no-color -o simple draft/draft-kapiyoldas-prp-05.xml 2>&1 | tee release/prp-05/idnits.log
+          idnits --mode submission --fail-on errors --no-progress --no-color -o simple draft/draft-kapiyoldas-prp-06.xml 2>&1 | tee release/prp-06/idnits.log
       - name: Upload release candidate
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: prp-05-submission-candidate
-          path: release/prp-05/
+          name: prp-06-submission-candidate
+          path: release/prp-06/
           if-no-files-found: warn
           retention-days: 30

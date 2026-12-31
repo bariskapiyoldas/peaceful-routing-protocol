@@ -1,0 +1,5 @@
+routers=  20 links=   40 router-1 degree= 3 compute_ms=     0.7
+routers=  50 links=  100 router-1 degree= 7 compute_ms=     2.3
+routers= 100 links=  200 router-1 degree= 4 compute_ms=     3.7
+routers= 200 links=  400 router-1 degree= 6 compute_ms=     8.4
+routers= 500 links= 1000 router-1 degree= 9 compute_ms=    29.9

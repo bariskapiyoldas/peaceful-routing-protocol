@@ -5,13 +5,24 @@
 
 The original laboratory working name was UTSR. The repository uses Peaceful Routing Protocol (PRP) throughout. Earlier results refer to the same experiments. The topology has 21 directed links, correcting the count of 18 in early notes.
 
+## draft-06 (unsubmitted), 2026-12-31
+
+- Split into the routing protocol draft (-06) and the capacity draft (capacity-00).
+- Version 2 packets: signed LSPs, prefix authorization, session echo, durable boot number, link key change.
+- Multicast group is now 239.21.3.89.
+- Added the experimental routing core `prpd/`, its specification, tests and benchmarks.
+- Narrowed the draft to capacity-safe transition and recovery in one domain.
+- Added state tables, drain methods, failure behavior, transport, key management, parameters, threat table and experiment criteria.
+- Added `src/prp_statemachine.py`, an exhaustive model of the state table with negative controls.
+- Fixed `prp_wire_v6`: two speakers could not start an adjacency; a rejected frame could reset a FULL adjacency.
+
 ## PRP -02 repository candidate (30 December 2026)
 
 Added [draft-kapiyoldas-prp-02.xml](draft/draft-kapiyoldas-prp-02.xml), defining candidate bounded capacity-safe transition phases, evidence-gated release, prearmed local repair, retry, epoch fencing, and conservative restart/recovery semantics. Updated the [active validation workflow](.github/workflows/ci.yml) to render and lint -02. [CI #193](https://github.com/bariskapiyoldas/peaceful-routing-protocol/actions/runs/52835754216) passed. The revision is a **repository candidate**, a published individual Internet-Draft revision, not an adopted working-group document or RFC.
 
 Reference modules added: [unreliable control channel](src/prp_control_channel.py), [bounded retransmission](src/prp_control_retry.py), [checkpoint recovery](src/prp_checkpoint.py), and [abstract write-ahead journal](src/prp_wal.py), with regression tests and limitations documented under [docs/](docs/). These models do not provide durable disk logging, authenticated independent forwarding evidence, leader fencing or a deployable interoperable wire protocol.
 
-Updated the landing README, [draft index](draft/README.md), [readiness gates](docs/prp-rfc-readiness.md), and [unified routing vision](docs/prp-unified-routing-vision.md) to distinguish current candidate work from historical lab versions.
+Updated the landing README, [draft index](draft/README.md), readiness gates (removed; see git history), and [unified routing vision](docs/prp-unified-routing-vision.md) to distinguish current candidate work from historical lab versions.
 
 ## Individual Internet-Draft publication
 
@@ -25,7 +36,7 @@ Added a capacity boundary example, clarified prior work and linked the packet ev
 
 The [H01–H10 verification plan](docs/v09-handover-test-plan.md) has progressed beyond design. The repository now contains model-level handover tests, file-backed ingress restart checks, abrupt subprocess exit tests, a durable coordinator intent journal with pre/post-replacement crash injection, evidence/admission reference models, and independent concurrent command processes using an advisory ingress lock. These are **precursor tests**; the complete multi-device split-brain and hardware-queue-drain campaign remains unexecuted.
 
-The H07 reconciliation tests now distinguish idempotent retransmission of an identical ingress report from a conflicting report. The working Informational Internet-Draft source includes applicability and evidence requirements; [RFC positioning notes](docs/rfc-positioning.md) identify overlap with existing PCEP/recovery-admission work and outstanding review questions.
+The H07 reconciliation tests now distinguish idempotent retransmission of an identical ingress report from a conflicting report. The working Informational Internet-Draft source includes applicability and evidence requirements; RFC positioning notes (removed; see git history) identify overlap with existing PCEP/recovery-admission work and outstanding review questions.
 
 GitHub Actions [validation #46](https://github.com/bariskapiyoldas/peaceful-routing-protocol/actions/runs/52771717663) and [Python regression #8](https://github.com/bariskapiyoldas/peaceful-routing-protocol/actions/runs/52771717527) both passed on commit `612d819` (30 December 2026). CI success does not establish a full H01–H10 acceptance result or IETF review.
 

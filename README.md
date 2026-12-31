@@ -1,55 +1,69 @@
 # Peaceful Routing Protocol (PRP)
 
-### A Unified, Multi-Metric Routing Protocol
+### An experimental routing protocol
 
 **Designed by Barış Kapıyoldaş**  
 Network Protocol Design & Development
 
-[**IETF Internet-Draft**](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/) · [**Reference Implementation**](src/)
+[**IETF Internet-Draft**](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/) · [**Reference Implementation**](prpd/)
 
 ---
 
 ## Overview
 
-**Peaceful Routing Protocol (PRP)** is a routing protocol under development that brings topology awareness, policy-driven routing, multi-metric path selection, and capacity-aware traffic transitions into a unified framework.
+**PRP** is an experimental routing protocol: signed link-state flooding and shortest-path trees inside a domain, path-vector routing with customer/peer/provider policy between domains, and delay, loss, bandwidth and load in the metric. It is a laboratory implementation, not for production, and it does not interoperate with OSPF, IS-IS or BGP.
 
-Conventional routing approaches typically emphasize different objectives: rapid intra-domain convergence, scalable inter-domain policy exchange, or traffic-engineered path control. PRP explores how these capabilities could coexist within a coherent routing architecture, with particular attention to predictable path selection and safe network-state changes.
+## Documents
 
-PRP defines a routing architecture and experimental protocol mechanisms; complete interoperable routing exchanges remain under development.
+| Internet-Draft source | Scope | Status |
+|---|---|---|
+| [draft-kapiyoldas-prp-06](draft/draft-kapiyoldas-prp-06.xml) | The routing protocol | Not submitted |
+| [draft-kapiyoldas-prp-capacity-00](draft/draft-kapiyoldas-prp-capacity-00.xml) | Optional capacity-safe path transition | Not submitted |
 
-## Design Principles
+The latest revision on the [IETF Datatracker](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/) on 31 December 2026 was -05, an individual draft with no IETF endorsement.
 
-- **Unified routing model** — A common architectural approach spanning intra-domain, inter-domain, and overlay routing scenarios.
-- **Multi-metric intelligence** — Path selection informed by bandwidth, latency, packet loss, utilization, MTU, stability, and routing policy.
-- **Capacity awareness** — Routing decisions account for available resources and the temporary impact of traffic migrations.
-- **Fast, controlled recovery** — Explore local protection and bounded recovery without compromising capacity safety.
-- **Deterministic decisions** — Explicit constraints and reproducible route-selection behavior.
-- **Resilient coordination** — Mechanisms for safe transitions during failures, restarts, and changes of control authority.
+## Run
 
-## Architectural Vision
+```sh
+pip install -r prpd/requirements.txt
+python3 -m unittest discover -s tests -t .
+python3 -m prpd.keygen                        # one signing key per router
+python3 -m prpd.daemon router.json            # Linux, CAP_NET_ADMIN
+python3 benchmarks/prpd_netns.py 8            # root, iproute2, nftables, FRR
+```
 
-PRP aims to make routing decisions that consider not only **which path is preferred**, but also **whether and when a transition to that path can occur safely**.
+`router.json`:
 
-## Protocol Development
+```json
+{"id": "21.3.19.89", "domain": 65000, "signing_key": "<hex>", "directory": "directory.json",
+ "state_file": "/var/lib/prpd/boot", "prefixes": ["10.0.1.0/24"],
+ "interfaces": [{"name": "eth0", "key": "<64 hex digits>", "bandwidth_mbps": 1000}]}
+```
 
-PRP development covers a unified routing model, bounded multi-metric optimization, capacity-safe traffic transitions, coordinated and local recovery, and resilient control-plane state.
+`directory.json`, identical on all routers:
 
-The repository contains protocol design documents, deterministic simulations, reference code, and validation tests. Live multi-vendor interoperability, complete wire-protocol specification, production forwarding integration, and real-network convergence performance remain open implementation and interoperability work.
+```json
+{"routers": {"21.3.19.89": {"keys": ["<public hex>"], "prefixes": ["10.0.1.0/24"], "border": false}}}
+```
 
-## IETF Publication
+## Measurements
 
-**Peaceful Routing Protocol (PRP): Unified Routing Architecture**  
-**Author:** Barış Kapıyoldaş  
-**Document:** `draft-kapiyoldas-prp-03`  
-**Status:** Individual Internet-Draft — posted 31 December 2026
+Longest packet loss at 200 probes/s, four routers in network namespaces on one VM, median of 8 runs:
 
-[Read the Internet-Draft on IETF Datatracker](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/)
+| Failure | PRP signed (hello 50, dead 150 ms) | FRR OSPF default | FRR OSPF + BFD 50 ms x 3 |
+|---|---|---|---|
+| Link loses carrier | 4 ms | 10 ms | 20 ms |
+| Silent packet drop | 115 ms | 32 s (1 run) | 142 ms |
 
+The OSPF figures come from an earlier session on the same setup ([raw](results/prpd-netns.txt), [signed PRP](results/prpd-netns-signed.txt)). On this small topology PRP and tuned OSPF are in the same range.
+
+Parts of the code and documents were written with the help of an AI system (Claude, by Anthropic).
 
 ## Project Resources
 
-- [Protocol specification (RFCXML)](draft/draft-kapiyoldas-prp-03.xml)
-- [Reference implementation](src/)
+- [Protocol specification (RFCXML)](draft/draft-kapiyoldas-prp-06.xml)
+- [Routing protocol implementation](prpd/)
+- [Capacity-transition models and earlier experiments](src/)
 - [Technical documentation](docs/)
 - [Validation and tests](tests/)
 - [Protocol readiness and open issues](draft/protocol-readiness-matrix.md)

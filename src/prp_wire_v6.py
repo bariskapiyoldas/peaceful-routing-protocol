@@ -72,6 +72,7 @@ class NeighborSession:
     incarnation: int = -1
     sequence: int = -1
     last_seen: int = -1
+    summarized: bool = False
 
     def receive(self, packet, now):
         if not isinstance(now, int) or now < 0 or now < self.last_seen:
@@ -79,27 +80,35 @@ class NeighborSession:
         incarnation, seq, kind, body = decode(self.key, packet, self.area, self.peer, self.local)
         if incarnation < self.incarnation or (incarnation == self.incarnation and seq <= self.sequence):
             raise ValueError("stale or replayed frame")
-        if incarnation > self.incarnation:
-            self.state = DOWN
-        # Do not accept data before authenticated HELLO and database synchronization.
-        if self.state == DOWN and kind != HELLO:
-            raise ValueError("HELLO required")
-        if self.state == INIT and kind != SUMMARY:
-            raise ValueError("database summary required")
-        if self.state == SYNC and kind not in (ACK, SUMMARY, REQUEST, UPDATE):
-            raise ValueError("synchronization incomplete")
-        if self.state == DOWN:
+        # Work on copies: a rejected frame must not change the adjacency.
+        restarted = incarnation > self.incarnation
+        state = DOWN if restarted else self.state
+        summarized = False if restarted else self.summarized
+        if kind == HELLO:
+            # A HELLO that does not list us is one-way (INIT). It is accepted,
+            # otherwise two honest speakers could never start an adjacency.
             if body.get("sees") != self.local:
-                raise ValueError("bidirectional HELLO required")
-            self.state = INIT
-        elif self.state == INIT:
-            if not isinstance(body.get("generation"), int) or body["generation"] < 0:
+                state, summarized = INIT, False
+            elif state in (DOWN, INIT):
+                state = SYNC
+        elif state == DOWN:
+            raise ValueError("HELLO required")
+        elif state == INIT:
+            raise ValueError("bidirectional HELLO required")
+        elif kind == SUMMARY:
+            generation = body.get("generation")
+            if type(generation) is not int or generation < 0:
                 raise ValueError("invalid database generation")
-            self.state = SYNC
-        elif self.state == SYNC and kind == ACK:
+            summarized = True
+        elif state == SYNC and kind == ACK:
+            if not summarized:
+                raise ValueError("database summary required")
             if body.get("synchronized") is not True:
                 raise ValueError("synchronization not confirmed")
-            self.state = FULL
+            state = FULL
+        elif state == SYNC and kind == WITHDRAW:
+            raise ValueError("synchronization incomplete")
+        self.state, self.summarized = state, summarized
         self.incarnation, self.sequence, self.last_seen = incarnation, seq, now
         return self.state
 
@@ -107,6 +116,6 @@ class NeighborSession:
         if not isinstance(now, int) or not isinstance(dead_interval, int) or dead_interval <= 0:
             raise ValueError("invalid timer")
         if self.last_seen >= 0 and now - self.last_seen >= dead_interval:
-            self.state = DOWN
+            self.state, self.summarized = DOWN, False
             return True
         return False
