@@ -1,0 +1,41 @@
+name: Consolidate PRP branches
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/prp-branch-cleanup.yml']
+permissions:
+  contents: write
+jobs:
+  consolidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Archive divergent tips and retire only unchanged branches
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "eebaa472925d466847a06a29ec7ca6f0f0010b3f"
+          leases=()
+          refs=()
+          while read -r branch tip; do
+            test "$(git rev-parse "refs/remotes/origin/$branch")" = "$tip"
+            if ! git merge-base --is-ancestor "$tip" HEAD; then
+              refs+=("$tip:refs/tags/archive/$branch")
+            fi
+            leases+=("--force-with-lease=refs/heads/$branch:$tip")
+            refs+=(":refs/heads/$branch")
+          done <<'BRANCHES'
+          experiment/retirement-retry-53b6246 0899b3d70cdb99e5012721bacf90fdba052c7e8a
+          feature/prp-interdomain-routing 3b40fcfde884a95c51d37b0d8a06afdcdd963e1e
+          prp-06-text 20f7ae6e6af0bb2aa35b08988e2548b4f11906fe
+          prp-06 178b6d8792b79564fcd0a2425157c59d57ece2de
+          prp-07-final 0762e34b54e16d9025bf777719b79a393aec6c94
+          prp-07 f4e54a8bf53ae2dc69dde5fe49409c27c079e3e5
+          research/v09-coordinator-handover 5675e1145df1b2a9e31aef442a3f256bcb3b0423
+          test/v09-recovery-validation 32069be67aca76a7c2bc790e0282036fb6776bd5
+          BRANCHES
+          git push --atomic "${leases[@]}" origin "${refs[@]}"
+          git ls-remote --heads origin
