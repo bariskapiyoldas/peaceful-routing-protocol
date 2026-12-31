@@ -47,9 +47,21 @@ python3 benchmarks/prpd_netns.py 8            # root, iproute2, nftables, FRR
  "route_origins": [{"prefix": "10.2.0.0/16", "max_length": 24, "domain": 65002}]}
 ```
 
+### Border links
+
+Set `external` to `customer`, `peer` or `provider` on each border interface. For example, the following interface accepts at most 500 prefixes per snapshot.
+
+```json
+{"name": "eth1", "key": "<64 hex digits>", "external": "peer", "max_prefixes": 500}
+```
+
+The default limit is 1000. Use a positive integer. An over-limit snapshot withdraws all routes learned from that neighbor. A newer snapshot within the limit can restore them. The 65000-octet message body limit still applies. The primary key and each additional key in `accept_keys` must contain at least 32 octets.
+
+The optional `route_origins` list checks the final domain and maximum prefix length for covered routes. Unlisted address space remains eligible. Intermediate domains are not authenticated by this check.
+
 ## Measurements
 
-Longest packet loss at 200 probes/s, four routers in network namespaces on one VM, median of 8 runs:
+Longest packet loss at 200 probes/s, four routers in network namespaces on one VM, median of 8 runs except where noted.
 
 | Failure | PRP signed (hello 50, dead 150 ms) | FRR OSPF default | FRR OSPF + BFD 50 ms x 3 |
 |---|---|---|---|
