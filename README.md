@@ -1,98 +1,68 @@
 # Peaceful Routing Protocol (PRP)
 
-### An experimental routing protocol
+**An experimental, multi-metric IPv4 routing protocol**  
+Designed by **Barış Kapıyoldaş**
 
-**Designed by Barış Kapıyoldaş**  
-Network Protocol Design & Development
+[Internet-Draft](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/) · [Reference implementation](prpd/) · [Laboratory guide](docs/prpd-lab.md) · [Test suite](tests/)
 
-[**IETF Internet-Draft**](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/) · [**Reference Implementation**](prpd/)
+## Protocol overview
 
----
+The Peaceful Routing Protocol (PRP) combines link-state routing within a domain with policy-based path-vector routing between domains. Routers in the same domain build a common topology database from signed advertisements. Each router uses that database to compute separate forwarding paths for three traffic classes.
 
-## Overview
+A low-delay link and a higher-capacity link can therefore serve different traffic between the same endpoints. Border routers control which prefixes cross domain boundaries and which external paths are eligible for selection.
 
-**PRP** is an experimental routing protocol: signed link-state flooding and shortest-path trees inside a domain, path-vector routing with customer/peer/provider policy between domains, and delay, loss, bandwidth and load in the metric. It is a laboratory implementation, not for production, and it does not interoperate with OSPF, IS-IS or BGP.
+## Routing within a domain
 
-## Documents
+PRP operates over UDP on point-to-point IPv4 links. Each interface has one neighbor. HELLO messages establish bidirectional reachability, confirm the current session and check that both routers use the same metric profile.
 
-| Internet-Draft source | Scope | Status |
-|---|---|---|
-| [draft-kapiyoldas-prp-07](draft/draft-kapiyoldas-prp-07.xml) | The routing protocol, next revision | Not submitted |
-| [draft-kapiyoldas-prp-06](draft/draft-kapiyoldas-prp-06.xml) | The routing protocol | Published individual Internet-Draft |
-| [draft-kapiyoldas-prp-capacity-00](draft/draft-kapiyoldas-prp-capacity-00.xml) | Optional capacity-safe path transition | Not submitted |
+Routers flood link-state packets (LSPs) containing their links, measured attributes and reachable prefixes. A link enters the routing graph only when both endpoints advertise it. Each direction retains its own cost.
 
-The latest revision on the [IETF Datatracker](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/) on 31 December 2026 was -06, an individual draft with no IETF endorsement.
+| Traffic class | Path selection | Linux reference mapping |
+| --- | --- | --- |
+| Balanced | Weighs delay, bandwidth and packet loss | Main routing table |
+| Latency | Gives delay and loss greater weight relative to bandwidth | Table 101 |
+| Bulk | Favors configured bandwidth and low loss, with no delay term | Table 102 |
 
-## Run
+Each router runs Dijkstra’s algorithm for each class and retains equal-cost next hops. When a link fails, the router can switch to a precomputed loop-free alternate before the next shortest-path calculation. Transient loops remain possible while routers converge.
 
-```sh
-pip install -r prpd/requirements.txt
-python3 -m unittest discover -s tests -t .
-python3 -m prpd.keygen                        # one signing key per router
-python3 -m prpd.daemon router.json            # Linux, CAP_NET_ADMIN
-python3 benchmarks/prpd_netns.py 8            # root, iproute2, nftables, FRR
-```
+**Load-sensitive routing is disabled by default.** Moving traffic changes measured utilization and can repeatedly reverse the preferred path. When enabled, PRP delays reductions in the advertised load level to slow these changes.
 
-`router.json`:
+## Routing between domains
 
-```json
-{"id": "21.3.19.89", "domain": 65000, "signing_key": "<hex>", "directory": "directory.json",
- "state_file": "/var/lib/prpd/boot", "prefixes": ["10.0.1.0/24"],
- "interfaces": [{"name": "eth0", "key": "<64 hex digits>", "bandwidth_mbps": 1000}]}
-```
+Border routers exchange prefix snapshots with ordered domain paths. A newer snapshot replaces the previous one. Omitting a prefix withdraws it. A router rejects paths that contain its own domain or do not start with the sending domain.
 
-`directory.json`, identical on all routers (`route_origins` is optional and limits which domain may originate a prefix):
+| Route source | Preference | Eligible export destinations |
+| --- | --- | --- |
+| Local | 1 | Customers, peers and providers |
+| Customer | 2 | Customers, peers and providers |
+| Peer | 3 | Customers |
+| Provider | 4 | Customers |
 
-```json
-{"routers": {"21.3.19.89": {"keys": ["<public hex>"], "prefixes": ["10.0.1.0/24"], "border": false}},
- "route_origins": [{"prefix": "10.2.0.0/16", "max_length": 24, "domain": 65002}]}
-```
+Lower preference numbers win. For otherwise eligible routes, selection proceeds by domain path length, internal distance plus prefix metric, then originating router ID. Export policy uses the balanced class and excludes destinations already present in the domain path.
 
-### Border links
+## Packet exchange and trust
 
-Set `external` to `customer`, `peer` or `provider` on each border interface. For example, the following interface accepts at most 500 prefixes per snapshot.
+| Mechanism | Function |
+| --- | --- |
+| HELLO | Neighbor discovery, session confirmation and link measurement |
+| LSP / ACK | Signed topology distribution and acknowledgment |
+| ROUTES / ROUTES_ACK | External route exchange and acknowledgment |
+| SEGMENT | Transfer of large LSP and ROUTES bodies in packet version 3 |
 
-```json
-{"name": "eth1", "key": "<64 hex digits>", "external": "peer", "max_prefixes": 500}
-```
+Every packet carries a link authentication tag derived from HMAC-SHA-256. An Ed25519 signature identifies the originator of each LSP. A shared directory lists authorized keys, local prefixes and border routers. Optional route-origin rules check covered external prefixes against the final domain in the path. They provide no assurance about intermediate domains. PRP does not encrypt control traffic.
 
-The default limit is 1000. Use a positive integer. An over-limit snapshot withdraws all routes learned from that neighbor. A newer snapshot within the limit can restore them. The 65000-octet message body limit still applies. The primary key and each additional key in `accept_keys` must contain at least 32 octets.
+## Specification and scope
 
-The optional `route_origins` list checks the final domain and maximum prefix length for covered routes. Unlisted address space remains eligible. Intermediate domains are not authenticated by this check.
+PRP is documented in an individual Internet-Draft. It is an experimental protocol for controlled networks and has no IETF endorsement. It does not interoperate with OSPF, IS-IS or BGP.
 
-Two options are off by default: `"packet_version": 3` segments messages larger than 1100 octets (set it at both ends of a link), and `"load_metric": true` adds link load to the cost. The load option can make routes oscillate; damping slows this but does not remove it.
+- [Routing protocol, revision 07](draft/draft-kapiyoldas-prp-07.txt) · [RFCXML](draft/draft-kapiyoldas-prp-07.xml)
+- [Draft history and companion documents](draft/README.md)
+- [Implementation status and open issues](draft/protocol-readiness-matrix.md)
 
-## Measurements
+Document revisions and packet versions are independent. Revision 07 describes the default packet version 2 and optional version 3. Both ends of a link must use the same packet version.
 
-Longest packet loss at 200 probes/s, four routers in network namespaces on one VM, median of 8 runs except where noted.
+The current implementation supports IPv4. IPv6, area hierarchy, database transfer pacing, coordinated microloop prevention and independent interoperability testing remain open. The optional [capacity-safe transition procedure](draft/draft-kapiyoldas-prp-capacity-00.xml) is a separate experiment.
 
-| Failure | PRP signed (hello 50, dead 150 ms) | FRR OSPF default | FRR OSPF + BFD 50 ms x 3 |
-|---|---|---|---|
-| Link loses carrier | 4 ms | 10 ms | 20 ms |
-| Silent packet drop | 115 ms | 32 s (1 run) | 142 ms |
+## Implementation and validation
 
-The OSPF figures come from an earlier session on the same setup ([raw](results/prpd-netns.txt), [signed PRP](results/prpd-netns-signed.txt)). On this small topology PRP and tuned OSPF are in the same range.
-
-Parts of the code and documents were written with the help of an AI system (Claude, by Anthropic).
-
-Larger runs with the -07 code, on the same two-core machine:
-
-| Experiment | Result | Raw |
-|---|---|---|
-| 50 real routers, namespaces | routes correct 2.5 s after start; 0.4 to 3.3 s after a link failure | [netns](results/prpd-netns-scale.txt) |
-| 100 simulated routers, 2% loss | no lasting loops or unreachable pairs after silent failures | [sim](results/prpd-sim-scale.txt) |
-| 6000 prefixes, 3 routers, 5% loss | all installed two hops away within a second | [segments](results/prpd-netns-segments.txt) |
-
-## Project Resources
-
-- [Protocol specification (RFCXML)](draft/draft-kapiyoldas-prp-07.xml)
-- [Routing protocol implementation](prpd/)
-- [Capacity-transition models and earlier experiments](src/)
-- [Technical documentation](docs/)
-- [Validation and tests](tests/)
-- [Protocol readiness and open issues](draft/protocol-readiness-matrix.md)
-
----
-
-**Peaceful Routing Protocol (PRP)**  
-*Designed by Barış Kapıyoldaş*
+The [Python routing daemon](prpd/) installs routes on Linux. The [laboratory guide](docs/prpd-lab.md) covers configuration, test commands and measurements. The [benchmarks](benchmarks/) and [recorded results](results/) document the conditions of each experiment.
