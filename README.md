@@ -28,10 +28,6 @@ PRP is currently an **experimental research architecture**, not a deployed routi
 
 ## Architectural Vision
 
-![PRP unified routing architecture — network inputs, control plane, and routing outcomes](docs/prp-architecture.svg)
-
-[Open full-resolution architecture diagram](docs/prp-architecture.svg)
-
 PRP aims to make routing decisions that consider not only **which path is preferred**, but also **whether and when a transition to that path can occur safely**.
 
 ## Research Scope
