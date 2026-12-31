@@ -64,8 +64,12 @@ PRP is documented in an individual Internet-Draft. It is an experimental protoco
 
 Document revisions and packet versions are independent. Revisions 07 and 08 describe the default packet version 2 and optional version 3. Both ends of a link must use the same packet version.
 
-The current implementation supports IPv4. IPv6, area hierarchy, per-segment pacing, coordinated microloop prevention and independent interoperability testing remain open. The optional [capacity-safe transition procedure](draft/draft-kapiyoldas-prp-capacity-00.xml) is a separate experiment.
+The current implementation supports IPv4. IPv6, area hierarchy, congestion control, complete microloop prevention and independent interoperability testing remain open. The optional [capacity-safe transition procedure](draft/draft-kapiyoldas-prp-capacity-00.xml) is a separate experiment.
 
 ## Implementation and validation
 
 The [Python routing daemon](prpd/) installs routes on Linux. The [laboratory guide](docs/prpd-lab.md) covers configuration, test commands and measurements. The [benchmarks](benchmarks/) and [recorded results](results/) document the conditions of each experiment.
+
+## License
+
+The source code and other repository files are licensed under the [Apache License 2.0](LICENSE), except for the Internet-Drafts in [draft/](draft/) (the `draft-kapiyoldas-*` files). Those are subject to [BCP 78 and the IETF Trust's Legal Provisions](https://trustee.ietf.org/license-info), as stated in each document.

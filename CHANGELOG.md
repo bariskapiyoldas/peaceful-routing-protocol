@@ -6,6 +6,8 @@ The original laboratory working name was UTSR. The repository uses Peaceful Rout
 
 ## draft-08 (working copy), 2026-12-31
 
+- Licensed the code under Apache License 2.0.
+- Added peer-restart and late-segment tests and recorded the remaining transport limitations.
 - Fixed: on a link that reorders packets, segmented messages of a few hundred prefixes or more might never arrive. SEGMENT packets now have a bounded receive window; the wire format is unchanged.
 - Boot-state rules, and answers to the [transport and replay review](draft/prp-08-normative-review.md).
 - Fixed: an external route with a 255-domain path, signed by a faulty or compromised border router, stopped other border routers; prefixes with host bits set reached the forwarding table.

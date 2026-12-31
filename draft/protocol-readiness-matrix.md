@@ -6,7 +6,8 @@ Updated 2026-12-31. [PRP -07](https://datatracker.ietf.org/doc/draft-kapiyoldas-
 |---|---|---|
 | Specification | Packet formats, procedures, metrics, test vectors | A reader other than the author implementing from the text |
 | Origin authentication | Ed25519 per LSP, prefix authorization | Directory distribution, rate limits, path validation between domains |
-| Replay and keys | Session echo, durable boot number, link key change | Review by a security reviewer |
+| Replay and keys | Session echo, durable boot number, link key change, segment receive window | Review by a security reviewer |
+| Transport of large messages | Segmentation, reordering window (simulated to 5 ms of jitter), limit of 8 incomplete messages per interface | Congestion control; fairness (the segment queue is first in, first out, with no priority among messages); measurement on real reordering links |
 | Scale | Computation to 500 routers, protocol runs to 100 | Areas, summarization, large inter-domain tables, receiver flow control |
 | Initial synchronization | Per-interface acknowledgment window, default 8 origins | Segment pacing and physical link measurements |
 | IPv6 | None | Addressing and dual stack |

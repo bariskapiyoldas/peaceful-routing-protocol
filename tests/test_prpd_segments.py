@@ -3,6 +3,7 @@ import heapq
 import unittest
 
 from prpd import segments, wire
+from prpd.engine import SEGMENT_WINDOW
 from prpd.sim import Network
 
 
@@ -95,6 +96,45 @@ class Segmentation(unittest.TestCase):
         for p in old:
             b.receive("to1", p, "a", 0.8)
         self.assertFalse(b.assembly["to1"].pending)
+
+    def test_segments_from_before_a_neighbor_restart_are_refused(self):
+        n = Network()
+        n.router(1, 1, "10.0.0.0/8")
+        n.router(2)
+        n.link(1, 2)
+        n.start(packet_version=3, boot=1)
+        n.run(0.5)
+        old = []
+        n.routers[1].send_raw = lambda name, p: old.append(p)
+        n.routers[1].prefixes = [(0x0a000000 + i * 256, 24) for i in range(600)]
+        n.routers[1].originate(n.now)
+        kept = n.routers[2]
+        n.start(packet_version=3, boot=2)  # router 1 restarts with a higher boot number
+        restarted, n.routers[2] = n.routers[1], kept  # router 2 keeps running
+        n.run(1)
+        b = n.routers[2]
+        self.assertGreater(restarted.interfaces["to2"].tx_seq, 2 << 32)
+        self.assertEqual(b.interfaces["to1"].state, "FULL")
+        rejected = b.stats["rejected"]
+        for p in old:
+            b.receive("to1", p, "a", n.now)
+        self.assertEqual(b.stats["rejected"], rejected + len(old))
+        self.assertFalse(b.assembly["to1"].pending)
+
+    def test_a_segment_delayed_beyond_the_window_is_refused(self):
+        a, b, sent, _ = self.pair()
+        a.prefixes = [(0x0a000000 + i * 256, 24) for i in range(600)]
+        a.originate(0.5)
+        late = sent[0]
+        sent.clear()
+        a.interfaces["to2"].tx_seq += SEGMENT_WINDOW
+        a.unacked.clear()
+        a.originate(0.6)
+        for p in sent:
+            b.receive("to1", p, "a", 0.61)
+        rejected = b.stats["rejected"]
+        b.receive("to1", late, "a", 0.62)
+        self.assertEqual(b.stats["rejected"], rejected + 1)
 
     def test_a_link_that_reorders_still_delivers_large_messages(self):
         n = Network()
