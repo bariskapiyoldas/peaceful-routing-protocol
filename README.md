@@ -18,6 +18,7 @@
 | Recovery records | [Wire profile and fixtures](docs/prp-recovery-wire.md) · [Python codec](src/prp_recovery_wire.py) | Partial protocol, two compatible codecs, external trust and transport required |
 | Authenticated recovery delivery | [Collector](src/prp_recovery_delivery.py) · [192 schedules](benchmarks/prp_recovery_delivery.py) | No transport or durable barrier allocator; external forwarding observations required |
 | Topology freshness | [Challenge and bounded-clock model](docs/prp-topology-freshness.md) · [875 cases](benchmarks/prp_freshness.py) | Authenticated origin, direct circuit and clock assurance are external; no FIB work |
+| Exact multi-metric selection | [Algorithm and proof](docs/prp-exact-selection.md) · [Deterministic comparison](benchmarks/prp_exact_selection.py) | Work limit, specific objective, no forwarding installation |
 | Release validation | [Observation contract](src/prp_release.py) · [tests](tests/test_prp_release.py) | Trusted identities and stable observation interval assumed |
 | Partition and competing demand | [840 event orders](benchmarks/prp_partition.py) · [controls](tests/test_prp_partition.py) | One transient indication, one competing request, trusted observations after healing |
 | Ingress reboot | [Deterministic grid](benchmarks/prp_recovery_grid.py) · [restart tests](tests/test_prp_ingress_recovery.py) | Local floor survives or ingress isolates. Rearming needs external confirmation. |

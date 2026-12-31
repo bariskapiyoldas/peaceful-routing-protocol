@@ -7,7 +7,7 @@ from dataclasses import dataclass
 
 from src.prp_linkstate import LSA
 from src.prp_multimetric import Link, Profile
-from src.prp_topology import select_topology_path
+from src.prp_exact_selection import SearchLimits, select_exact
 
 MAX_UINT = (1 << 64) - 1
 
@@ -232,9 +232,11 @@ class LeasedDatabase:
                 (edge[0] != self.router or edge[1] in live) and
                 (edge[1] != self.router or edge[0] in live)}
 
-    def select(self, target, demand_kbps, packet_octets, adjacencies, *, profile=Profile()):
+    def select(self, target, demand_kbps, packet_octets, adjacencies, *, profile=Profile(),
+               limits=SearchLimits()):
         # Metric freshness was evaluated with the error bound, not receipt age.
         require(profile.max_measurement_age_rounds is None,
                 "use explicit bounded-clock metric age for this profile")
-        return select_topology_path(self.topology(adjacencies), self.router, target,
-                                    demand_kbps, packet_octets, profile=profile)
+        return select_exact(self.topology(adjacencies), self.router, target,
+                            demand_kbps, packet_octets, profile=profile,
+                            limits=limits).evaluation

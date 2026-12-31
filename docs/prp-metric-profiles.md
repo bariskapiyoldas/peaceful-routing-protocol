@@ -41,3 +41,7 @@ The prototype now supports optional fail-closed measurement age checking via `Pr
 - **Balanced:** configurable profile; not a universal objective.
 
 Future research must test route oscillation, link failures, stale metrics, parallel links, shared-risk groups, policy loops, per-traffic-class RIBs and safe multi-ingress transitions.
+
+## Exact bounded search
+
+The [exact selector](prp-exact-selection.md) reduces Profile 0 to bottleneck thresholds and two hop-bounded additive searches per threshold, preserving feasibility, policy and deterministic ties. It is integrated into the bounded freshness profile. The historical exhaustive discovery model remains an independent comparison oracle. Search exhaustion returns no proven optimum and never releases a reservation.
