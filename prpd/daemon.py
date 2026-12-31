@@ -93,7 +93,8 @@ def main(path):
     if any(len(i.key) < 32 for i in interfaces):
         raise SystemExit("every interface needs a key of at least 32 octets")
     with open(cfg["directory"]) as f:
-        directory = trust.Directory(json.load(f)["routers"])
+        data = json.load(f)
+        directory = trust.Directory(data["routers"], data.get("route_origins", ()))
     signing_key = trust.private_key(bytes.fromhex(cfg["signing_key"]))
     boot = trust.next_boot(cfg.get("state_file", f"{path}.boot"), time.time())
     sockets = {i.name: open_socket(i.name) for i in interfaces}

@@ -32,13 +32,27 @@ def private_key(seed):
 class Directory:
     """Who may originate what. Provisioned by the operator, identical on all routers."""
 
-    def __init__(self, routers):
+    def __init__(self, routers, route_origins=()):
         self.entries = {}
+        self.origins = []
+        for o in route_origins:
+            net = ipaddress.ip_network(o["prefix"])
+            self.origins.append((net, int(o.get("max_length", net.prefixlen)), int(o["domain"])))
         for rid, e in routers.items():
             self.entries[router_id(rid)] = (
                 tuple(Ed25519PublicKey.from_public_bytes(bytes.fromhex(k)) for k in e["keys"]),
                 tuple(ipaddress.ip_network(p) for p in e.get("prefixes", ())),
                 bool(e.get("border", False)))
+
+    def route_allowed(self, net, plen, origin_domain):
+        """Origin validation as in RFC 6811: a covered route needs a matching entry."""
+        covered = False
+        for allowed, max_length, domain in self.origins:
+            if plen >= allowed.prefixlen and ipaddress.ip_network((net, plen)).subnet_of(allowed):
+                covered = True
+                if domain == origin_domain and plen <= max_length:
+                    return True
+        return not covered
 
     def check(self, domain, origin, body, signature, prefixes):
         """Raise ValueError unless origin signed body and may claim these prefixes."""

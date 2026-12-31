@@ -10,6 +10,9 @@ The original laboratory working name was UTSR. The repository uses Peaceful Rout
 - Split into the routing protocol draft (-06) and the capacity draft (capacity-00).
 - Version 2 packets: signed LSPs, prefix authorization, session echo, durable boot number, link key change.
 - Multicast group is now 239.21.3.89.
+- Fixed: a neighbor domain sending a very large table stopped the daemon.
+- Route origin validation, per-neighbor prefix limit, path length and host-bit checks.
+- CI now checks -06 and capacity -00 instead of -03.
 - Added the experimental routing core `prpd/`, its specification, tests and benchmarks.
 - Narrowed the draft to capacity-safe transition and recovery in one domain.
 - Added state tables, drain methods, failure behavior, transport, key management, parameters, threat table and experiment criteria.

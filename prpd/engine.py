@@ -12,6 +12,7 @@ from prpd import metrics, spf, trust, wire
 
 # origin class: local, learned from customer, peer, provider. Lower is preferred.
 LOCAL, CUSTOMER, PEER, PROVIDER = range(4)
+MAX_PATH = 32               # domains in an accepted path
 RELATIONS = {"customer": CUSTOMER, "peer": PEER, "provider": PROVIDER}
 
 
@@ -23,6 +24,7 @@ class Interface:
     external: str = ""          # "", "customer", "peer" or "provider"
     delay_us: int = 0           # nonzero overrides measurement
     accept_keys: tuple = ()     # further link keys accepted during a key change
+    max_prefixes: int = 1000    # a border neighbor sending more has all its routes ignored
     # state
     up: bool = True
     neighbor: int = 0
@@ -86,7 +88,8 @@ class Router:
         self.spf_at = None
         self.spf_hold = 0.01
         self.last_spf = -1e9
-        self.stats = {"rejected": 0, "spf": 0, "lfa_switch": 0}
+        self.stats = {"rejected": 0, "spf": 0, "lfa_switch": 0,
+                      "over_limit": 0, "bad_origin": 0, "truncated": 0}
 
     @staticmethod
     def _prefix(text):
@@ -157,6 +160,7 @@ class Router:
         entries = [(net, plen, 0, LOCAL, ()) for net, plen in self.prefixes]
         entries += [(net, plen, 0, cls, path) for (net, plen), (cls, path, _) in
                     sorted(self._best_external().items())]
+        entries = self._fit(entries, wire.LSP_HEAD.size + wire.LINK.size * len(links) + trust.SIGNATURE)
         self.lsp_seq += 1
         body = wire.pack_lsp(self.id, self.lsp_seq, self.lifetime, links, entries)
         raw = trust.sign(self.signing_key, self.domain, body)
@@ -164,6 +168,15 @@ class Router:
         self.refresh_at = now + self.lifetime / 3
         self._flood(self.id, now)
         self._schedule(now)
+
+    def _fit(self, entries, used):
+        """Keep what fits in one message. Local prefixes come first in entries."""
+        for count, entry in enumerate(entries):
+            used += wire.PREFIX.size + wire.U32.size * len(entry[4])
+            if used > wire.MAX:
+                self.stats["truncated"] += len(entries) - count
+                return entries[:count]
+        return entries
 
     def _best_external(self):
         best = {}
@@ -356,6 +369,7 @@ class Router:
 
     def _send_routes(self, itf, now):
         entries = [(net, plen, 0, LOCAL, path) for (net, plen), path in itf.sent_table]
+        entries = self._fit(entries, wire.LSP_ID.size)
         body = wire.LSP_ID.pack(len(entries), itf.routes_version) + b"".join(map(wire.pack_prefix, entries))
         itf.routes_sent_at = now
         self._send(itf, wire.ROUTES, body)
@@ -369,8 +383,18 @@ class Router:
         if version < itf.routes_seen:
             return
         itf.routes_seen = version
-        learned = {(net, plen): path for net, plen, _, _, path in entries
-                   if self.domain not in path and path and path[0] == itf.neighbor_domain}
+        learned = {}
+        if len(entries) > itf.max_prefixes:
+            self.stats["over_limit"] += 1
+            entries = []
+        for net, plen, _, _, path in entries:
+            if (not path or len(path) > MAX_PATH or path[0] != itf.neighbor_domain or self.domain in path
+                    or net & ((1 << (32 - plen)) - 1)):  # host bits set
+                continue
+            if not self.directory.route_allowed(net, plen, path[-1]):
+                self.stats["bad_origin"] += 1
+                continue
+            learned[(net, plen)] = path
         if learned != itf.learned:
             itf.learned = learned
             self.originate(now)

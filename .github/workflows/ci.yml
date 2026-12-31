@@ -36,19 +36,24 @@ jobs:
       - name: Install Internet-Draft lint tool
         run: |
           npm install -g @ietf-tools/idnits
-      - name: Render and check the Peaceful Routing Protocol -03 candidate
+      - name: Check the generated -06 source is current
+        run: |
+          python draft/make_core.py
+          git diff --exit-code draft/draft-kapiyoldas-prp-06.xml
+      - name: Render and check the PRP -06 and capacity -00 drafts
         run: |
           set -eo pipefail
-          xml2rfc --text --no-network --out /tmp/prp-03.txt draft/draft-kapiyoldas-prp-03.xml
-          idnits --mode submission --fail-on errors --no-progress --no-color -o simple draft/draft-kapiyoldas-prp-03.xml 2>&1 | tee /tmp/prp-03-idnits.log
+          mkdir -p /tmp/prp
+          for d in prp-06 prp-capacity-00; do
+            xml2rfc --text --no-network --out /tmp/prp/$d.txt draft/draft-kapiyoldas-$d.xml
+            idnits --mode submission --fail-on errors --no-progress --no-color -o simple draft/draft-kapiyoldas-$d.xml 2>&1 | tee /tmp/prp/$d-idnits.log
+          done
       - name: Archive PRP rendering and lint results
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: peaceful-routing-protocol-03
-          path: |
-            /tmp/prp-03.txt
-            /tmp/prp-03-idnits.log
+          name: peaceful-routing-protocol
+          path: /tmp/prp/
           retention-days: 30
       - name: Lint exact -01 Internet-Draft
         run: |

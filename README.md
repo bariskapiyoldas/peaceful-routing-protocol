@@ -40,10 +40,11 @@ python3 benchmarks/prpd_netns.py 8            # root, iproute2, nftables, FRR
  "interfaces": [{"name": "eth0", "key": "<64 hex digits>", "bandwidth_mbps": 1000}]}
 ```
 
-`directory.json`, identical on all routers:
+`directory.json`, identical on all routers (`route_origins` is optional and limits which domain may originate a prefix):
 
 ```json
-{"routers": {"21.3.19.89": {"keys": ["<public hex>"], "prefixes": ["10.0.1.0/24"], "border": false}}}
+{"routers": {"21.3.19.89": {"keys": ["<public hex>"], "prefixes": ["10.0.1.0/24"], "border": false}},
+ "route_origins": [{"prefix": "10.2.0.0/16", "max_length": 24, "domain": 65002}]}
 ```
 
 ## Measurements

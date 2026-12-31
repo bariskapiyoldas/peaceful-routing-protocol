@@ -2,8 +2,10 @@
 import os
 import random
 import tempfile
+import ipaddress
 import unittest
 
+from prpd.engine import Interface, Router
 from prpd import metrics, trust, wire
 from prpd.engine import Interface
 from prpd.sim import KEY, Network
@@ -252,6 +254,51 @@ class Draft(unittest.TestCase):
             text = f.read().replace("\n", "")
         for value in (hello, public, lsp):
             self.assertIn(value, text)
+
+
+class Limits(unittest.TestCase):
+    def router(self, origins=()):
+        sent = []
+        r = Router(1, 65000, [Interface("e", bytes(32), external="peer"), Interface("n", bytes(32))],
+                   ["10.0.0.0/24"], boot=1, send=lambda name, data: sent.append(data), install=lambda fib: None,
+                   signing_key=trust.private_key(bytes(32)), directory=trust.Directory({}, origins))
+        for name, neighbor, domain in (("e", 2, 65001), ("n", 3, 65000)):
+            itf = r.interfaces[name]
+            itf.state, itf.neighbor, itf.neighbor_domain = "FULL", neighbor, domain
+        return r, sent
+
+    def routes(self, r, entries, version=1):
+        body = wire.LSP_ID.pack(len(entries), version) + b"".join(map(wire.pack_prefix, entries))
+        r._on_routes(r.interfaces["e"], body, 1.0)
+        return r.interfaces["e"].learned
+
+    def test_oversized_table_does_not_stop_the_router(self):
+        r, _ = self.router()
+        r.interfaces["e"].learned = {(n << 8, 24): (65001,) for n in range(1, 5000)}
+        r.originate(1.0)
+        self.assertGreater(r.stats["truncated"], 0)
+        self.assertLessEqual(len(r.lsdb[1].raw), wire.MAX)
+        self.assertEqual(r.lsdb[1].prefixes[0][:2], (int(ipaddress.ip_address("10.0.0.0")), 24))
+
+    def test_neighbor_over_the_prefix_limit_is_ignored(self):
+        r, _ = self.router()
+        r.interfaces["e"].max_prefixes = 2
+        entry = lambda n: (n << 8, 24, 0, 0, (65001,))
+        self.assertEqual(len(self.routes(r, [entry(1), entry(2)])), 2)
+        self.assertEqual(self.routes(r, [entry(1), entry(2), entry(3)], version=2), {})
+        self.assertEqual(r.stats["over_limit"], 1)
+
+    def test_route_origin_validation(self):
+        r, _ = self.router([{"prefix": "10.2.0.0/16", "max_length": 24, "domain": 65002}])
+        net = lambda a: int(ipaddress.ip_address(a))
+        learned = self.routes(r, [
+            (net("10.2.1.0"), 24, 0, 0, (65001, 65002)),    # valid
+            (net("10.2.2.0"), 24, 0, 0, (65001,)),          # wrong origin domain
+            (net("10.2.3.0"), 25, 0, 0, (65001, 65002)),    # too specific
+            (net("10.9.0.0"), 24, 0, 0, (65001,)),          # not covered
+            (net("10.9.1.1"), 24, 0, 0, (65001,))])         # host bits set
+        self.assertEqual(sorted(learned), [(net("10.2.1.0"), 24), (net("10.9.0.0"), 24)])
+        self.assertEqual(r.stats["bad_origin"], 2)
 
 
 class InterDomain(unittest.TestCase):
