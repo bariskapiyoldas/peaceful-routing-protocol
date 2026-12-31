@@ -3,7 +3,7 @@
 **An experimental, multi-metric IPv4 routing protocol**  
 **Barış Kapıyoldaş** · Protocol Designer and Project Owner
 
-[Internet-Draft](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/) · [Reference implementation](prpd/) · [Laboratory guide](docs/prpd-lab.md) · [Test suite](tests/)
+[Internet-Draft](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/) · [Reference implementation](prpd/) · [Laboratory guide](docs/prpd-lab.md) · [Test suite](tests/) · [RFC review notes](docs/prp-rfc-review.md)
 
 ## Protocol overview
 
@@ -57,7 +57,7 @@ Every packet carries a link authentication tag derived from HMAC-SHA-256. An Ed2
 
 PRP is documented in an individual Internet-Draft. It is an experimental protocol for controlled networks and has no IETF endorsement. It does not interoperate with OSPF, IS-IS or BGP.
 
-- [Working draft, revision 08](draft/draft-kapiyoldas-prp-08.txt) · [RFCXML](draft/draft-kapiyoldas-prp-08.xml)
+- [Routing protocol, revision 08](draft/draft-kapiyoldas-prp-08.txt) · [RFCXML](draft/draft-kapiyoldas-prp-08.xml)
 - [Routing protocol, revision 07](draft/draft-kapiyoldas-prp-07.txt) · [RFCXML](draft/draft-kapiyoldas-prp-07.xml)
 - [Draft history and companion documents](draft/README.md)
 - [Implementation status and open issues](draft/protocol-readiness-matrix.md)

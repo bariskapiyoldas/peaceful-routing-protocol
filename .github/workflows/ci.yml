@@ -41,16 +41,57 @@ jobs:
           python draft/make_core.py --revision 07
           python draft/make_core.py --revision 08
           git diff --exit-code draft/draft-kapiyoldas-prp-{07,08}.xml
-      - name: Render and lint the -08 working draft offline
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24.x'
+          cache: false
+      - name: Cross-check HELLO and signed LSP examples without the Python codec
+        run: |
+          gofmt -w verification/prp_vectors.go
+          go run verification/prp_vectors.go draft/draft-kapiyoldas-prp-{07,08}.xml
+      - name: Render the working copy and check archived examples offline
         run: |
           mkdir -p /tmp/prp
           xml2rfc --text --no-network --out /tmp/prp/prp-08.txt draft/draft-kapiyoldas-prp-08.xml
-          idnits --offline --fail-on errors --no-progress --no-color -o simple draft/draft-kapiyoldas-prp-08.xml
-      - name: Render and check the PRP -07 and capacity -00 drafts
+          idnits --offline --fail-on errors --no-progress --no-color -o simple draft/draft-kapiyoldas-prp-07.xml
+          sha256sum draft/draft-kapiyoldas-prp-08.xml | tee /tmp/prp/sha256.txt
+      - name: Compare revision 08 with the public IETF archive
+        run: |
+          python - <<'PYTHON'
+          import hashlib, json
+          import urllib.request
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          name = "draft-kapiyoldas-prp"
+          doc = ET.parse("draft/draft-kapiyoldas-prp-08.xml").getroot()
+          assert doc.get("docName") == doc.find("front/seriesInfo").get("value") == name + "-08"
+          assert doc.get("category") == "exp" and doc.get("submissionType") == "independent"
+          try:
+              with urllib.request.urlopen("https://datatracker.ietf.org/api/v1/doc/document/" + name + "/", timeout=15) as response:
+                  data = json.load(response)
+              if data["name"] != name:
+                  raise ValueError("document name mismatch")
+              rev = int(data["rev"])
+              result = f"Datatracker published {name}-{rev:02d}."
+              if rev >= 8:
+                  try:
+                      with urllib.request.urlopen("https://www.ietf.org/archive/id/" + name + "-08.xml", timeout=15) as response:
+                          archive = response.read(2000000)
+                      local = Path("draft/draft-kapiyoldas-prp-08.xml").read_bytes()
+                      result += " Archive SHA256 " + hashlib.sha256(archive).hexdigest()
+                      result += " (byte match)" if archive == local else " (different bytes, compare text before review)"
+                  except OSError:
+                      result += " Archive unavailable."
+          except (OSError, KeyError, ValueError, TypeError) as error:
+              result = f"Revision not verified. Check Datatracker manually ({type(error).__name__})."
+          print(result)
+          Path("/tmp/prp/revision.txt").write_text(result + "\n")
+          PYTHON
+      - name: Render and check the PRP -08 and capacity -00 drafts
         run: |
           set -eo pipefail
           mkdir -p /tmp/prp
-          for d in prp-07 prp-capacity-00; do
+          for d in prp-08 prp-capacity-00; do
             xml2rfc --text --no-network --out /tmp/prp/$d.txt draft/draft-kapiyoldas-$d.xml
             idnits --mode submission --fail-on errors --no-progress --no-color -o simple draft/draft-kapiyoldas-$d.xml 2>&1 | tee /tmp/prp/$d-idnits.log
           done

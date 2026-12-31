@@ -1,10 +1,10 @@
 # Peaceful Routing Protocol history
 
-[PRP -07](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/) is the latest published individual Internet-Draft revision (31 December 2026). -08 is a working copy.
+See [Datatracker](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/) for the publication history. Repository checks and experimental results are documented in the [RFC review notes](docs/prp-rfc-review.md).
 
 The original laboratory working name was UTSR. The repository uses Peaceful Routing Protocol (PRP) throughout. Earlier results refer to the same experiments. The topology has 21 directed links, correcting the count of 18 in early notes.
 
-## draft-08 (working copy), 2026-12-31
+## draft-08, 2026-12-31
 
 - Licensed the code under Apache License 2.0.
 - Added peer-restart and late-segment tests and recorded the remaining transport limitations.
