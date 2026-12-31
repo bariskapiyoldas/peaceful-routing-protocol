@@ -7,9 +7,10 @@ Updated 2026-12-31. [PRP -06](https://datatracker.ietf.org/doc/draft-kapiyoldas-
 | Specification | Packet formats, procedures, metrics, test vectors | A reader other than the author implementing from the text |
 | Origin authentication | Ed25519 per LSP, prefix authorization | Directory distribution, rate limits, path validation between domains |
 | Replay and keys | Session echo, durable boot number, link key change | Review by a security reviewer |
-| Scale | Route computation timed to 500 routers | Areas, summarization, large inter-domain tables, message size |
+| Scale | Computation to 500 routers, protocol runs to 100 | Areas, summarization, large inter-domain tables, flow control |
 | IPv6 | None | Addressing and dual stack |
-| Convergence | Loop-free alternates | Micro-loop prevention |
+| Load-aware routing | Optional, damped | Stable design for indivisible flows |
+| Convergence | Loop-free alternates, 50 real and 100 simulated routers | Micro-loop prevention |
 | Interoperability | One Python implementation | Independent implementation |
 | IETF process | PRP -06 published as an individual Internet-Draft, no RFC stream assigned | External review and selection of a publication path |
 | Name | PRP kept by the author | Abbreviation also used by IEC 62439-3 |

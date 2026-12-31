@@ -27,6 +27,7 @@ hello, public, lsp = vectors.vectors()
 normative = [
     rfc(2104, "HMAC: Keyed-Hashing for Message Authentication", [("H.", "Krawczyk"), ("M.", "Bellare"), ("R.", "Canetti")], "February", 1997),
     rfc(2119, "Key words for use in RFCs to Indicate Requirement Levels", [("S.", "Bradner")], "March", 1997),
+    rfc(6234, "US Secure Hash Algorithms (SHA and SHA-based HMAC and HKDF)", [("D.", "Eastlake"), ("T.", "Hansen")], "May", 2011),
     rfc(8032, "Edwards-Curve Digital Signature Algorithm (EdDSA)", [("S.", "Josefsson"), ("I.", "Liusvaara")], "January", 2017),
     rfc(8174, "Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words", [("B.", "Leiba")], "May", 2017),
 ]
@@ -48,10 +49,10 @@ informative = [
     rfc(8085, "UDP Usage Guidelines", [("L.", "Eggert"), ("G.", "Fairhurst"), ("G.", "Shepherd")], "March", 2017),
     rfc(9234, "Route Leak Prevention and Detection Using Roles in UPDATE and OPEN Messages", [("A.", "Azimov"), ("E.", "Bogomazov"), ("R.", "Bush"), ("K.", "Patel"), ("K.", "Sriram")], "May", 2022),
 ]
-with open(os.path.join(HERE, "draft-kapiyoldas-prp-06.src"), encoding="utf-8") as f:
+with open(os.path.join(HERE, "draft-kapiyoldas-prp-07.src"), encoding="utf-8") as f:
     text = f.read()
 for key, value in (("@HELLO@", wrap(hello)), ("@PUBLIC@", wrap(public)), ("@LSP@", wrap(lsp)),
                    ("@NORMATIVE@", "\n".join(normative)), ("@INFORMATIVE@", "\n".join(informative))):
     text = text.replace(key, value)
-with open(os.path.join(HERE, "draft-kapiyoldas-prp-06.xml"), "w", encoding="utf-8") as f:
+with open(os.path.join(HERE, "draft-kapiyoldas-prp-07.xml"), "w", encoding="utf-8") as f:
     f.write(text)

@@ -123,6 +123,8 @@ def main(path):
 
     router = Router(trust.router_id(cfg["id"]), cfg["domain"], interfaces, cfg.get("prefixes", ()),
                     boot=boot, send=send, install=kernel.install,
+                    packet_version=cfg.get("packet_version", 2),
+                    load_metric=cfg.get("load_metric", False),
                     signing_key=signing_key, directory=directory,
                     hello=cfg.get("hello_ms", 50) / 1000, dead=cfg.get("dead_ms", 200) / 1000,
                     min_metric_interval=cfg.get("min_metric_interval", 5.0))
@@ -169,7 +171,7 @@ def main(path):
                 total = counter(i.name, "tx_bytes")
                 if i.name in octets:
                     rate = (total - octets[i.name]) * 8 / (now - last_load)
-                    router.set_utilization(i.name, rate / (i.bandwidth_kbps * 1000))
+                    router.set_utilization(i.name, rate / (i.bandwidth_kbps * 1000), now)
                 octets[i.name] = total
             last_load = now
 

@@ -45,6 +45,8 @@ class Network:
 
     def start(self, boot=1, **kw):
         sessions = random.Random(boot)
+        jitters = random.Random(boot + 1)
+        kw.setdefault("jitter", jitters.random)
         for rid, (domain, prefix, interfaces) in self.specs.items():
             self.routers[rid] = Router(rid, domain, interfaces, [prefix], boot=boot,
                                        send=lambda n, p, r=rid: self._send(r, n, p),

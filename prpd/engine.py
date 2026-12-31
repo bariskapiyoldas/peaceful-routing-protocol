@@ -5,14 +5,18 @@ traffic class, precomputed loop-free alternates.
 Inter-domain: path-vector routes with customer/peer/provider policy.
 """
 import ipaddress
+import random as _random
 import secrets
 from dataclasses import dataclass, field
 
-from prpd import metrics, spf, trust, wire
+from prpd import metrics, segments, spf, trust, wire
 
 # origin class: local, learned from customer, peer, provider. Lower is preferred.
 LOCAL, CUSTOMER, PEER, PROVIDER = range(4)
 MAX_PATH = 32               # domains in an accepted path
+RETRY_MIN, RETRY_MAX = 0.1, 1.0     # LSP and ROUTES retransmission, doubling
+ORIGINATE_BURST, ORIGINATE_RATE = 10, 1.0   # own LSPs at once, then per second
+LOAD_HOLD, LOAD_HOLD_MAX = 30.0, 1920.0     # wait before a load level may fall
 VERIFY_RATE, VERIFY_BURST = 500, 1000  # signature checks per second and at once, per interface
 RELATIONS = {"customer": CUSTOMER, "peer": PEER, "provider": PROVIDER}
 
@@ -43,6 +47,10 @@ class Interface:
     session: int = 0             # random; replaced whenever we drop the adjacency
     peer_session: int = -1
     load: int = 0
+    load_hold: float = LOAD_HOLD
+    load_raised_at: float = -1e9
+    load_lowered_at: float = -1e9
+    load_quiet_since: float = -1.0
     advertised: tuple = ()
     advertised_at: float = -1e9
     learned: dict = field(default_factory=dict)  # external routes from this neighbor
@@ -50,6 +58,7 @@ class Interface:
     routes_acked: int = 0
     routes_seen: int = -1
     routes_sent_at: float = -1e9
+    routes_retry: float = RETRY_MIN
     verify_tokens: float = VERIFY_BURST
     verify_at: float = 0.0
     sent_table: tuple = ()
@@ -67,12 +76,22 @@ class Lsp:
 class Router:
     def __init__(self, router_id, domain, interfaces, prefixes=(), *, boot, send, install,
                  signing_key, directory, random=lambda: secrets.randbits(64),
-                 hello=0.05, dead=0.2, lifetime=60, min_metric_interval=5.0):
+                 hello=0.05, dead=0.2, lifetime=60, min_metric_interval=5.0, packet_version=2,
+                 load_metric=False, jitter=_random.random):
+        if packet_version not in (2, 3):
+            raise ValueError("unsupported packet version")
+        self.packet_version = packet_version
+        self.load_metric, self.jitter = load_metric, jitter
+        self.originate_tokens, self.originate_at = ORIGINATE_BURST, 0.0
+        self.originate_pending = False
+        self.assembly = {}
         if not 0 < router_id < 2**32 or not 0 < domain < 2**32 or dead < 2 * hello:
             raise ValueError("bad configuration")
         self.id, self.domain = router_id, domain
         self.interfaces = {i.name: i for i in interfaces}
         self.prefixes = [self._prefix(p) for p in prefixes]
+        if packet_version == 3:
+            self.assembly = {name: segments.Receiver() for name in self.interfaces}
         self.send_raw, self.install = send, install
         self.hello_interval, self.dead, self.lifetime = hello, dead, lifetime
         self.min_metric_interval = min_metric_interval
@@ -83,7 +102,7 @@ class Router:
         self.highwater = {}   # (interface, neighbor) -> last packet number, never reset
         self.lsp_seq = boot << 32
         self.lsdb = {}
-        self.unacked = {}     # (interface, origin) -> time last sent
+        self.unacked = {}     # (interface, origin) -> (time last sent, wait before next)
         self.fib = {}         # class -> {prefix: tuple of (next hop address, interface)}
         self.backup = {}      # class -> {prefix: (address, interface)}
         self.next_hello = 0.0
@@ -92,18 +111,26 @@ class Router:
         self.spf_hold = 0.01
         self.last_spf = -1e9
         self.stats = {"rejected": 0, "spf": 0, "lfa_switch": 0,
-                      "over_limit": 0, "bad_origin": 0, "truncated": 0, "rate_limited": 0}
+                      "over_limit": 0, "bad_origin": 0, "truncated": 0, "rate_limited": 0, "deferred": 0}
 
     @staticmethod
     def _prefix(text):
         n = ipaddress.ip_network(text)
         return int(n.network_address), n.prefixlen
 
+    def _jittered(self, interval):
+        """Shorten by up to a quarter, so that routers do not send in step."""
+        return interval * (1 - 0.25 * self.jitter())
+
     # ---- sending ---------------------------------------------------------
     def _send(self, itf, kind, body):
-        if itf.up:
+        if not itf.up:
+            return
+        packets = segments.split(kind, body) if self.packet_version == 3 else [(kind, body)]
+        for code, payload in packets:
             itf.tx_seq += 1
-            self.send_raw(itf.name, wire.seal(itf.key, kind, self.id, self.domain, itf.tx_seq, body))
+            self.send_raw(itf.name, wire.seal(itf.key, code, self.id, self.domain, itf.tx_seq,
+                                              payload, version=self.packet_version))
 
     def _send_hello(self, itf, now):
         seen = [itf.neighbor] if itf.neighbor else []
@@ -129,8 +156,11 @@ class Router:
     def _flood(self, origin, now, exclude=None):
         for itf in self._full():
             if itf.name != exclude:
-                self.unacked[(itf.name, origin)] = now
-                self._send(itf, wire.LSP, self._lsp_bytes(origin, now))
+                self._send_lsp(itf, origin, now)
+
+    def _send_lsp(self, itf, origin, now):
+        self.unacked[(itf.name, origin)] = (now, self._jittered(RETRY_MIN))
+        self._send(itf, wire.LSP, self._lsp_bytes(origin, now))
 
     # ---- own link state --------------------------------------------------
     def _measure(self, itf):
@@ -140,9 +170,28 @@ class Router:
             loss = int(1_000_000 * itf.hellos.count(0) / len(itf.hellos))
         return metrics.quantize(delay, loss, itf.bandwidth_kbps) + (itf.load,)
 
-    def set_utilization(self, name, utilization):
+    def set_utilization(self, name, utilization, now):
+        """Load moves traffic, and moved traffic changes load. Raise at once, lower slowly.
+
+        A level falls one step only after utilization has stayed below it for load_hold.
+        Each time it rises again soon after falling, load_hold doubles.
+        """
+        if not self.load_metric:
+            return
         itf = self.interfaces[name]
-        itf.load = metrics.load_level(utilization, itf.load)
+        target = metrics.load_level(utilization, itf.load)
+        if target > itf.load:
+            if now - itf.load_lowered_at < 2 * itf.load_hold:
+                itf.load_hold = min(itf.load_hold * 2, LOAD_HOLD_MAX)
+            elif now - itf.load_raised_at > 4 * itf.load_hold:
+                itf.load_hold = LOAD_HOLD
+            itf.load, itf.load_raised_at, itf.load_quiet_since = target, now, -1.0
+        elif target == itf.load:
+            itf.load_quiet_since = -1.0
+        elif itf.load_quiet_since < 0:
+            itf.load_quiet_since = now
+        elif now - itf.load_quiet_since >= itf.load_hold:
+            itf.load, itf.load_lowered_at, itf.load_quiet_since = itf.load - 1, now, -1.0
 
     def _significant(self, itf, new, now):
         """Re-advertise a metric only for a real change, and not too often."""
@@ -154,6 +203,17 @@ class Router:
         return changed and now - itf.advertised_at >= self.min_metric_interval
 
     def originate(self, now):
+        """Send our LSP now, or as soon as the rate limit allows."""
+        self.originate_tokens = min(ORIGINATE_BURST,
+                                    self.originate_tokens + max(0.0, now - self.originate_at) * ORIGINATE_RATE)
+        self.originate_at = now
+        if self.originate_tokens < 1:
+            if not self.originate_pending:
+                self.stats["deferred"] += 1
+            self.originate_pending = True
+            return
+        self.originate_tokens -= 1
+        self.originate_pending = False
         links = []
         for itf in self._full():
             new = self._measure(itf)
@@ -168,15 +228,16 @@ class Router:
         body = wire.pack_lsp(self.id, self.lsp_seq, self.lifetime, links, entries)
         raw = trust.sign(self.signing_key, self.domain, body)
         self.lsdb[self.id] = Lsp(self.lsp_seq, now + self.lifetime, links, entries, raw)
-        self.refresh_at = now + self.lifetime / 3
+        self.refresh_at = now + self._jittered(self.lifetime / 3)
         self._flood(self.id, now)
         self._schedule(now)
 
     def _fit(self, entries, used):
         """Keep what fits in one message. Local prefixes come first in entries."""
+        limit = segments.MAX_MESSAGE if self.packet_version == 3 else wire.MAX
         for count, entry in enumerate(entries):
             used += wire.PREFIX.size + wire.U32.size * len(entry[4])
-            if used > wire.MAX:
+            if used > limit:
                 self.stats["truncated"] += len(entries) - count
                 return entries[:count]
         return entries
@@ -201,6 +262,17 @@ class Router:
                 raise ValueError("own or replayed packet")
             if (domain != self.domain) != bool(itf.external):
                 raise ValueError("domain does not match interface role")
+            if self.packet_version == 3:
+                if kind == segments.SEGMENT:
+                    if router != itf.neighbor or itf.state != "FULL" or domain != itf.neighbor_domain:
+                        raise ValueError("segment outside adjacency")
+                    kind = wire.ROUTES if itf.external else wire.LSP
+                    body = self.assembly[name].accept(kind, body, now)
+                    self.highwater[(name, router)] = seq
+                    if body is None:
+                        return
+                elif len(body) > segments.CHUNK:
+                    raise ValueError("unsegmented oversized body")
             if kind == wire.HELLO:
                 self._on_hello(itf, router, domain, body, source, now)
             elif router != itf.neighbor or itf.state != "FULL":
@@ -221,12 +293,11 @@ class Router:
         except (ValueError, KeyError, IndexError, wire.struct.error):
             self.stats["rejected"] += 1
 
-    @staticmethod
-    def _open(itf, packet):
+    def _open(self, itf, packet):
         error = None
         for key in (itf.key,) + tuple(itf.accept_keys):
             try:
-                return wire.open_(key, packet)
+                return wire.open_(key, packet, expected_version=self.packet_version)
             except ValueError as e:
                 error = e
         raise error
@@ -276,11 +347,12 @@ class Router:
         self.originate(now)
         if not itf.external:
             for origin in self.lsdb:  # database exchange: send everything, reliably
-                self.unacked[(itf.name, origin)] = now
-                self._send(itf, wire.LSP, self._lsp_bytes(origin, now))
+                self._send_lsp(itf, origin, now)
         self._export(now)
 
     def _adjacency_down(self, itf, now, keep_neighbor=False):
+        if self.packet_version == 3:
+            self.assembly[itf.name].pending.clear()
         itf.state = "INIT" if keep_neighbor else "DOWN"
         itf.learned, itf.routes_seen = {}, -1
         if not keep_neighbor:  # our own decision; reactions must not bump, or both sides loop
@@ -333,8 +405,7 @@ class Router:
             self._send(itf, wire.ACK, wire.LSP_ID.pack(origin, seq))
             self.unacked.pop((itf.name, origin), None)
         else:
-            self.unacked[(itf.name, origin)] = now
-            self._send(itf, wire.LSP, self._lsp_bytes(origin, now))
+            self._send_lsp(itf, origin, now)
 
     def _take_verify_token(self, itf, now):
         """Bound the signature checks one neighbor can cause. A dropped LSP is sent again."""
@@ -378,6 +449,7 @@ class Router:
             if table != itf.sent_table:
                 itf.sent_table = table
                 itf.routes_version += 1
+                itf.routes_retry = self._jittered(RETRY_MIN)
                 self._send_routes(itf, now)
 
     def _send_routes(self, itf, now):
@@ -484,6 +556,8 @@ class Router:
 
     # ---- timers ----------------------------------------------------------
     def tick(self, now):
+        for receiver in self.assembly.values():
+            receiver.expire(now)
         for itf in self.interfaces.values():
             if itf.neighbor and now - itf.last_heard > self.dead:
                 if itf.state == "FULL":
@@ -491,23 +565,24 @@ class Router:
                 else:
                     itf.neighbor, itf.state, itf.echo_time = 0, "DOWN", 0
         if now >= self.next_hello:
-            self.next_hello = now + self.hello_interval
+            self.next_hello = now + self._jittered(self.hello_interval)
             for itf in self.interfaces.values():
                 self._send_hello(itf, now)
-        for (name, origin), sent in list(self.unacked.items()):
+        for (name, origin), (sent, wait) in list(self.unacked.items()):
             if origin not in self.lsdb:
                 del self.unacked[(name, origin)]
-            elif now - sent >= 0.1:
-                self.unacked[(name, origin)] = now
+            elif now - sent >= wait:
+                self.unacked[(name, origin)] = (now, min(wait * 2, RETRY_MAX))
                 self._send(self.interfaces[name], wire.LSP, self._lsp_bytes(origin, now))
         for itf in self._full(external=True):
-            if itf.routes_acked < itf.routes_version and now - itf.routes_sent_at >= 0.1:
+            if itf.routes_acked < itf.routes_version and now - itf.routes_sent_at >= itf.routes_retry:
+                itf.routes_retry = min(itf.routes_retry * 2, RETRY_MAX)
                 self._send_routes(itf, now)
         for origin, lsp in list(self.lsdb.items()):
             if origin != self.id and lsp.expires <= now:
                 del self.lsdb[origin]
                 self._schedule(now)
-        if now >= self.refresh_at or self._metric_changed(now):
+        if self.originate_pending or now >= self.refresh_at or self._metric_changed(now):
             self.originate(now)
         if self.spf_at is not None and now >= self.spf_at:
             self.compute(now)
