@@ -1,6 +1,6 @@
 # PRP protocol standardization readiness matrix
 
-Status: working notes. Updated 2026-12-31. PRP revision -03 was posted on the IETF Datatracker as an Individual Submission on 2026-12-31. GitHub Actions PRP validation run #214 passed after merging PR #6. Posting does not imply IETF consensus, Standards Track readiness, or interoperability.
+Status: working notes. Updated 2026-12-31. PRP revision -03 was posted on the IETF Datatracker as an Individual Submission on 2026-12-31. GitHub Actions PRP validation run #214 passed after merging PR #6.
 
 | Area | Existing repository evidence | Missing for interoperable Standards Track protocol | Gate |
 |---|---|---|---|
@@ -44,4 +44,4 @@ A successful GitHub Actions run means the checked-in tests passed on that run. I
 - [x] Datatracker submission checks: idnits 2.17.1 reported 0 errors, 0 flaws, 1 warning (non-ASCII author name); idnits3 3.3.0 reported 0 errors, 0 warnings, 2 informational comments.
 - [x] Revision -03 accepted and marked **Posted** as an Individual Submission on 2026-12-31; author performed the upload. Document: https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/ .
 
-These are publication hygiene gates for an experimental individual Internet-Draft, not a claim of deployable routing interoperability. The unclosed security, authority, split-brain, and independent implementation gates above remain research priorities.
+The unclosed security, authority, split-brain, and independent implementation gates above remain research priorities.
