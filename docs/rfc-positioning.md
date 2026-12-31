@@ -42,7 +42,6 @@ The strongest negative control is a pair of executions with the **same selected-
 ## Publication discipline
 
 - A passing CI run establishes only that the checked source, tests and rendering succeeded.
-- An individual Internet-Draft is not an RFC, a WG adoption, or IETF endorsement.
 - Keep the draft Informational and avoid normative interoperability claims until a genuine wire protocol is specified and reviewed.
 - Do not submit a new Datatracker revision without author approval.
 
