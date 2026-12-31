@@ -98,6 +98,11 @@ def parse_interface(config, default_key=""):
         if type(limit) is not int or limit < 1:
             raise SystemExit(f"{name}: max_prefixes must be a positive integer")
         link.max_prefixes = limit
+    if "sync_window" in config:
+        window = config["sync_window"]
+        if type(window) is not int or window < 1:
+            raise SystemExit(f"{name}: sync_window must be a positive integer")
+        link.sync_window = window
     return link
 
 

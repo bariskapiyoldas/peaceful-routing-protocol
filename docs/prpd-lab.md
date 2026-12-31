@@ -43,6 +43,20 @@ The optional `route_origins` list checks the final domain and maximum prefix len
 
 Two options are off by default: `"packet_version": 3` segments messages larger than 1100 octets (set it at both ends of a link), and `"load_metric": true` adds link load to the cost. The load option can make routes oscillate; damping slows this but does not remove it.
 
+### Initial database synchronization
+
+Set `"sync_window": 8` in an internal interface entry in `router.json`. The value is a positive integer and defaults to eight. The sender counts distinct outstanding origins during initial synchronization. A smaller value reduces the initial burst but requires more acknowledgment rounds. The window does not delay live updates or pace the segments of a single message.
+
+Run `python3 -m benchmarks.prpd_sync` to reproduce the following virtual-time experiment. One sender starts with 98 preloaded signed entries and sends its own LSP as the 99th origin. The receiver contributes its own entry. The link has 1 ms delay in each direction, no loss and a 1 ms simulation step. The timer starts before neighbor discovery and stops when the receiver holds all 100 origins and the sender has no outstanding LSPs.
+
+| Window | LSPs sent in first transmission step | Total LSPs sent | Virtual completion time |
+| --- | --- | --- | --- |
+| 100 | 99 | 99 | 5 ms |
+| 8 | 8 | 99 | 29 ms |
+| 1 | 1 | 99 | 201 ms |
+
+Packet versions 2 and 3 produced identical results for these small messages. This measures replication on one simulated link. It does not measure physical link throughput or convergence of a 100-router network.
+
 ## Laboratory results
 
 These measurements describe the tested configurations. The namespace runs used a single two-core host.

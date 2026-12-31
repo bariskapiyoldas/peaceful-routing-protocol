@@ -7,7 +7,8 @@ Updated 2026-12-31. [PRP -06](https://datatracker.ietf.org/doc/draft-kapiyoldas-
 | Specification | Packet formats, procedures, metrics, test vectors | A reader other than the author implementing from the text |
 | Origin authentication | Ed25519 per LSP, prefix authorization | Directory distribution, rate limits, path validation between domains |
 | Replay and keys | Session echo, durable boot number, link key change | Review by a security reviewer |
-| Scale | Computation to 500 routers, protocol runs to 100 | Areas, summarization, large inter-domain tables, flow control |
+| Scale | Computation to 500 routers, protocol runs to 100 | Areas, summarization, large inter-domain tables, receiver flow control |
+| Initial synchronization | Per-interface acknowledgment window, default 8 origins | Segment pacing and physical link measurements |
 | IPv6 | None | Addressing and dual stack |
 | Load-aware routing | Optional, damped | Stable design for indivisible flows |
 | Convergence | Loop-free alternates, 50 real and 100 simulated routers | Micro-loop prevention |

@@ -4,6 +4,7 @@ Intra-domain: authenticated neighbors, reliable link-state flooding, SPF per
 traffic class, precomputed loop-free alternates.
 Inter-domain: path-vector routes with customer/peer/provider policy.
 """
+from collections import OrderedDict
 import ipaddress
 import random as _random
 import secrets
@@ -30,6 +31,9 @@ class Interface:
     delay_us: int = 0           # nonzero overrides measurement
     accept_keys: tuple = ()     # further link keys accepted during a key change
     max_prefixes: int = 1000    # a border neighbor sending more has all its routes ignored
+    sync_window: int = 8  # maximum distinct origins awaiting initial database ACKs
+    sync_queue: OrderedDict = field(default_factory=OrderedDict, init=False)
+    sync_active: set = field(default_factory=set, init=False)
     # state
     up: bool = True
     neighbor: int = 0
@@ -89,6 +93,9 @@ class Router:
             raise ValueError("bad configuration")
         self.id, self.domain = router_id, domain
         self.interfaces = {i.name: i for i in interfaces}
+        for link in self.interfaces.values():
+            if type(link.sync_window) is not int or link.sync_window < 1:
+                raise ValueError("sync_window must be a positive integer")
         self.prefixes = [self._prefix(p) for p in prefixes]
         if packet_version == 3:
             self.assembly = {name: segments.Receiver() for name in self.interfaces}
@@ -158,7 +165,25 @@ class Router:
             if itf.name != exclude:
                 self._send_lsp(itf, origin, now)
 
+    def _fill_sync_window(self, itf, now):
+        """Only initial copies wait for credit. Live floods bypass the queue."""
+        while itf.sync_queue and len(itf.sync_active) < itf.sync_window:
+            origin, _ = itf.sync_queue.popitem(last=False)
+            current = self.lsdb.get(origin)
+            if current is None or current.expires <= now:
+                continue
+            itf.sync_active.add(origin)
+            self._send_lsp(itf, origin, now)
+
+    def _finish_lsp(self, itf, origin, now):
+        self.unacked.pop((itf.name, origin), None)
+        itf.sync_queue.pop(origin, None)
+        if origin in itf.sync_active:
+            itf.sync_active.remove(origin)
+            self._fill_sync_window(itf, now)
+
     def _send_lsp(self, itf, origin, now):
+        itf.sync_queue.pop(origin, None)
         self.unacked[(itf.name, origin)] = (now, self._jittered(RETRY_MIN))
         self._send(itf, wire.LSP, self._lsp_bytes(origin, now))
 
@@ -281,8 +306,9 @@ class Router:
                 self._on_lsp(itf, body, now)
             elif kind == wire.ACK and not itf.external:
                 origin, acked = wire.LSP_ID.unpack(body)
-                if origin in self.lsdb and self.lsdb[origin].seq <= acked:
-                    self.unacked.pop((name, origin), None)
+                if ((name, origin) in self.unacked and origin in self.lsdb
+                        and self.lsdb[origin].seq <= acked):
+                    self._finish_lsp(itf, origin, now)
             elif kind == wire.ROUTES and itf.external:
                 self._on_routes(itf, body, now)
             elif kind == wire.ROUTES_ACK and itf.external:
@@ -346,13 +372,20 @@ class Router:
             itf.sent_table, itf.routes_acked = (), itf.routes_version
         self.originate(now)
         if not itf.external:
-            for origin in self.lsdb:  # database exchange: send everything, reliably
-                self._send_lsp(itf, origin, now)
+            # originate() normally sent the local LSP already. Count it once.
+            for origin in self.lsdb:
+                if (itf.name, origin) in self.unacked:
+                    itf.sync_active.add(origin)
+                else:
+                    itf.sync_queue[origin] = None
+            self._fill_sync_window(itf, now)
         self._export(now)
 
     def _adjacency_down(self, itf, now, keep_neighbor=False):
         if self.packet_version == 3:
             self.assembly[itf.name].pending.clear()
+        itf.sync_queue.clear()
+        itf.sync_active.clear()
         itf.state = "INIT" if keep_neighbor else "DOWN"
         itf.learned, itf.routes_seen = {}, -1
         if not keep_neighbor:  # our own decision; reactions must not bump, or both sides loop
@@ -397,13 +430,13 @@ class Router:
         elif have is None or seq > have.seq:
             self.lsdb[origin] = Lsp(seq, now + min(lifetime, self.lifetime), links, prefixes, body)
             self._send(itf, wire.ACK, wire.LSP_ID.pack(origin, seq))
-            self.unacked.pop((itf.name, origin), None)
+            self._finish_lsp(itf, origin, now)
             self._flood(origin, now, exclude=itf.name)
             if have is None or have.links != links or have.prefixes != prefixes:
                 self._schedule(now)
         elif seq == have.seq:
             self._send(itf, wire.ACK, wire.LSP_ID.pack(origin, seq))
-            self.unacked.pop((itf.name, origin), None)
+            self._finish_lsp(itf, origin, now)
         else:
             self._send_lsp(itf, origin, now)
 
@@ -569,8 +602,8 @@ class Router:
             for itf in self.interfaces.values():
                 self._send_hello(itf, now)
         for (name, origin), (sent, wait) in list(self.unacked.items()):
-            if origin not in self.lsdb:
-                del self.unacked[(name, origin)]
+            if origin not in self.lsdb or self.lsdb[origin].expires <= now:
+                self._finish_lsp(self.interfaces[name], origin, now)
             elif now - sent >= wait:
                 self.unacked[(name, origin)] = (now, min(wait * 2, RETRY_MAX))
                 self._send(self.interfaces[name], wire.LSP, self._lsp_bytes(origin, now))
@@ -581,6 +614,8 @@ class Router:
         for origin, lsp in list(self.lsdb.items()):
             if origin != self.id and lsp.expires <= now:
                 del self.lsdb[origin]
+                for link in self._full():
+                    link.sync_queue.pop(origin, None)
                 self._schedule(now)
         if self.originate_pending or now >= self.refresh_at or self._metric_changed(now):
             self.originate(now)

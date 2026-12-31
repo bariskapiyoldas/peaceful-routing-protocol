@@ -15,6 +15,8 @@ A low-delay link and a higher-capacity link can therefore serve different traffi
 
 PRP operates over UDP on point-to-point IPv4 links. Each interface has one neighbor. HELLO messages establish bidirectional reachability, confirm the current session and check that both routers use the same metric profile.
 
+When an internal neighbor joins, the sender transfers its database in an acknowledgment window of eight origins by default. New topology updates proceed independently of this initial exchange.
+
 Routers flood link-state packets (LSPs) containing their links, measured attributes and reachable prefixes. A link enters the routing graph only when both endpoints advertise it. Each direction retains its own cost.
 
 | Traffic class | Path selection | Linux reference mapping |
@@ -62,7 +64,7 @@ PRP is documented in an individual Internet-Draft. It is an experimental protoco
 
 Document revisions and packet versions are independent. Revisions 07 and 08 describe the default packet version 2 and optional version 3. Both ends of a link must use the same packet version.
 
-The current implementation supports IPv4. IPv6, area hierarchy, database transfer pacing, coordinated microloop prevention and independent interoperability testing remain open. The optional [capacity-safe transition procedure](draft/draft-kapiyoldas-prp-capacity-00.xml) is a separate experiment.
+The current implementation supports IPv4. IPv6, area hierarchy, per-segment pacing, coordinated microloop prevention and independent interoperability testing remain open. The optional [capacity-safe transition procedure](draft/draft-kapiyoldas-prp-capacity-00.xml) is a separate experiment.
 
 ## Implementation and validation
 

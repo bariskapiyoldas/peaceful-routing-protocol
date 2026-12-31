@@ -8,7 +8,7 @@ The original laboratory working name was UTSR. The repository uses Peaceful Rout
 
 - Identify Barış Kapıyoldaş as protocol designer, project owner, and specification author.
 - Clarify the abstract, routing architecture, implementation results, and evaluation criteria.
-- Retain revision 07 packet formats and test vectors.
+- Bound initial database synchronization with a per-interface acknowledgment window. Live updates and packet formats remain unchanged.
 
 ## draft-07 (not submitted), 2026-12-31
 
