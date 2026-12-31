@@ -31,6 +31,14 @@ normative = [
     rfc(8174, "Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words", [("B.", "Leiba")], "May", 2017),
 ]
 informative = [
+    rfc(2154, "OSPF with Digital Signatures", [("S.", "Murphy"), ("M.", "Badger"), ("B.", "Wellington")], "June", 1997),
+    rfc(2474, "Definition of the Differentiated Services Field (DS Field) in the IPv4 and IPv6 Headers", [("K.", "Nichols"), ("S.", "Blake"), ("F.", "Baker"), ("D.", "Black")], "December", 1998),
+    rfc(5880, "Bidirectional Forwarding Detection (BFD)", [("D.", "Katz"), ("D.", "Ward")], "June", 2010),
+    rfc(7471, "OSPF Traffic Engineering (TE) Metric Extensions", [("S.", "Giacalone"), ("D.", "Ward"), ("J.", "Drake"), ("A.", "Atlas"), ("S.", "Previdi")], "March", 2015),
+    rfc(8570, "IS-IS Traffic Engineering (TE) Metric Extensions", [("L.", "Ginsberg"), ("S.", "Previdi"), ("S.", "Giacalone"), ("D.", "Ward"), ("J.", "Drake"), ("Q.", "Wu")], "March", 2019),
+    rfc(8900, "IP Fragmentation Considered Fragile", [("R.", "Bonica"), ("F.", "Baker"), ("G.", "Huston"), ("R.", "Hinden"), ("O.", "Troan"), ("F.", "Gont")], "September", 2020),
+    rfc(8966, "The Babel Routing Protocol", [("J.", "Chroboczek"), ("D.", "Schinazi")], "January", 2021),
+    rfc(9350, "IGP Flexible Algorithm", [("P.", "Psenak"), ("S.", "Hegde"), ("C.", "Filsfils"), ("K.", "Talaulikar"), ("A.", "Gulko")], "February", 2023),
     rfc(2328, "OSPF Version 2", [("J.", "Moy")], "April", 1998),
     rfc(3552, "Guidelines for Writing RFC Text on Security Considerations", [("E.", "Rescorla"), ("B.", "Korver")], "July", 2003),
     rfc(4271, "A Border Gateway Protocol 4 (BGP-4)", [("Y.", "Rekhter"), ("T.", "Li"), ("S.", "Hares")], "January", 2006),
