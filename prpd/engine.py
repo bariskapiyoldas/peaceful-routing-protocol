@@ -170,7 +170,7 @@ class Router:
         hold = int((now - itf.echo_at) * 1e6) if itf.echo_time else 0
         body = wire.HELLO_BODY.pack(metrics.PROFILE_ID, int(now * 1e6), itf.echo_time,
                                     min(hold, 2**32 - 1), itf.session, max(itf.peer_session, 0),
-                                    itf.hello_tx, len(seen))
+                                    itf.hello_tx % 2**32, len(seen))
         itf.hello_tx += 1
         self._send(itf, wire.HELLO, body + b"".join(wire.U32.pack(s) for s in seen))
 
@@ -309,6 +309,8 @@ class Router:
             return
         try:
             kind, router, domain, seq, body = self._open(itf, packet)
+            if not router or not domain:
+                raise ValueError("zero Router ID or domain")
             if router == self.id or seq <= self.highwater.get((name, router), -1):
                 raise ValueError("own or replayed packet")
             if (domain != self.domain) != bool(itf.external):
@@ -338,7 +340,11 @@ class Router:
             elif kind == wire.ROUTES and itf.external:
                 self._on_routes(itf, body, now)
             elif kind == wire.ROUTES_ACK and itf.external:
-                itf.routes_acked = max(itf.routes_acked, wire.LSP_ID.unpack(body)[1])
+                zero, acked = wire.LSP_ID.unpack(body)
+                if zero:
+                    raise ValueError("bad ROUTES_ACK")
+                if acked <= itf.routes_version:  # never one we have not sent
+                    itf.routes_acked = max(itf.routes_acked, acked)
             else:
                 raise ValueError("unexpected message")
             self.highwater[(name, router)] = seq
@@ -356,6 +362,8 @@ class Router:
 
     def _on_hello(self, itf, router, domain, body, source, now):
         profile, sent, echo, hold, session, echoed, number, count = wire.HELLO_BODY.unpack_from(body)
+        if len(body) != wire.HELLO_BODY.size + 4 * count:
+            raise ValueError("bad HELLO length")
         seen = [wire.U32.unpack_from(body, wire.HELLO_BODY.size + 4 * i)[0] for i in range(count)]
         if profile != metrics.PROFILE_ID:
             raise ValueError("metric profile mismatch")
@@ -366,7 +374,7 @@ class Router:
             itf.peer_session = -1
         itf.neighbor_domain, itf.address, itf.last_heard = domain, source, now
         if itf.hello_seq >= 0:  # only hello numbers count towards loss
-            missed = min(max(number - itf.hello_seq - 1, 0), 100)
+            missed = min((number - itf.hello_seq - 1) % 2**32, 100)  # the number wraps
             itf.hellos = (itf.hellos + [0] * missed + [1])[-200:]
         itf.hello_seq = number
         if itf.peer_session not in (-1, session):
@@ -490,10 +498,15 @@ class Router:
         for (net, plen), (cls, _, path) in self._selected_prefixes().items():
             if itf.external != "customer" and cls not in (LOCAL, CUSTOMER):
                 continue
-            if itf.neighbor_domain in path:
+            if itf.neighbor_domain in path or len(path) >= MAX_PATH:  # ours is added
                 continue
             chosen[(net, plen)] = (self.domain,) + path
         return tuple(sorted(chosen.items()))
+
+    @staticmethod
+    def _usable(net, plen, path):
+        """Entries no router may use or pass on: a path too long, or host bits set."""
+        return len(path) <= MAX_PATH and not net & ((1 << (32 - plen)) - 1)
 
     def _selected_prefixes(self, cls_name="balanced"):
         """prefix -> (class, origin router, domain path), using reachable routers only."""
@@ -503,7 +516,7 @@ class Router:
             if origin not in dist:
                 continue
             for net, plen, metric, cls, path in lsp.prefixes:
-                if self.domain in path:
+                if self.domain in path or not self._usable(net, plen, path):
                     continue
                 rank = (cls, len(path), dist[origin] + metric, origin)
                 if (net, plen) not in best or rank < best[(net, plen)][0]:
@@ -540,8 +553,8 @@ class Router:
             self.stats["over_limit"] += 1
             entries = []
         for net, plen, _, _, path in entries:
-            if (not path or len(path) > MAX_PATH or path[0] != itf.neighbor_domain or self.domain in path
-                    or net & ((1 << (32 - plen)) - 1)):  # host bits set
+            if (not path or path[0] != itf.neighbor_domain or self.domain in path
+                    or not self._usable(net, plen, path)):
                 continue
             if not self.directory.route_allowed(net, plen, path[-1]):
                 self.stats["bad_origin"] += 1

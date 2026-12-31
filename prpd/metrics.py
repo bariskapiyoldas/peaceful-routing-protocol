@@ -20,7 +20,8 @@ def quantize(delay_us, loss_ppm, bandwidth_kbps):
     step = max(100, _msb(delay_us) // 4)
     delay = max(1, (delay_us + step // 2) // step * step)
     loss = 0 if loss_ppm < 5000 else (loss_ppm + 5000) // 10000 * 10000
-    return int(delay), int(min(loss, 1_000_000)), int(max(1, bandwidth_kbps))
+    return (int(min(delay, 2**32 - 1)), int(min(loss, 1_000_000)),
+            int(min(max(1, bandwidth_kbps), 2**32 - 1)))  # each must fit its field
 
 
 def _msb(n):

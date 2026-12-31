@@ -64,7 +64,7 @@ These measurements describe the tested configurations. The namespace runs used a
 | Experiment | Observation | Results |
 | --- | --- | --- |
 | Four routers, eight trials per failure, 200 probes/s | Median longest loss interval of 5 ms after carrier loss and 116 ms after silent packet loss | [Failure recovery](../results/prpd-netns-07.txt) |
-| 50 Linux network namespaces | Routes correct after 2.5 s at startup and 0.4–3.3 s after five individual link failures | [Namespace scale](../results/prpd-netns-scale.txt) |
+| 50 Linux network namespaces | Three runs: routes correct 3.4–3.8 s after startup and 0.6–4.5 s after five individual link failures, with the host near its CPU capacity | [Namespace scale](../results/prpd-netns-scale.txt) |
 | 100 simulated routers, 2% packet loss | All ordered pairs reachable at the final check | [Simulated scale](../results/prpd-sim-scale.txt) |
 | Three routers, 6,000 prefixes, 5% control packet loss | All prefixes installed two hops away after 0.5 s | [Segmentation](../results/prpd-netns-segments.txt) |
 

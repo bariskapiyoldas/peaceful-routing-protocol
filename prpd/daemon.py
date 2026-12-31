@@ -83,6 +83,13 @@ def counter(name, what):
 def parse_interface(config, default_key=""):
     """Validate the per-link configuration before opening sockets."""
     name = config["name"]
+    if config.get("external", "") not in ("", "customer", "peer", "provider"):
+        raise SystemExit(f"{name}: external must be customer, peer, or provider")
+    if not config.get("bandwidth_mbps", 1000) >= 0.001:
+        raise SystemExit(f"{name}: bandwidth_mbps must be at least 0.001")
+    delay = config.get("delay_us", 0)
+    if type(delay) is not int or not 0 <= delay < 2**32:
+        raise SystemExit(f"{name}: delay_us must be an integer of microseconds")
     link = Interface(
         name=name,
         key=bytes.fromhex(config.get("key", default_key)),

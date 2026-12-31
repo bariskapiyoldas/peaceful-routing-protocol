@@ -6,6 +6,11 @@ The original laboratory working name was UTSR. The repository uses Peaceful Rout
 
 ## draft-08 (working copy), 2026-12-31
 
+- Fixed: an external route with a 255-domain path, signed by a faulty or compromised border router, stopped other border routers; prefixes with host bits set reached the forwarding table.
+- Fixed: the HELLO counter overflowed after 2^32 HELLOs; out-of-range interface settings could stop the daemon.
+- Stricter checks: exact HELLO length, zero Router ID or domain, ROUTES_ACK for a version never sent. The draft states these and the handling of unusual values.
+- Added a test that feeds the router mutated and nonsensical authenticated messages.
+
 - Segment pacing and an optional local convergence delay (RFC 8333), with a microloop experiment.
 
 - Identify Barış Kapıyoldaş as protocol designer, project owner, and specification author.

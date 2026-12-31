@@ -1,2 +1,7 @@
 routers= 20 links= 30 all routes correct after 0.9 s; after 5 link failures [0.1, 0.4, 0.4, 0.1, 0.7] s; idle CPU 0.32 cores of 2
 routers= 50 links= 75 all routes correct after 2.5 s; after 5 link failures [1.0, 0.4, 1.5, 0.4, 3.3] s; idle CPU 1.15 cores of 2
+
+Three further runs of the 50-router case with the current draft-08 code, same two-core host (2026-12-31):
+routers= 50 links= 75 all routes correct after 3.4 s; after 5 link failures [0.6, 3.2, 4.0, 3.7, 4.5] s; idle CPU 1.55 cores of 2
+routers= 50 links= 75 all routes correct after 3.4 s; after 5 link failures [0.7, 2.8, 2.5, 1.1, 1.5] s; idle CPU 1.39 cores of 2
+routers= 50 links= 75 all routes correct after 3.8 s; after 5 link failures [0.6, 2.3, 2.3, 1.7, 1.4] s; idle CPU 1.51 cores of 2
