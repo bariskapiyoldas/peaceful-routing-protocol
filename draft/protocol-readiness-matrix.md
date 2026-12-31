@@ -12,7 +12,7 @@ Status: working notes. Updated 2026-12-31. PRP revision -03 was posted on the IE
 | Ingress persistence | `src/transport.py` file-backed state; subprocess exit tests; PR #6 ingress restart and lost retirement receipt test coverage | Atomic write failure injection, durable coordinator journal, hardware reconciliation | Open |
 | Duplicate handling | Existing COMMIT retransmission tests | Payload fingerprint and idempotence across distinct operations/reused identifiers | Open |
 | Drain evidence | Trusted `LAB_DRAIN` / `RX_DRAIN` test hooks | Independently verifiable, operation-bound evidence; negative controls H08 | Open |
-| Split brain | Epoch-ordering model | H10 coordinator partition and external leader/fencing mechanism | Open |
+| Split brain | Epoch-ordering model; [fencing safety contract](../docs/prp-coordinator-fencing-contract.md) | F02 competing live writers under partition; external leader/fencing mechanism | Open |
 | Wire encoding | [Profile 1 UDP framing](../src/prp_exchange.py), bounded loopback tests | Negotiation, scalable transport, error recovery, extensions | Open |
 | Transport security | Pairwise HMAC-SHA256 in profile 1 | Identity, authorization, replay protection, key rotation, confidentiality, DoS bounds | Open |
 | Interoperability | Single Python research codebase | Independent implementation and interop testing | Open |
@@ -44,4 +44,4 @@ A successful GitHub Actions run means the checked-in tests passed on that run. I
 - [x] Datatracker submission checks: idnits 2.17.1 reported 0 errors, 0 flaws, 1 warning (non-ASCII author name); idnits3 3.3.0 reported 0 errors, 0 warnings, 2 informational comments.
 - [x] Revision -03 accepted and marked **Posted** as an Individual Submission on 2026-12-31; author performed the upload. Document: https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/ .
 
-The unclosed security, authority, split-brain, and independent implementation gates above remain research priorities.
+The [coordinator fencing contract](../docs/prp-coordinator-fencing-contract.md) defines ten adversarial scenarios (F01–F10) and the per-event capacity invariant. F02 and implementation-grade durability remain open research priorities.
