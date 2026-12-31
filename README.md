@@ -1,21 +1,21 @@
 # Peaceful Routing Protocol (PRP)
 
-### A Unified, Multi-Metric Routing Architecture
+### A Unified, Multi-Metric Routing Protocol
 
 **Designed by Barış Kapıyoldaş**  
-Independent Network Protocol Research
+Network Protocol Design & Development
 
-[**IETF Internet-Draft**](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/) · [**Research Implementation**](src/)
+[**IETF Internet-Draft**](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/) · [**Reference Implementation**](src/)
 
 ---
 
 ## Overview
 
-**Peaceful Routing Protocol (PRP)** is a proposed routing architecture designed to bring topology awareness, policy-driven routing, multi-metric path selection, and capacity-aware traffic transitions into a unified framework.
+**Peaceful Routing Protocol (PRP)** is a routing protocol under development that brings topology awareness, policy-driven routing, multi-metric path selection, and capacity-aware traffic transitions into a unified framework.
 
 Conventional routing approaches typically emphasize different objectives: rapid intra-domain convergence, scalable inter-domain policy exchange, or traffic-engineered path control. PRP explores how these capabilities could coexist within a coherent routing architecture, with particular attention to predictable path selection and safe network-state changes.
 
-PRP is being developed as a research protocol architecture.
+PRP defines a routing architecture and experimental protocol mechanisms; complete interoperable routing exchanges remain under development.
 
 ## Design Principles
 
@@ -24,17 +24,17 @@ PRP is being developed as a research protocol architecture.
 - **Capacity awareness** — Routing decisions account for available resources and the temporary impact of traffic migrations.
 - **Fast, controlled recovery** — Explore local protection and bounded recovery without compromising capacity safety.
 - **Deterministic decisions** — Explicit constraints and reproducible route-selection behavior.
-- **Resilient coordination** — Research into safe transitions during failures, restarts, and changes of control authority.
+- **Resilient coordination** — Mechanisms for safe transitions during failures, restarts, and changes of control authority.
 
 ## Architectural Vision
 
 PRP aims to make routing decisions that consider not only **which path is preferred**, but also **whether and when a transition to that path can occur safely**.
 
-## Research Scope
+## Protocol Development
 
-The project investigates a unified routing model, bounded multi-metric optimization, capacity-safe traffic transitions, coordinated and local recovery, and resilient control-plane state.
+PRP development covers a unified routing model, bounded multi-metric optimization, capacity-safe traffic transitions, coordinated and local recovery, and resilient control-plane state.
 
-The repository contains protocol design documents, deterministic simulations, reference code, and validation tests. Live multi-vendor interoperability, complete wire-protocol specification, production forwarding integration, and real-network convergence performance remain open research areas.
+The repository contains protocol design documents, deterministic simulations, reference code, and validation tests. Live multi-vendor interoperability, complete wire-protocol specification, production forwarding integration, and real-network convergence performance remain open implementation and interoperability work.
 
 ## IETF Publication
 
@@ -49,7 +49,7 @@ The repository contains protocol design documents, deterministic simulations, re
 ## Project Resources
 
 - [Protocol specification (RFCXML)](draft/draft-kapiyoldas-prp-03.xml)
-- [Research implementation](src/)
+- [Reference implementation](src/)
 - [Technical documentation](docs/)
 - [Validation and tests](tests/)
 - [Protocol readiness and open issues](draft/protocol-readiness-matrix.md)
