@@ -15,7 +15,7 @@ Independent Network Protocol Research
 
 Conventional routing approaches typically emphasize different objectives: rapid intra-domain convergence, scalable inter-domain policy exchange, or traffic-engineered path control. PRP explores how these capabilities could coexist within a coherent routing architecture, with particular attention to predictable path selection and safe network-state changes.
 
-PRP is currently an **experimental research architecture**, not a deployed routing standard or a replacement for existing protocols.
+PRP is being developed as a research protocol architecture.
 
 ## Design Principles
 
@@ -45,7 +45,6 @@ The repository contains protocol design documents, deterministic simulations, re
 
 [Read the Internet-Draft on IETF Datatracker](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/)
 
-Publication as an Internet-Draft does not imply IETF endorsement, working-group adoption, RFC status, or standardization.
 
 ## Project Resources
 
