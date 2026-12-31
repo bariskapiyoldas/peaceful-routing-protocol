@@ -1,18 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<rfc version="3" category="exp" submissionType="IETF" consensus="false" docName="draft-kapiyoldas-prp-06" ipr="trust200902">
+<rfc version="3" category="exp" submissionType="independent" docName="draft-kapiyoldas-prp-06" ipr="trust200902">
 <front>
 <title abbrev="Peaceful Routing Protocol">The Peaceful Routing Protocol (PRP)</title>
 <seriesInfo name="Internet-Draft" value="draft-kapiyoldas-prp-06"/>
 <author fullname="Barış Kapıyoldaş" asciiFullname="Baris Kapiyoldas" initials="B." surname="Kapıyoldaş" asciiSurname="Kapiyoldas"><organization>Independent</organization><address><email>kapiyoldas.baris@gmail.com</email></address></author>
 <date year="2026" month="December" day="31"/>
-<area>Routing</area>
 <abstract><t>The Peaceful Routing Protocol (PRP) is an experimental routing protocol. Inside a routing domain it floods signed link-state advertisements carrying delay, loss, bandwidth, and load, computes a shortest-path tree for each of three traffic classes, and precomputes loop-free alternates. Between domains it exchanges prefix routes with their domain paths and applies customer, peer, and provider policy. This document specifies the packet formats, procedures, metric computation, and security mechanisms of PRP version 2 for IPv4.</t></abstract>
 </front>
 <middle>
 <section><name>Introduction</name>
 <t>Link-state protocols such as OSPF <xref target="RFC2328"/> converge quickly inside a domain, while BGP <xref target="RFC4271"/> expresses policy between domains. PRP uses a link-state method inside a domain and a path-vector method with relationship-based policy between domains, in one protocol and one packet format.</t>
-<t>PRP differs from common deployments of those protocols in three ways. Link cost is derived by every router from the same advertised attributes. Three traffic classes are computed from the same database. Every link-state advertisement is signed by its originator, so that a neighbor cannot speak for another router.</t>
-<t>PRP does not interoperate with OSPF, IS-IS, or BGP. It is intended for laboratory and contained experimental networks. Capacity reservation across path changes is a separate, optional mechanism <xref target="I-D.kapiyoldas-prp-capacity"/>; nothing in this document depends on it.</t>
+<t>PRP combines, as fixed parts of one protocol, functions that are usually configured separately: link cost derived by every router from the same advertised attributes, three traffic classes computed from one database, precomputed alternates, and link-state advertisements signed by their originator. None of these techniques is new in itself (<xref target="related"/>).</t>
+<t>PRP does not interoperate with OSPF, IS-IS, or BGP. It is intended for laboratory and contained experimental networks. The abbreviation PRP is also used for the Parallel Redundancy Protocol of IEC 62439-3, which is unrelated. Capacity reservation across path changes is a separate, optional mechanism <xref target="I-D.kapiyoldas-prp-capacity"/>; nothing in this document depends on it.</t>
+</section>
+<section anchor="related"><name>Relationship to Existing Work</name>
+<t>Delay, loss, and bandwidth can be advertised in OSPF <xref target="RFC7471"/> and IS-IS <xref target="RFC8570"/>, and Flexible Algorithm <xref target="RFC9350"/> lets routers of a domain compute additional topologies from shared definitions. Babel <xref target="RFC8966"/> is a distance-vector protocol whose link costs can reflect packet loss. BFD <xref target="RFC5880"/> provides fast failure detection for other protocols. Signing link-state advertisements was specified experimentally for OSPF in <xref target="RFC2154"/>. BGP roles <xref target="RFC9234"/> express the customer and peer relationships used here.</t>
+<t>PRP does not extend these protocols. It is a separate experiment in which the functions above are always present and have one configuration. Whether that is an advantage is a question for the experiment (<xref target="experiment"/>), not an established result.</t>
 </section>
 <section><name>Terminology</name>
 <t>The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in BCP 14 <xref target="RFC2119"/> <xref target="RFC8174"/> when, and only when, they appear in all capitals, as shown here.</t>
@@ -26,7 +29,8 @@
 </dl>
 </section>
 <section><name>Packets</name>
-<t>PRP messages are carried in UDP <xref target="RFC8085"/> over IPv4 to the group 239.21.3.89 with TTL 1, on point-to-point links with one neighbor per interface. The destination port is configured; the reference implementation uses 5879. No port is assigned by this document. All integers are unsigned and in network byte order.</t>
+<t>PRP messages are carried in UDP <xref target="RFC8085"/> over IPv4 to the group 239.21.3.89 with TTL 1, on point-to-point links with one neighbor per interface. The destination port is configured; the reference implementation uses 5879. No port is assigned by this document. All integers are unsigned and in network byte order. The IPv4 source address of a neighbor's packets on an interface is the next-hop address for routes through that neighbor. The domain field is the sender's domain.</t>
+<t>A packet larger than the link MTU is carried by IP fragmentation, with the weaknesses described in <xref target="RFC8900"/>. Implementations need to be able to reassemble the largest permitted packet.</t>
 <artwork><![CDATA[
  0      4    5    6        8        12       16            24
  +------+----+----+--------+--------+--------+-------------+
@@ -40,6 +44,7 @@
 <t>Version is 2. Type is 1 (HELLO), 2 (LSP), 3 (ACK), 4 (ROUTES), or 5 (ROUTES_ACK). A body MUST NOT exceed 65000 octets. The tag is the first 16 octets of HMAC-SHA-256 <xref target="RFC2104"/> over header and body with the link key, which is at least 32 octets.</t>
 <t>The packet number is the boot number multiplied by 2^32 plus a counter incremented for each packet sent on the interface.</t>
 <t>A receiver MUST verify the tag before parsing the body, and MUST silently discard, and count, a packet that: fails verification; has a wrong magic value, version, or length; carries the receiver's own Router ID; has a packet number not greater than the last accepted from that Router ID on that interface; has a domain equal to the local domain on a border interface, or different from it on an internal interface; or is not a HELLO and does not come from a neighbor in state FULL. A discarded packet MUST NOT change protocol state.</t>
+<t>LSP and ACK are processed only on internal interfaces, ROUTES and ROUTES_ACK only on border interfaces. A body that does not have exactly the format of its type is discarded.</t>
 </section>
 <section anchor="adjacency"><name>Neighbor Discovery and Adjacency</name>
 <section><name>HELLO Body</name>
@@ -75,6 +80,7 @@
 <t>The directory MUST be identical on all routers of a domain. How it is distributed is outside this document. A directory MAY list two keys for a router to permit a key change.</t>
 </section>
 <section><name>Origination and Flooding</name>
+<t>A router's LSP lists each FULL neighbor on an internal interface; each local prefix with metric 0, class 0, and an empty path; and, if it is a border router, the best route to each prefix learned from its border neighbors, with metric 0, the class of the relationship, and the path as received. The order of links and prefixes has no meaning. The remaining lifetime sent is rounded up to whole seconds.</t>
 <t>The sequence starts at the boot number multiplied by 2^32 and increases for each new LSP. A router originates a new LSP when its adjacencies, advertised metrics, or prefixes change, and in any case every 20 seconds, one third of the 60-second lifetime.</t>
 <t>On receiving an LSP a router compares sequence numbers. If newer, it stores it for no longer than the carried lifetime or 60 seconds, acknowledges it, sends it to all other internal FULL neighbors, and schedules route computation if links or prefixes differ. If equal, it acknowledges it and stops retransmitting it to that neighbor. If older, it sends back the stored copy. An unknown LSP with lifetime zero is acknowledged and not stored. A router receiving its own LSP with a higher sequence than it has originated acknowledges it, adopts the sequence, and originates again.</t>
 <t>An ACK body is origin (4) and sequence (8). An LSP is retransmitted every 100 ms until a sequence at least as high as the stored one is acknowledged or the adjacency ends. A forwarded LSP carries its remaining lifetime; the signature is unaffected. An LSP other than the router's own is removed when its lifetime expires.</t>
@@ -101,7 +107,7 @@ cost = min(2^31, base * (1 + P[load]))     P = {0, 0, 2, 8}
 <tr><td>latency</td><td>1</td><td>10^7</td><td>1000</td><td>0x10</td></tr>
 <tr><td>bulk</td><td>0</td><td>10^11</td><td>2000</td><td>0x08</td></tr>
 </tbody></table>
-<t>A router MUST compute cost only from advertised attributes and this table, using integer arithmetic. All routers on a path classify a packet the same way. A configuration that rewrites the TOS field inside a domain can cause forwarding loops.</t>
+<t>A router MUST compute cost only from advertised attributes and this table, using integer arithmetic. The values in the table are those of the former TOS octet; they correspond to DSCP 4 and DSCP 2. These code points are not assigned for this purpose <xref target="RFC2474"/>, so the choice is local to a PRP experiment, and traffic entering the domain needs to be remarked. All routers on a path classify a packet the same way. A configuration that rewrites the TOS field inside a domain can cause forwarding loops.</t>
 </section>
 </section>
 <section><name>Route Computation</name>
@@ -115,7 +121,7 @@ cost = min(2^31, base * (1 + P[load]))     P = {0, 0, 2, 8}
 </section>
 <section><name>Routing between Domains</name>
 <t>Each border interface is configured with the neighbor's relationship: customer, peer, or provider. A ROUTES body is entry count (4), version (8), and that many prefix entries in the LSP prefix format. It carries the sender's complete table and replaces what was previously received. A ROUTES_ACK body is four zero octets and the version (8). ROUTES is retransmitted every 100 ms until acknowledged. A receiver ignores a version lower than one already processed in the adjacency.</t>
-<t>A router exports its selected balanced-class routes. To a customer it sends all of them; to a peer or provider only local routes and routes learned from customers. It MUST NOT send a route whose path contains the neighbor's domain, and it prepends its own domain. These rules follow the model analyzed in <xref target="GaoRexford"/>; see also <xref target="RFC9234"/>.</t>
+<t>A router sends ROUTES when the table it would export to a border neighbor differs from the one it last sent in the adjacency, with a version higher than any it used before on that interface since it started. A router exports its selected balanced-class routes. To a customer it sends all of them; to a peer or provider only local routes and routes learned from customers. It MUST NOT send a route whose path contains the neighbor's domain, and it prepends its own domain. These rules follow the model analyzed in <xref target="GaoRexford"/>; see also <xref target="RFC9234"/>.</t>
 <t>A receiver MUST ignore an entry whose path is empty, contains the local domain, or does not begin with the neighbor's domain. It assigns the origin class from its own configuration of the interface and ignores the class and metric in the entry. Among border neighbors offering the same prefix it prefers the lower class, then the shorter path, then the numerically lower path.</t>
 <t>A receiver MUST also ignore an entry whose path has more than 32 domains or whose prefix has host bits set.</t>
 <section anchor="rov"><name>Route Origin Validation</name>
@@ -144,12 +150,15 @@ cost = min(2^31, base * (1 + P[load]))     P = {0, 0, 2, 8}
 <t>The following remain. A compromised router can lie about its own links and metrics within what the two-way check allows, and can drop traffic. Route origin validation (<xref target="rov"/>) covers only listed prefixes and does not protect the path: a border router can still announce unlisted prefixes or forge a path that ends in the permitted domain. Any neighbor can withhold, delay, or re-send LSPs; it can shorten the lifetime field, which is not signed, or inject an old signed LSP that others have already expired. The two-way check keeps such an LSP from restoring a link the other router no longer reports. ROUTES is protected only by the link key.</t>
 <t>PRP does not encrypt; topology is visible to an observer on a link. Replay state is kept in memory; the echoed session value prevents replayed packets from forming an adjacency after a restart. An implementation SHOULD limit the rate of signature verifications per neighbor and of new originations, and bound the database to the directory's routers. An LSP dropped by the limit is not acknowledged, so the neighbor sends it again. The reference implementation allows 500 verifications per second with bursts of 1000 on each interface and bounds the database; it does not yet limit originations.</t>
 </section>
+<section><name>Congestion Considerations</name>
+<t>PRP messages travel one hop (<xref target="RFC8085"/>). HELLO traffic is fixed by the hello interval. LSP and ROUTES are retransmitted every 100 ms without backoff until acknowledged; on a slow or congested link with a large database this can add to the congestion. PRP traffic SHOULD be given priority over data traffic, and this version SHOULD be used only where the database is small compared with link capacity.</t>
+</section>
 <section><name>IANA Considerations</name><t>This document requests no IANA action. Wider experimentation would need an assigned port and multicast address.</t></section>
 <section><name>Implementation Status</name>
 <t>Note to the RFC Editor: remove this section before publication. See <xref target="RFC7942"/>.</t>
 <t>One implementation by the author, in Python, is available at <eref target="https://github.com/bariskapiyoldas/peaceful-routing-protocol"/>. It implements this document for Linux, with tests on a simulated network. Measurements on four routers in Linux network namespaces on one machine, with a 150 ms dead interval, gave a median longest packet loss of 4 ms after loss of carrier and 115 ms after silent packet drop (8 runs each). An earlier session on the same setup measured FRR OSPF with BFD at 50 ms times 3 at 20 ms and 142 ms. These small-scale results do not show that PRP is faster in general. There is no independent implementation.</t>
 </section>
-<section><name>The Experiment</name>
+<section anchor="experiment"><name>The Experiment</name>
 <t>The experiment is to learn whether measured delay, loss, and load can steer routing without instability, and what per-advertisement signatures cost. Success requires two independent implementations that interoperate, no persistent loops in fault-injection tests, bounded route change rates under varying load, and results on topologies of at least 100 routers. Results should be reviewed within two years.</t>
 <t>Not addressed in this version: IPv6, areas and summarization, micro-loop prevention, shared-medium links, and large inter-domain tables.</t>
 </section>
