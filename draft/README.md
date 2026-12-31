@@ -5,16 +5,18 @@
 
 ## Peaceful Routing Protocol (PRP)
 
-**Current repository candidate:** [PRP -02 RFCXML](draft-kapiyoldas-prp-02.xml) · [historical -01 RFCXML](draft-kapiyoldas-prp-01.xml) · [historical -00 RFCXML](draft-kapiyoldas-prp-00.xml) · [Datatracker record](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/).
+**Unsubmitted candidate:** [PRP -03 RFCXML](draft-kapiyoldas-prp-03.xml) · [Recovery experiment](../docs/prp-recovery-authority.md)
 
-The -02 candidate documents a unified routing research architecture and a more precise *bounded capacity-coordination* component: reservation admission, PREPARED/ACTIVATED/VERIFIED transitions, independent evidence requirements, bounded retry, epoch fencing, checkpoint restoration and an abstract intent/commit journal. The source does not specify interoperable transport or message encoding, authenticated evidence, durable leader fencing or measured physical convergence. Revision -02 was posted to IETF Datatracker on 30 December 2026 as an individual Internet-Draft. This does not imply working-group adoption, IETF consensus, RFC publication, or interoperable deployment.
+**Published revisions:** [PRP -02 RFCXML](draft-kapiyoldas-prp-02.xml) · [historical -01 RFCXML](draft-kapiyoldas-prp-01.xml) · [historical -00 RFCXML](draft-kapiyoldas-prp-00.xml) · [Datatracker record](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/).
+
+The -02 revision documents a unified routing research architecture and a more precise *bounded capacity-coordination* component: reservation admission, PREPARED/ACTIVATED/VERIFIED transitions, independent evidence requirements, bounded retry, epoch fencing, checkpoint restoration and an abstract intent/commit journal. The source does not specify interoperable transport or message encoding, authenticated evidence, durable leader fencing or measured physical convergence. Revision -02 was posted to IETF Datatracker on 30 December 2026 as an individual Internet-Draft. This does not imply working-group adoption, IETF consensus, RFC publication, or interoperable deployment.
 
 Reproduce from the repository root:
 
 ```sh
 python3 -m unittest discover -s tests -t . -v
-xml2rfc --text --no-network --out /tmp/prp-02.txt draft/draft-kapiyoldas-prp-02.xml
-idnits --mode submission draft/draft-kapiyoldas-prp-02.xml
+xml2rfc --text --no-network --out /tmp/prp-03.txt draft/draft-kapiyoldas-prp-03.xml
+idnits --mode submission draft/draft-kapiyoldas-prp-03.xml
 ```
 
 See [RFC-readiness gates](../docs/prp-rfc-readiness.md), [bounded retry](../docs/prp-bounded-retransmission.md), [checkpoint recovery](../docs/prp-checkpoint-recovery.md), and [journal limitations](../docs/prp-write-ahead-recovery.md). [PRP CI #193](https://github.com/bariskapiyoldas/peaceful-routing-protocol/actions/runs/52835754216) passed; this is not IETF endorsement.

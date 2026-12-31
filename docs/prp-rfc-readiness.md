@@ -92,4 +92,6 @@ The current repository candidate is [PRP -02 RFCXML](../draft/draft-kapiyoldas-p
 
 The reference model's VERIFIED phase records two abstract evidence classes; it does not prove their independent provenance. PREPARED recovery conservatively treats target forwarding as possible. The abstract journal refuses ambiguous trailing intents, but it cannot detect loss of a complete trailing record pair. A deployable design MUST NOT authorize new capacity admission on an untrusted or incomplete history.
 
-**Next review gate:** reconcile the PRP -02 candidate's broad routing architecture with the bounded coordination scope; specify wire-level message and evidence provenance contracts; then request external technical review. No physical-router or macOS lab is a mandatory prerequisite for initiating that review.
+**Unsubmitted -03 candidate.** The [recovery experiment](prp-recovery-authority.md) models a separately retained witness and one-shot protection with an ingress retirement barrier. The journal alone still cannot detect loss of complete pairs. Storage durability, issuer authentication and independent evidence remain assumptions.
+
+**Next review gate.** Seek independent analysis of the recovery assumptions in [issue 5](https://github.com/bariskapiyoldas/peaceful-routing-protocol/issues/5). Specify observation validity and isolation after loss of the ingress generation floor. A successful CI check is not an external protocol review.
