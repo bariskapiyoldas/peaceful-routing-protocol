@@ -5,6 +5,7 @@ import tempfile
 import ipaddress
 import unittest
 
+from prpd.daemon import parse_interface
 from prpd.engine import Interface, Router
 from prpd import metrics, trust, wire
 from prpd.engine import Interface
@@ -271,6 +272,30 @@ class Limits(unittest.TestCase):
         body = wire.LSP_ID.pack(len(entries), version) + b"".join(map(wire.pack_prefix, entries))
         r._on_routes(r.interfaces["e"], body, 1.0)
         return r.interfaces["e"].learned
+
+    def test_interface_configuration(self):
+        config = {"name": "e", "external": "peer"}
+        key = "ab" * 32
+        self.assertEqual(parse_interface(config, key).max_prefixes, 1000)
+        for value in (0, -1, 1.5, True, "10", None):
+            with self.subTest(value=value), self.assertRaises(SystemExit):
+                parse_interface(dict(config, max_prefixes=value), key)
+        with self.assertRaises(SystemExit):
+            parse_interface(dict(config, accept_keys=["cd" * 31]), key)
+        link = parse_interface(dict(config, key=key, accept_keys=["cd" * 32]))
+        self.assertEqual(link.accept_keys, (bytes.fromhex("cd" * 32),))
+
+    def test_configured_limit_and_recovery(self):
+        r, _ = self.router()
+        link = parse_interface({"name": "e", "key": "ab" * 32, "external": "peer",
+                                "max_prefixes": 1})
+        link.state, link.neighbor, link.neighbor_domain = "FULL", 2, 65001
+        r.interfaces["e"] = link
+        entries = [(n << 8, 24, 0, 0, (65001,)) for n in (1, 2)]
+        self.assertEqual(len(self.routes(r, entries[:1])), 1)
+        self.assertEqual(self.routes(r, entries, version=2), {})
+        self.assertEqual(self.routes(r, entries[:1], version=1), {})
+        self.assertEqual(len(self.routes(r, entries[:1], version=3)), 1)
 
     def test_oversized_table_does_not_stop_the_router(self):
         r, _ = self.router()
