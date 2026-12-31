@@ -81,17 +81,19 @@ Table of Contents
    7.  Route Computation . . . . . . . . . . . . . . . . . . . . . .   8
      7.1.  Fast Repair . . . . . . . . . . . . . . . . . . . . . . .   8
    8.  Routing between Domains . . . . . . . . . . . . . . . . . . .   9
-   9.  Protocol Constants and Configuration  . . . . . . . . . . . .   9
+     8.1.  Route Origin Validation . . . . . . . . . . . . . . . . .   9
+     8.2.  Size Limits . . . . . . . . . . . . . . . . . . . . . . .  10
+   9.  Protocol Constants and Configuration  . . . . . . . . . . . .  10
    10. Manageability Considerations  . . . . . . . . . . . . . . . .  10
-   11. Security Considerations . . . . . . . . . . . . . . . . . . .  10
+   11. Security Considerations . . . . . . . . . . . . . . . . . . .  11
    12. IANA Considerations . . . . . . . . . . . . . . . . . . . . .  11
    13. Implementation Status . . . . . . . . . . . . . . . . . . . .  11
-   14. The Experiment  . . . . . . . . . . . . . . . . . . . . . . .  11
-   15. Test Vectors  . . . . . . . . . . . . . . . . . . . . . . . .  11
+   14. The Experiment  . . . . . . . . . . . . . . . . . . . . . . .  12
+   15. Test Vectors  . . . . . . . . . . . . . . . . . . . . . . . .  12
    16. Normative References  . . . . . . . . . . . . . . . . . . . .  12
-   17. Informative References  . . . . . . . . . . . . . . . . . . .  12
-   Acknowledgments . . . . . . . . . . . . . . . . . . . . . . . . .  13
-   Author's Address  . . . . . . . . . . . . . . . . . . . . . . . .  13
+   17. Informative References  . . . . . . . . . . . . . . . . . . .  13
+   Acknowledgments . . . . . . . . . . . . . . . . . . . . . . . . .  14
+   Author's Address  . . . . . . . . . . . . . . . . . . . . . . . .  14
 
 1.  Introduction
 
@@ -101,11 +103,9 @@ Table of Contents
    with relationship-based policy between domains, in one protocol and
    one packet format.
 
-   PRP differs from common deployments of those protocols in three ways.
-   Link cost is derived by every router from the same advertised
-   attributes.  Three traffic classes are computed from the same
-   database.  Every link-state advertisement is signed by its
-   originator, so that a neighbor cannot speak for another router.
+
+
+
 
 
 
@@ -113,6 +113,12 @@ Kapiyoldas                 Expires 4 July 2027                  [Page 2]
 
 Internet-Draft          Peaceful Routing Protocol          December 2026
 
+
+   PRP differs from common deployments of those protocols in three ways.
+   Link cost is derived by every router from the same advertised
+   attributes.  Three traffic classes are computed from the same
+   database.  Every link-state advertisement is signed by its
+   originator, so that a neighbor cannot speak for another router.
 
    PRP does not interoperate with OSPF, IS-IS, or BGP.  It is intended
    for laboratory and contained experimental networks.  Capacity
@@ -154,12 +160,6 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
    interface.  The destination port is configured; the reference
    implementation uses 5879.  No port is assigned by this document.  All
    integers are unsigned and in network byte order.
-
-
-
-
-
-
 
 
 
@@ -481,9 +481,41 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
    neighbors offering the same prefix it prefers the lower class, then
    the shorter path, then the numerically lower path.
 
-   The whole table travels in one message, which limits this version to
-   a few thousand prefixes.  It is not a substitute for BGP at Internet
-   scale.
+   A receiver MUST also ignore an entry whose path has more than 32
+   domains or whose prefix has host bits set.
+
+8.1.  Route Origin Validation
+
+   The directory MAY list route origins, each a prefix, a maximum
+   length, and a domain number.  A received entry whose prefix is equal
+   to or inside a listed prefix is accepted only if some such item names
+   the last domain of the entry's path and the entry's length is not
+   above that item's maximum length.  Entries not covered by any item
+   are accepted.  The states follow [RFC6811].  This checks the
+   originating domain only, not the rest of the path.
+
+
+
+
+
+
+
+
+Kapiyoldas                 Expires 4 July 2027                  [Page 9]
+
+Internet-Draft          Peaceful Routing Protocol          December 2026
+
+
+8.2.  Size Limits
+
+   A router MUST limit the number of entries it accepts from each border
+   neighbor (default 1000).  If a ROUTES message has more, the router
+   acknowledges it and ignores all routes from that neighbor.  The LSP
+   and the ROUTES message each have to fit in one body of 65000 octets;
+   a router that has more entries MUST leave out the excess, keeping its
+   local prefixes, and SHOULD report this.  This version therefore
+   carries a few thousand prefixes at most and is not a substitute for
+   BGP at Internet scale.
 
 9.  Protocol Constants and Configuration
 
@@ -498,14 +530,6 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
         +-----------------------------------------------+--------+
         | LSP and ROUTES retransmission                 | 100 ms |
         +-----------------------------------------------+--------+
-
-
-
-Kapiyoldas                 Expires 4 July 2027                  [Page 9]
-
-Internet-Draft          Peaceful Routing Protocol          December 2026
-
-
         | LSP lifetime                                  | 60 s   |
         +-----------------------------------------------+--------+
 
@@ -529,6 +553,15 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
    failures on loaded routers; operators SHOULD start with longer dead
    intervals and reduce them after observation.
 
+
+
+
+
+Kapiyoldas                 Expires 4 July 2027                 [Page 10]
+
+Internet-Draft          Peaceful Routing Protocol          December 2026
+
+
 11.  Security Considerations
 
    The threats described in [RFC3552] apply.  Link keys authenticate
@@ -538,13 +571,14 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
 
    The following remain.  A compromised router can lie about its own
    links and metrics within what the two-way check allows, and can drop
-   traffic.  A border router can announce any external prefix or path,
-   since there is no origin validation such as [RFC6811].  Any neighbor
-   can withhold, delay, or re-send LSPs; it can shorten the lifetime
-   field, which is not signed, or inject an old signed LSP that others
-   have already expired.  The two-way check keeps such an LSP from
-   restoring a link the other router no longer reports.  ROUTES is
-   protected only by the link key.
+   traffic.  Route origin validation (Section 8.1) covers only listed
+   prefixes and does not protect the path: a border router can still
+   announce unlisted prefixes or forge a path that ends in the permitted
+   domain.  Any neighbor can withhold, delay, or re-send LSPs; it can
+   shorten the lifetime field, which is not signed, or inject an old
+   signed LSP that others have already expired.  The two-way check keeps
+   such an LSP from restoring a link the other router no longer reports.
+   ROUTES is protected only by the link key.
 
    PRP does not encrypt; topology is visible to an observer on a link.
    Replay state is kept in memory; the echoed session value prevents
@@ -553,14 +587,6 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
    originations per neighbor, and bound the database to the directory's
    routers.  The reference implementation bounds the database but does
    not yet rate limit.
-
-
-
-
-Kapiyoldas                 Expires 4 July 2027                 [Page 10]
-
-Internet-Draft          Peaceful Routing Protocol          December 2026
-
 
 12.  IANA Considerations
 
@@ -582,6 +608,15 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
    measured FRR OSPF with BFD at 50 ms times 3 at 20 ms and 142 ms.
    These small-scale results do not show that PRP is faster in general.
    There is no independent implementation.
+
+
+
+
+
+Kapiyoldas                 Expires 4 July 2027                 [Page 11]
+
+Internet-Draft          Peaceful Routing Protocol          December 2026
+
 
 14.  The Experiment
 
@@ -611,13 +646,6 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
 
    8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c
 
-
-
-Kapiyoldas                 Expires 4 July 2027                 [Page 11]
-
-Internet-Draft          Peaceful Routing Protocol          December 2026
-
-
    LSP body with signature: origin 21.3.19.89, domain 65000, sequence
    2^32+1, lifetime 60, one link (neighbor 2, delay 1000, loss 0,
    bandwidth 1000000, load 0), one local prefix 10.0.1.0/24 with metric
@@ -637,6 +665,14 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
    [RFC2119]  Bradner, S., "Key words for use in RFCs to Indicate
               Requirement Levels", RFC 2119, March 1997,
               <https://www.rfc-editor.org/rfc/rfc2119>.
+
+
+
+
+Kapiyoldas                 Expires 4 July 2027                 [Page 12]
+
+Internet-Draft          Peaceful Routing Protocol          December 2026
+
 
    [RFC8032]  Josefsson, S. and I. Liusvaara, "Edwards-Curve Digital
               Signature Algorithm (EdDSA)", RFC 8032, January 2017,
@@ -667,13 +703,6 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
               Austein, "BGP Prefix Origin Validation", RFC 6811, January
               2013, <https://www.rfc-editor.org/rfc/rfc6811>.
 
-
-
-Kapiyoldas                 Expires 4 July 2027                 [Page 12]
-
-Internet-Draft          Peaceful Routing Protocol          December 2026
-
-
    [RFC7942]  Sheffer, Y. and A. Farrel, "Improving Awareness of Running
               Code: The Implementation Status Section", RFC 7942, July
               2016, <https://www.rfc-editor.org/rfc/rfc7942>.
@@ -691,6 +720,15 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
               Gao, L. and J. Rexford, "Stable Internet Routing Without
               Global Coordination", IEEE/ACM Transactions on Networking
               9(6), December 2001.
+
+
+
+
+
+Kapiyoldas                 Expires 4 July 2027                 [Page 13]
+
+Internet-Draft          Peaceful Routing Protocol          December 2026
+
 
    [I-D.kapiyoldas-prp-capacity]
               Kapıyoldaş, B., "PRP Capacity-Safe Path Transition and
@@ -725,4 +763,22 @@ Author's Address
 
 
 
-Kapiyoldas                 Expires 4 July 2027                 [Page 13]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Kapiyoldas                 Expires 4 July 2027                 [Page 14]
