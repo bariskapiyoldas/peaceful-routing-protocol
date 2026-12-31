@@ -44,18 +44,19 @@
  +---------------------------------------------------------+
 ]]></artwork>
 <t>Both ends of a link use the same packet version. A router configured for version 2 discards version 3 packets and vice versa. Version 3 supports segmentation as described in <xref target="segmentation"/>. Type is 1 (HELLO), 2 (LSP), 3 (ACK), 4 (ROUTES), 5 (ROUTES_ACK), or, in version 3, 6 (SEGMENT). The body of one packet <bcp14>MUST NOT</bcp14> exceed 65000 octets. The tag is the first 16 octets of HMAC-SHA-256 <xref target="RFC2104"/> over header and body with the link key, which is at least 32 octets.</t>
-<t>The packet number is the boot number multiplied by 2^32 plus a counter incremented for each packet sent on the interface.</t>
+<t>The packet number is the boot number multiplied by 2^32 plus a counter incremented for each packet sent on the interface. A counter that passes 2^32 carries into the upper half. Choosing as boot number the current time in seconds, or one more than the stored number if that is larger, keeps later starts above such a carry.</t>
 <t>A receiver <bcp14>MUST</bcp14> verify the tag before parsing the body. It <bcp14>MUST</bcp14> silently discard the packet and increment a discard counter if any of the following conditions holds.</t>
 <ul>
 <li>Tag verification fails.</li>
 <li>The magic value, version, or length is invalid.</li>
 <li>The sender's Router ID or domain is zero.</li>
 <li>The sender's Router ID matches the receiver's Router ID.</li>
-<li>The packet number is less than or equal to the last number accepted from this Router ID on this interface.</li>
+<li>The packet is not a SEGMENT and its packet number is less than or equal to that of the last packet other than a SEGMENT accepted from this Router ID on this interface.</li>
+<li>The packet is a SEGMENT that fails the check in <xref target="segmentation"/>.</li>
 <li>The sender's domain matches the local domain on a border interface or differs from it on an internal interface.</li>
 <li>The packet is not a HELLO and the sender is not a neighbor in the FULL state.</li>
 </ul>
-<t>A discarded packet <bcp14>MUST NOT</bcp14> change protocol state.</t>
+<t>A discarded packet <bcp14>MUST NOT</bcp14> change protocol state. A receiver keeps the last accepted number when an adjacency ends, for as long as it runs.</t>
 <t>LSP and ACK are processed only on internal interfaces, ROUTES and ROUTES_ACK only on border interfaces. A body that does not have exactly the format of its type is discarded.</t>
 </section>
 <section anchor="segmentation"><name>Segmentation (Version 3)</name>
@@ -67,8 +68,8 @@
 <tr><td>Digest</td><td>32</td><td>SHA-256 <xref target="RFC6234"/> of the whole message; for an LSP, with the lifetime field set to zero</td></tr>
 <tr><td>Data</td><td>1 to 1100</td><td>octets from index times 1100; only the last is shorter than 1100</td></tr>
 </tbody></table>
-<t>SEGMENT is accepted only from a FULL neighbor. The message type has to be LSP on an internal interface and ROUTES on a border interface. A receiver collects segments by message type, total length, and digest, holds at most 8 incomplete messages per interface, and discards one 5 seconds after its last new segment or 30 seconds after its first. It discards one that receives a different copy of a segment, except that a later first segment of an LSP may differ in the lifetime field and then replaces the earlier one. A complete message whose digest matches is processed as if received unsegmented; an LSP lifetime is first reduced by the whole seconds since the copy of segment 0 that is used was received. Nothing changes and nothing is acknowledged before that. The sender retransmits the whole message. Because packet numbers have to increase, a segment that arrives after a later one is discarded; reordering on a link therefore delays a message until a retransmission.
-</t>
+<t>SEGMENT is accepted only from a FULL neighbor. The message type has to be LSP on an internal interface and ROUTES on a border interface. A receiver collects segments by message type, total length, and digest, holds at most 8 incomplete messages per interface, and discards one 5 seconds after its last new segment or 30 seconds after its first. It discards one that receives a different copy of a segment, except that a later first segment of an LSP may differ in the lifetime field and then replaces the earlier one. A complete message whose digest matches is processed as if received unsegmented; an LSP lifetime is first reduced by the whole seconds since the copy of segment 0 that is used was received. Nothing changes and nothing is acknowledged before that. The sender retransmits the whole message. A receiver holds at most 8 incomplete messages per interface and discards a segment that would start another. Leaving FULL discards them.</t>
+<t>Segments are sent in bursts, so a strict order check would discard most of a burst on a link that reorders packets, and a large message might never be completed. A receiver therefore accepts a SEGMENT whose number is lower than that of a packet already accepted, if the number is higher than that of the HELLO that brought the adjacency to FULL, is less than 1024 below the highest SEGMENT number accepted since then, and has not been accepted before. It <bcp14>MUST</bcp14> remember the accepted numbers well enough to accept no SEGMENT twice. An accepted SEGMENT does not change the number against which other packet types are checked. A receiver that requires SEGMENT numbers to increase interoperates, but can fail to complete large messages on such a link.</t>
 <t>A sender <bcp14>SHOULD</bcp14> pace the SEGMENT packets of each interface; the reference implementation sends at most 64 at once and then 2000 per second. Other packets, HELLO in particular, are not held behind queued segments. A packet number is assigned when a packet is sent, not when it is queued. A retransmission does not queue a second copy of a message whose segments are still waiting, and leaving FULL discards the queue.</t>
 <t>The digest detects assembly errors. Authentication comes from the tag of each packet and, for an LSP, from the origin signature over the reassembled body.</t>
 </section>
@@ -179,7 +180,7 @@ cost = min(2^31, base * (1 + P[load]))     P = {0, 0, 2, 8}
 <tr><td>Load hold time (if load is used)</td><td>30 s to 1920 s</td></tr>
 <tr><td>LSP lifetime</td><td>60 s</td></tr>
 </tbody></table>
-<t>Per router: Router ID, domain, signing key, directory, local prefixes, and a file or equivalent for the boot number. The boot number <bcp14>MUST</bcp14> be made durable before any packet is sent with it. Per interface: link key, optionally additional accepted link keys, bandwidth, relationship if it is a border interface, and optionally delay.</t>
+<t>Per router: Router ID, domain, signing key, directory, local prefixes, and a file or equivalent for the boot number. The boot number <bcp14>MUST</bcp14> be made durable before any packet is sent with it. A router <bcp14>MUST NOT</bcp14> send packets if the stored number cannot be read, the new one cannot be stored, or it would exceed 2^32 - 1. If the stored number is lost, the new one has to exceed all earlier ones; otherwise neighbors discard the router's packets until they restart. Per interface: link key, optionally additional accepted link keys, bandwidth, relationship if it is a border interface, and optionally delay.</t>
 <t>To change a link key, both ends first accept the new key, then each starts sending with it, then both stop accepting the old key.</t>
 </section>
 <section><name>Manageability Considerations</name>
@@ -202,7 +203,7 @@ cost = min(2^31, base * (1 + P[load]))     P = {0, 0, 2, 8}
 <li>In a four-router topology with a 150 ms dead interval, the median longest interval of packet loss over eight trials per failure was 5 ms after loss of carrier and 116 ms after silent packet loss. In an earlier run on the same setup, FRR OSPF with BFD (50 ms interval, multiplier 3) yielded 20 ms and 142 ms, respectively.</li>
 <li>In three runs of a 50-router topology with a 1 second dead interval, all routes were correct 3.4 to 3.8 seconds after startup. With five link failures in each run, the time to restore correct routes ranged from 0.6 to 4.5 seconds. The routers used about 1.5 of the two cores while idle, so these times largely reflect processing limits of the host.</li>
 </ul>
-<t>In a separate simulation with 100 routers and 2 percent packet loss, all ordered pairs were reachable at the final check. These observations do not establish comparative performance or exclude transient forwarding loops.</t>
+<t>In a separate simulation with 100 routers and 2 percent packet loss, all ordered pairs were reachable at the final check. In a simulation that delayed each packet by a random extra time of up to 5 ms, so that packets overtook each other, messages of up to 20000 prefixes crossed two hops within 0.2 seconds; with a strict order check for SEGMENT packets, messages of 1000 or more prefixes did not arrive within 60 seconds. These observations do not establish comparative performance or exclude transient forwarding loops.</t>
 </section>
 <section anchor="experiment"><name>Experimental Objectives and Evaluation Criteria</name>
 <t>The experiment evaluates whether measured link attributes can guide route selection without persistent oscillation and quantifies the cost of signing and verifying link-state advertisements. The evaluation should report route changes over time, reachability after failures, and processing costs with the topology, traffic demand, and timer settings used in each trial.</t>
@@ -211,7 +212,7 @@ cost = min(2^31, base * (1 + P[load]))     P = {0, 0, 2, 8}
 </section>
 <section><name>Changes from -07</name>
 <t>Note to the RFC Editor: remove this section before publication.</t>
-<t>This revision introduces an acknowledgment window for initial database synchronization, segment pacing, and an optional local convergence delay, and clarifies the protocol architecture, implementation status, and experimental evaluation criteria. It also states several receiver and sender checks precisely, so that independent implementations treat unusual values alike. Packet formats and test vectors are unchanged from revision 07.</t>
+<t>This revision introduces an acknowledgment window for initial database synchronization, segment pacing, and an optional local convergence delay, and clarifies the protocol architecture, implementation status, and experimental evaluation criteria. It also states several receiver and sender checks precisely, so that independent implementations treat unusual values alike. It adds a bounded receive window for SEGMENT packets, without which large messages could fail to arrive on links that reorder packets. Packet formats and test vectors are unchanged from revision 07.</t>
 </section>
 <section anchor="vectors"><name>Test Vectors</name>
 <t>Line breaks are not part of the values. Link key: octets 00 through 1f. A HELLO from Router ID 21.3.19.89 (0x15031359), domain 65000, packet number 2^32+1, profile 1, send time 1000000, session 0x1111111111111111, listing neighbor 2:</t>

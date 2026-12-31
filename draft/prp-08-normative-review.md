@@ -1,6 +1,6 @@
 # PRP-08 normative review — packet transport and replay
 
-Status: OPEN REVIEW (not a claim of implementation correctness). Revision remains `-08`. The published `-07` is untouched.
+Status: findings answered below by the implementation's author side on 2026-12-31; independent review still open (not a claim of implementation correctness). Revision remains `-08`. The published `-07` is untouched.
 
 ## Source inspected
 
@@ -48,3 +48,15 @@ A sender SHOULD pace segments; the reference behavior is a burst of up to 64 fol
 - Generated RFCXML and text match the source.
 - Unit/integration tests and `idnits` results are recorded with commands, environment, and date.
 - Independent review remains required before claiming interoperability or RFC readiness.
+
+## Resolution, 2026-12-31
+
+These answers come from the same side that wrote the code. They are not an independent review.
+
+| Finding | Result | Evidence |
+|---|---|---|
+| R1 reordering | Confirmed and worse than described: with 0.2 ms jitter, segmented messages of 1000 or more prefixes did not arrive within 60 s. Fixed with a 1024-number receive window for SEGMENT packets only, accepted once each and only above the HELLO that opened the adjacency. Wire format unchanged. | `benchmarks/prpd_sim_reorder.py`, `results/prpd-sim-reorder.txt`, `tests/test_prpd_segments.py` |
+| R2 replay and restart | Text now states counter carry, unreadable, unwritable, exhausted, or lost boot state, and that the last accepted number survives adjacency loss. Behavior unchanged. | `tests/test_prpd_hardening.py`, `tests/test_prpd.py` |
+| R3 reassembly limits | At most 8 incomplete messages per interface (4 MiB of data); a ninth is discarded, nothing is evicted; expiry after 5 s idle or 30 s; cleared on leaving FULL. Stated in the text. | `tests/test_prpd_segments.py` |
+| R4 pacing | No change. The text already says the fixed rate is not congestion control. Behavior under real congestion is unmeasured and remains open. | `tests/test_prpd_pacing.py` |
+| R5 source of truth | CI regenerates the XML from the `.src` file and fails on any difference. | `.github/workflows/ci.yml` |

@@ -1,0 +1,19 @@
+Before the segment receive window (commit 8297f9f), 2026-12-31: with 0.2, 1, or 5 ms jitter, messages of 1000, 6000, and 20000 prefixes did not arrive within 60 s.
+
+With the window:
+jitter  0.0 ms,   100 prefixes: arrived after 0.05 s; not full 0; advertised loss 0 ppm; discarded 0
+jitter  0.0 ms,  1000 prefixes: arrived after 0.05 s; not full 0; advertised loss 0 ppm; discarded 0
+jitter  0.0 ms,  6000 prefixes: arrived after 0.05 s; not full 0; advertised loss 0 ppm; discarded 0
+jitter  0.0 ms, 20000 prefixes: arrived after 0.15 s; not full 0; advertised loss 0 ppm; discarded 0
+jitter  0.2 ms,   100 prefixes: arrived after 0.05 s; not full 0; advertised loss 0 ppm; discarded 4
+jitter  0.2 ms,  1000 prefixes: arrived after 0.05 s; not full 0; advertised loss 0 ppm; discarded 4
+jitter  0.2 ms,  6000 prefixes: arrived after 0.05 s; not full 0; advertised loss 0 ppm; discarded 4
+jitter  0.2 ms, 20000 prefixes: arrived after 0.15 s; not full 0; advertised loss 0 ppm; discarded 4
+jitter  1.0 ms,   100 prefixes: arrived after 0.05 s; not full 0; advertised loss 0 ppm; discarded 7
+jitter  1.0 ms,  1000 prefixes: arrived after 0.05 s; not full 0; advertised loss 0 ppm; discarded 7
+jitter  1.0 ms,  6000 prefixes: arrived after 0.05 s; not full 0; advertised loss 0 ppm; discarded 7
+jitter  1.0 ms, 20000 prefixes: arrived after 0.15 s; not full 0; advertised loss 0 ppm; discarded 7
+jitter  5.0 ms,   100 prefixes: arrived after 0.05 s; not full 0; advertised loss 0 ppm; discarded 8
+jitter  5.0 ms,  1000 prefixes: arrived after 0.05 s; not full 0; advertised loss 0 ppm; discarded 8
+jitter  5.0 ms,  6000 prefixes: arrived after 0.05 s; not full 0; advertised loss 0 ppm; discarded 8
+jitter  5.0 ms, 20000 prefixes: arrived after 0.15 s; not full 0; advertised loss 0 ppm; discarded 8

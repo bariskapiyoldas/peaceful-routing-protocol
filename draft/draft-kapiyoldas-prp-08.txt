@@ -73,32 +73,32 @@ Table of Contents
    5.  Segmentation (Version 3)  . . . . . . . . . . . . . . . . . .   6
    6.  Neighbor Discovery and Adjacency  . . . . . . . . . . . . . .   7
      6.1.  HELLO Body  . . . . . . . . . . . . . . . . . . . . . . .   7
-     6.2.  Neighbor State Transitions  . . . . . . . . . . . . . . .   7
+     6.2.  Neighbor State Transitions  . . . . . . . . . . . . . . .   8
    7.  Link-State Advertisements . . . . . . . . . . . . . . . . . .   8
-     7.1.  Format  . . . . . . . . . . . . . . . . . . . . . . . . .   8
+     7.1.  Format  . . . . . . . . . . . . . . . . . . . . . . . . .   9
      7.2.  Origin Authentication . . . . . . . . . . . . . . . . . .   9
      7.3.  Origination and Flooding  . . . . . . . . . . . . . . . .   9
    8.  Initial Database Synchronization  . . . . . . . . . . . . . .  10
-   9.  Routing Metrics and Cost Computation  . . . . . . . . . . . .  10
+   9.  Routing Metrics and Cost Computation  . . . . . . . . . . . .  11
      9.1.  Measurement . . . . . . . . . . . . . . . . . . . . . . .  11
-     9.2.  Advertised Values . . . . . . . . . . . . . . . . . . . .  11
+     9.2.  Advertised Values . . . . . . . . . . . . . . . . . . . .  12
      9.3.  Cost  . . . . . . . . . . . . . . . . . . . . . . . . . .  12
    10. Route Computation . . . . . . . . . . . . . . . . . . . . . .  12
      10.1.  Fast Reroute and Loop-Free Alternates  . . . . . . . . .  13
-   11. Inter-Domain Routing Procedures . . . . . . . . . . . . . . .  13
+   11. Inter-Domain Routing Procedures . . . . . . . . . . . . . . .  14
      11.1.  Route Origin Validation  . . . . . . . . . . . . . . . .  14
-     11.2.  Size Limits  . . . . . . . . . . . . . . . . . . . . . .  14
+     11.2.  Size Limits  . . . . . . . . . . . . . . . . . . . . . .  15
    12. Protocol Constants and Configuration  . . . . . . . . . . . .  15
-   13. Manageability Considerations  . . . . . . . . . . . . . . . .  15
+   13. Manageability Considerations  . . . . . . . . . . . . . . . .  16
    14. Security Considerations . . . . . . . . . . . . . . . . . . .  16
-   15. Congestion Considerations . . . . . . . . . . . . . . . . . .  16
-   16. IANA Considerations . . . . . . . . . . . . . . . . . . . . .  16
+   15. Congestion Considerations . . . . . . . . . . . . . . . . . .  17
+   16. IANA Considerations . . . . . . . . . . . . . . . . . . . . .  17
    17. Implementation Status . . . . . . . . . . . . . . . . . . . .  17
-   18. Experimental Objectives and Evaluation Criteria . . . . . . .  17
+   18. Experimental Objectives and Evaluation Criteria . . . . . . .  18
    19. Changes from -07  . . . . . . . . . . . . . . . . . . . . . .  18
    20. Test Vectors  . . . . . . . . . . . . . . . . . . . . . . . .  18
-   21. References  . . . . . . . . . . . . . . . . . . . . . . . . .  18
-     21.1.  Normative References . . . . . . . . . . . . . . . . . .  18
+   21. References  . . . . . . . . . . . . . . . . . . . . . . . . .  19
+     21.1.  Normative References . . . . . . . . . . . . . . . . . .  19
      21.2.  Informative References . . . . . . . . . . . . . . . . .  19
    Acknowledgments . . . . . . . . . . . . . . . . . . . . . . . . .  21
    Author's Address  . . . . . . . . . . . . . . . . . . . . . . . .  21
@@ -244,7 +244,10 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
    body with the link key, which is at least 32 octets.
 
    The packet number is the boot number multiplied by 2^32 plus a
-   counter incremented for each packet sent on the interface.
+   counter incremented for each packet sent on the interface.  A counter
+   that passes 2^32 carries into the upper half.  Choosing as boot
+   number the current time in seconds, or one more than the stored
+   number if that is larger, keeps later starts above such a carry.
 
    A receiver MUST verify the tag before parsing the body.  It MUST
    silently discard the packet and increment a discard counter if any of
@@ -258,20 +261,17 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
 
    *  The sender's Router ID matches the receiver's Router ID.
 
-   *  The packet number is less than or equal to the last number
-      accepted from this Router ID on this interface.
+   *  The packet is not a SEGMENT and its packet number is less than or
+      equal to that of the last packet other than a SEGMENT accepted
+      from this Router ID on this interface.
+
+   *  The packet is a SEGMENT that fails the check in Section 5.
 
    *  The sender's domain matches the local domain on a border interface
       or differs from it on an internal interface.
 
    *  The packet is not a HELLO and the sender is not a neighbor in the
       FULL state.
-
-   A discarded packet MUST NOT change protocol state.
-
-   LSP and ACK are processed only on internal interfaces, ROUTES and
-   ROUTES_ACK only on border interfaces.  A body that does not have
-   exactly the format of its type is discarded.
 
 
 
@@ -281,6 +281,14 @@ Kapiyoldas                 Expires 4 July 2027                  [Page 5]
 
 Internet-Draft          Peaceful Routing Protocol          December 2026
 
+
+   A discarded packet MUST NOT change protocol state.  A receiver keeps
+   the last accepted number when an adjacency ends, for as long as it
+   runs.
+
+   LSP and ACK are processed only on internal interfaces, ROUTES and
+   ROUTES_ACK only on border interfaces.  A body that does not have
+   exactly the format of its type is discarded.
 
 5.  Segmentation (Version 3)
 
@@ -322,14 +330,6 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
    an LSP lifetime is first reduced by the whole seconds since the copy
    of segment 0 that is used was received.  Nothing changes and nothing
    is acknowledged before that.  The sender retransmits the whole
-   message.  Because packet numbers have to increase, a segment that
-   arrives after a later one is discarded; reordering on a link
-   therefore delays a message until a retransmission.
-
-   A sender SHOULD pace the SEGMENT packets of each interface; the
-   reference implementation sends at most 64 at once and then 2000 per
-   second.  Other packets, HELLO in particular, are not held behind
-   queued segments.  A packet number is assigned when a packet is sent,
 
 
 
@@ -338,6 +338,27 @@ Kapiyoldas                 Expires 4 July 2027                  [Page 6]
 Internet-Draft          Peaceful Routing Protocol          December 2026
 
 
+   message.  A receiver holds at most 8 incomplete messages per
+   interface and discards a segment that would start another.  Leaving
+   FULL discards them.
+
+   Segments are sent in bursts, so a strict order check would discard
+   most of a burst on a link that reorders packets, and a large message
+   might never be completed.  A receiver therefore accepts a SEGMENT
+   whose number is lower than that of a packet already accepted, if the
+   number is higher than that of the HELLO that brought the adjacency to
+   FULL, is less than 1024 below the highest SEGMENT number accepted
+   since then, and has not been accepted before.  It MUST remember the
+   accepted numbers well enough to accept no SEGMENT twice.  An accepted
+   SEGMENT does not change the number against which other packet types
+   are checked.  A receiver that requires SEGMENT numbers to increase
+   interoperates, but can fail to complete large messages on such a
+   link.
+
+   A sender SHOULD pace the SEGMENT packets of each interface; the
+   reference implementation sends at most 64 at once and then 2000 per
+   second.  Other packets, HELLO in particular, are not held behind
+   queued segments.  A packet number is assigned when a packet is sent,
    not when it is queued.  A retransmission does not queue a second copy
    of a message whose segments are still waiting, and leaving FULL
    discards the queue.
@@ -365,6 +386,14 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
    | Session        | 8      | sender's current session value         |
    +----------------+--------+----------------------------------------+
    | Echoed session | 8      | neighbor's last session value, or 0    |
+
+
+
+Kapiyoldas                 Expires 4 July 2027                  [Page 7]
+
+Internet-Draft          Peaceful Routing Protocol          December 2026
+
+
    +----------------+--------+----------------------------------------+
    | Hello number   | 4      | incremented for each HELLO on the      |
    |                |        | interface                              |
@@ -384,15 +413,6 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
    unpredictable.  It MUST NOT be replaced when an adjacency ends
    because of the content of a neighbor's HELLO; otherwise the two
    routers would keep resetting each other.
-
-
-
-
-
-Kapiyoldas                 Expires 4 July 2027                  [Page 7]
-
-Internet-Draft          Peaceful Routing Protocol          December 2026
-
 
    A neighbor is DOWN, INIT, or FULL.  On an accepted HELLO the state
    becomes FULL if the neighbor list contains the local Router ID and
@@ -422,6 +442,14 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
 
 7.  Link-State Advertisements
 
+
+
+
+Kapiyoldas                 Expires 4 July 2027                  [Page 8]
+
+Internet-Draft          Peaceful Routing Protocol          December 2026
+
+
 7.1.  Format
 
    An LSP body consists of: origin Router ID (4), sequence (8),
@@ -437,18 +465,6 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
    A prefix is: IPv4 network (4), length (1, at most 32), metric (4),
    origin class (1: 0 local, 1 customer, 2 peer, 3 provider), path
    length (1), and that many domain numbers (4 each).
-
-
-
-
-
-
-
-
-Kapiyoldas                 Expires 4 July 2027                  [Page 8]
-
-Internet-Draft          Peaceful Routing Protocol          December 2026
-
 
 7.2.  Origin Authentication
 
@@ -483,28 +499,18 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
    the path as received.  The order of links and prefixes has no
    meaning.  The remaining lifetime sent is rounded up to whole seconds.
 
-   The sequence starts at the boot number multiplied by 2^32 and
-   increases for each new LSP.  A router originates a new LSP when its
-   adjacencies, advertised metrics, or prefixes change, and in any case
-   after one third of the 60-second lifetime, shortened by a random
-   amount of up to one quarter.
-
-
-
-
-
-
-
-
-
-
-
 
 
 Kapiyoldas                 Expires 4 July 2027                  [Page 9]
 
 Internet-Draft          Peaceful Routing Protocol          December 2026
 
+
+   The sequence starts at the boot number multiplied by 2^32 and
+   increases for each new LSP.  A router originates a new LSP when its
+   adjacencies, advertised metrics, or prefixes change, and in any case
+   after one third of the 60-second lifetime, shortened by a random
+   amount of up to one quarter.
 
    On receiving an LSP a router compares sequence numbers.  If newer, it
    stores it for no longer than the carried lifetime or 60 seconds,
@@ -544,13 +550,7 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
    become available, the sender skips expired or removed entries and
    transmits the next pending LSPs.
 
-   New topology changes continue to use the normal flooding procedure.
-   If a new advertisement is sent for a queued origin, the sender
-   removes the queued copy.  A newer advertisement for an outstanding
-   origin replaces the previous sequence in the same slot.  Leaving FULL
-   clears the queue and outstanding state for that adjacency.
 
-9.  Routing Metrics and Cost Computation
 
 
 
@@ -561,6 +561,14 @@ Kapiyoldas                 Expires 4 July 2027                 [Page 10]
 
 Internet-Draft          Peaceful Routing Protocol          December 2026
 
+
+   New topology changes continue to use the normal flooding procedure.
+   If a new advertisement is sent for a queued origin, the sender
+   removes the queued copy.  A newer advertisement for an outstanding
+   origin replaces the previous sequence in the same slot.  Leaving FULL
+   clears the queue and outstanding state for that adjacency.
+
+9.  Routing Metrics and Cost Computation
 
 9.1.  Measurement
 
@@ -596,6 +604,20 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
    route changed at every sample without damping (120 changes in 600
    seconds) and 10 times in 600 seconds with it, at growing intervals.
 
+
+
+
+
+
+
+
+
+
+Kapiyoldas                 Expires 4 July 2027                 [Page 11]
+
+Internet-Draft          Peaceful Routing Protocol          December 2026
+
+
 9.2.  Advertised Values
 
    With m the largest power of two not above the measured delay d, let
@@ -608,15 +630,6 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
    some class, the cost would change by more than the larger of 100 and
    one fifth of the current cost, and at least 5 seconds have passed
    since the last replacement.
-
-
-
-
-
-Kapiyoldas                 Expires 4 July 2027                 [Page 11]
-
-Internet-Draft          Peaceful Routing Protocol          December 2026
-
 
 9.3.  Cost
 
@@ -653,6 +666,14 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
    lowest cost is used.  Shortest paths are computed with Dijkstra's
    algorithm, and all equal-cost first hops are kept.
 
+
+
+
+Kapiyoldas                 Expires 4 July 2027                 [Page 12]
+
+Internet-Draft          Peaceful Routing Protocol          December 2026
+
+
    For each prefix, candidates come from LSPs of reachable routers whose
    domain path does not contain the local domain.  An LSP prefix entry
    whose path has more than 32 domains or whose prefix has host bits set
@@ -663,16 +684,6 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
    If the originator is the local router and the prefix was learned from
    a border neighbor, that neighbor is the next hop.  Locally attached
    prefixes are not installed by PRP.
-
-
-
-
-
-
-Kapiyoldas                 Expires 4 July 2027                 [Page 12]
-
-Internet-Draft          Peaceful Routing Protocol          December 2026
-
 
    Computation runs at once if none ran in the previous second.
    Otherwise it is delayed by a hold time that starts at 10 ms and
@@ -710,6 +721,15 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
    forwarding programming time, a 300 ms delay halved the sampled
    looping pairs and did not change the sampled unreachable pairs.
 
+
+
+
+
+Kapiyoldas                 Expires 4 July 2027                 [Page 13]
+
+Internet-Draft          Peaceful Routing Protocol          December 2026
+
+
 11.  Inter-Domain Routing Procedures
 
    Each border interface is configured with the neighbor's relationship:
@@ -722,14 +742,6 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
    metric of each entry to 0.  A receiver acknowledges every well-formed
    ROUTES message with its version, but ignores the content if the
    version is lower than one already processed in the adjacency.  A
-
-
-
-Kapiyoldas                 Expires 4 July 2027                 [Page 13]
-
-Internet-Draft          Peaceful Routing Protocol          December 2026
-
-
    sender ignores a ROUTES_ACK whose first four octets are not zero or
    whose version is higher than any it has sent.
 
@@ -764,6 +776,16 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
    are accepted.  The states follow [RFC6811].  This checks the
    originating domain only, not the rest of the path.
 
+
+
+
+
+
+Kapiyoldas                 Expires 4 July 2027                 [Page 14]
+
+Internet-Draft          Peaceful Routing Protocol          December 2026
+
+
 11.2.  Size Limits
 
    A router MUST limit the number of entries it accepts from each border
@@ -775,16 +797,6 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
    this.  This limits a router to a few thousand prefixes in version 2
    and a few tens of thousands in version 3, which is not a substitute
    for BGP at Internet scale.
-
-
-
-
-
-
-Kapiyoldas                 Expires 4 July 2027                 [Page 14]
-
-Internet-Draft          Peaceful Routing Protocol          December 2026
-
 
 12.  Protocol Constants and Configuration
 
@@ -818,7 +830,19 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
 
    Per router: Router ID, domain, signing key, directory, local
    prefixes, and a file or equivalent for the boot number.  The boot
-   number MUST be made durable before any packet is sent with it.  Per
+   number MUST be made durable before any packet is sent with it.  A
+   router MUST NOT send packets if the stored number cannot be read, the
+   new one cannot be stored, or it would exceed 2^32 - 1.  If the stored
+   number is lost, the new one has to exceed all earlier ones; otherwise
+
+
+
+Kapiyoldas                 Expires 4 July 2027                 [Page 15]
+
+Internet-Draft          Peaceful Routing Protocol          December 2026
+
+
+   neighbors discard the router's packets until they restart.  Per
    interface: link key, optionally additional accepted link keys,
    bandwidth, relationship if it is a border interface, and optionally
    delay.
@@ -833,14 +857,6 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
    counters of discarded packets by reason.  Short timers cause false
    failures on loaded routers; operators SHOULD start with longer dead
    intervals and reduce them after observation.
-
-
-
-
-Kapiyoldas                 Expires 4 July 2027                 [Page 15]
-
-Internet-Draft          Peaceful Routing Protocol          December 2026
-
 
 14.  Security Considerations
 
@@ -871,6 +887,17 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
    neighbor holding the link key can make a receiver buffer up to 8
    messages of 524288 octets per interface.
 
+
+
+
+
+
+
+Kapiyoldas                 Expires 4 July 2027                 [Page 16]
+
+Internet-Draft          Peaceful Routing Protocol          December 2026
+
+
 15.  Congestion Considerations
 
    PRP messages travel one hop ([RFC8085]).  HELLO traffic is fixed by
@@ -889,14 +916,6 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
 
    This document requests no IANA action.  Wider experimentation would
    need an assigned port and multicast address.
-
-
-
-
-Kapiyoldas                 Expires 4 July 2027                 [Page 16]
-
-Internet-Draft          Peaceful Routing Protocol          December 2026
-
 
 17.  Implementation Status
 
@@ -924,9 +943,21 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
       reflect processing limits of the host.
 
    In a separate simulation with 100 routers and 2 percent packet loss,
-   all ordered pairs were reachable at the final check.  These
-   observations do not establish comparative performance or exclude
-   transient forwarding loops.
+   all ordered pairs were reachable at the final check.  In a simulation
+   that delayed each packet by a random extra time of up to 5 ms, so
+   that packets overtook each other, messages of up to 20000 prefixes
+
+
+
+Kapiyoldas                 Expires 4 July 2027                 [Page 17]
+
+Internet-Draft          Peaceful Routing Protocol          December 2026
+
+
+   crossed two hops within 0.2 seconds; with a strict order check for
+   SEGMENT packets, messages of 1000 or more prefixes did not arrive
+   within 60 seconds.  These observations do not establish comparative
+   performance or exclude transient forwarding loops.
 
 18.  Experimental Objectives and Evaluation Criteria
 
@@ -944,16 +975,6 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
    years.  The load-sensitive configuration still exhibits oscillation
    in the two-path experiment described in Section 9.
 
-
-
-
-
-
-Kapiyoldas                 Expires 4 July 2027                 [Page 17]
-
-Internet-Draft          Peaceful Routing Protocol          December 2026
-
-
    This specification covers IPv4 on point-to-point links.  IPv6,
    hierarchical areas, route summarization, complete microloop
    prevention, shared-medium links, congestion control and receiver-
@@ -969,7 +990,9 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
    convergence delay, and clarifies the protocol architecture,
    implementation status, and experimental evaluation criteria.  It also
    states several receiver and sender checks precisely, so that
-   independent implementations treat unusual values alike.  Packet
+   independent implementations treat unusual values alike.  It adds a
+   bounded receive window for SEGMENT packets, without which large
+   messages could fail to arrive on links that reorder packets.  Packet
    formats and test vectors are unchanged from revision 07.
 
 20.  Test Vectors
@@ -978,6 +1001,14 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
    1f.  A HELLO from Router ID 21.3.19.89 (0x15031359), domain 65000,
    packet number 2^32+1, profile 1, send time 1000000, session
    0x1111111111111111, listing neighbor 2:
+
+
+
+
+Kapiyoldas                 Expires 4 July 2027                 [Page 18]
+
+Internet-Draft          Peaceful Routing Protocol          December 2026
+
 
    5052506302010032150313590000fde800000001000000010000000100000000
    000f424000000000000000000000000011111111111111110000000000000000
@@ -1000,15 +1031,6 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
 21.  References
 
 21.1.  Normative References
-
-
-
-
-
-Kapiyoldas                 Expires 4 July 2027                 [Page 18]
-
-Internet-Draft          Peaceful Routing Protocol          December 2026
-
 
    [RFC2104]  Krawczyk, H., Bellare, M., and R. Canetti, "HMAC: Keyed-
               Hashing for Message Authentication", RFC 2104, February
@@ -1036,6 +1058,14 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
               Digital Signatures", RFC 2154, June 1997,
               <https://www.rfc-editor.org/info/rfc2154>.
 
+
+
+
+Kapiyoldas                 Expires 4 July 2027                 [Page 19]
+
+Internet-Draft          Peaceful Routing Protocol          December 2026
+
+
    [RFC2474]  Nichols, K., Blake, S., Baker, F., and D. Black,
               "Definition of the Differentiated Services Field (DS
               Field) in the IPv4 and IPv6 Headers", RFC 2474, December
@@ -1058,13 +1088,6 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
               Previdi, "OSPF Traffic Engineering (TE) Metric
               Extensions", RFC 7471, March 2015,
               <https://www.rfc-editor.org/info/rfc7471>.
-
-
-
-Kapiyoldas                 Expires 4 July 2027                 [Page 19]
-
-Internet-Draft          Peaceful Routing Protocol          December 2026
-
 
    [RFC8570]  Ginsberg, L., Previdi, S., Giacalone, S., Ward, D., Drake,
               J., and Q. Wu, "IS-IS Traffic Engineering (TE) Metric
@@ -1091,6 +1114,14 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
               Text on Security Considerations", RFC 3552, July 2003,
               <https://www.rfc-editor.org/info/rfc3552>.
 
+
+
+
+Kapiyoldas                 Expires 4 July 2027                 [Page 20]
+
+Internet-Draft          Peaceful Routing Protocol          December 2026
+
+
    [RFC4271]  Rekhter, Y., Li, T., and S. Hares, "A Border Gateway
               Protocol 4 (BGP-4)", RFC 4271, January 2006,
               <https://www.rfc-editor.org/info/rfc4271>.
@@ -1110,17 +1141,6 @@ Internet-Draft          Peaceful Routing Protocol          December 2026
    [RFC8085]  Eggert, L., Fairhurst, G., and G. Shepherd, "UDP Usage
               Guidelines", RFC 8085, March 2017,
               <https://www.rfc-editor.org/info/rfc8085>.
-
-
-
-
-
-
-
-Kapiyoldas                 Expires 4 July 2027                 [Page 20]
-
-Internet-Draft          Peaceful Routing Protocol          December 2026
-
 
    [RFC9234]  Azimov, A., Bogomazov, E., Bush, R., Patel, K., and K.
               Sriram, "Route Leak Prevention and Detection Using Roles
@@ -1150,6 +1170,14 @@ Acknowledgments
 
 Author's Address
 
+
+
+
+Kapiyoldas                 Expires 4 July 2027                 [Page 21]
+
+Internet-Draft          Peaceful Routing Protocol          December 2026
+
+
    Barış Kapıyoldaş
    Independent
    Email: kapiyoldas.baris@gmail.com
@@ -1173,4 +1201,32 @@ Author's Address
 
 
 
-Kapiyoldas                 Expires 4 July 2027                 [Page 21]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Kapiyoldas                 Expires 4 July 2027                 [Page 22]

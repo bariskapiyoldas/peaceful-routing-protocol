@@ -1,7 +1,9 @@
 """Receiver and sender checks that keep one bad value from spreading or crashing a router."""
+import os
+import tempfile
 import unittest
 
-from prpd import daemon, metrics, wire
+from prpd import daemon, metrics, trust, wire
 from prpd.sim import Network
 
 
@@ -48,6 +50,17 @@ class Hardening(unittest.TestCase):
                                wire.LSP_ID.pack(0, version))
             router.receive(name, packet, "10.0.0.1", n.now)
         self.assertLessEqual(itf.routes_acked, sent)
+
+    def test_boot_state_that_cannot_be_trusted_stops_the_router(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "boot")
+            for stored in ("", "not a number", str(2**32 - 1)):
+                with open(path, "w") as f:
+                    f.write(stored)
+                with self.assertRaises(ValueError, msg=stored):
+                    trust.next_boot(path, 1000)
+            with self.assertRaises(OSError):
+                trust.next_boot(os.path.join(directory, "missing", "boot"), 1000)
 
     def test_bad_interface_settings_are_refused(self):
         for bad in ({"external": "friend"}, {"bandwidth_mbps": 0}, {"delay_us": -1}, {"delay_us": 2**32}):

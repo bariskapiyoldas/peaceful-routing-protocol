@@ -1,11 +1,13 @@
 # Peaceful Routing Protocol history
 
-[PRP -06](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/) was published as an individual Internet-Draft on 31 December 2026.
+[PRP -07](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/) is the latest published individual Internet-Draft revision (31 December 2026). -08 is a working copy.
 
 The original laboratory working name was UTSR. The repository uses Peaceful Routing Protocol (PRP) throughout. Earlier results refer to the same experiments. The topology has 21 directed links, correcting the count of 18 in early notes.
 
 ## draft-08 (working copy), 2026-12-31
 
+- Fixed: on a link that reorders packets, segmented messages of a few hundred prefixes or more might never arrive. SEGMENT packets now have a bounded receive window; the wire format is unchanged.
+- Boot-state rules, and answers to the [transport and replay review](draft/prp-08-normative-review.md).
 - Fixed: an external route with a 255-domain path, signed by a faulty or compromised border router, stopped other border routers; prefixes with host bits set reached the forwarding table.
 - Fixed: the HELLO counter overflowed after 2^32 HELLOs; out-of-range interface settings could stop the daemon.
 - Stricter checks: exact HELLO length, zero Router ID or domain, ROUTES_ACK for a version never sent. The draft states these and the handling of unusual values.
@@ -17,7 +19,7 @@ The original laboratory working name was UTSR. The repository uses Peaceful Rout
 - Clarify the abstract, routing architecture, implementation results, and evaluation criteria.
 - Bound initial database synchronization with a per-interface acknowledgment window. Live updates and packet formats remain unchanged.
 
-## draft-07 (not submitted), 2026-12-31
+## draft-07 (published individual Internet-Draft), 2026-12-31
 
 - Packet version 3: segmented LSP and ROUTES transfer; reassembly survives LSP lifetime changes.
 - Load metric is off by default and damped. Without damping the route flipped at every sample in the two-path experiment.

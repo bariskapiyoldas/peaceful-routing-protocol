@@ -19,6 +19,7 @@ RETRY_MIN, RETRY_MAX = 0.1, 1.0     # LSP and ROUTES retransmission, doubling
 ORIGINATE_BURST, ORIGINATE_RATE = 10, 1.0   # own LSPs at once, then per second
 SEGMENT_RATE, SEGMENT_BURST = 2000, 64     # segments per second and at once, per interface
 LOAD_HOLD, LOAD_HOLD_MAX = 30.0, 1920.0     # wait before a load level may fall
+SEGMENT_WINDOW = 1024                  # how far behind the newest a segment may arrive
 VERIFY_RATE, VERIFY_BURST = 500, 1000  # signature checks per second and at once, per interface
 RELATIONS = {"customer": CUSTOMER, "peer": PEER, "provider": PROVIDER}
 
@@ -39,6 +40,10 @@ class Interface:
     segment_queue: deque = field(default_factory=deque, init=False)
     segment_tokens: float = SEGMENT_BURST
     segment_at: float = 0.0
+    # receive window for SEGMENT packets, restarted each time the adjacency reaches FULL
+    seg_floor: int | None = None
+    seg_high: int = 0
+    seg_seen: set = field(default_factory=set, init=False)
     # state
     up: bool = True
     neighbor: int = 0
@@ -311,7 +316,8 @@ class Router:
             kind, router, domain, seq, body = self._open(itf, packet)
             if not router or not domain:
                 raise ValueError("zero Router ID or domain")
-            if router == self.id or seq <= self.highwater.get((name, router), -1):
+            segment = self.packet_version == 3 and kind == segments.SEGMENT
+            if router == self.id or not segment and seq <= self.highwater.get((name, router), -1):
                 raise ValueError("own or replayed packet")
             if (domain != self.domain) != bool(itf.external):
                 raise ValueError("domain does not match interface role")
@@ -319,9 +325,10 @@ class Router:
                 if kind == segments.SEGMENT:
                     if router != itf.neighbor or itf.state != "FULL" or domain != itf.neighbor_domain:
                         raise ValueError("segment outside adjacency")
+                    self._check_segment_number(itf, seq)
                     kind = wire.ROUTES if itf.external else wire.LSP
                     body = self.assembly[name].accept(kind, body, now)
-                    self.highwater[(name, router)] = seq
+                    self._note_segment_number(itf, seq)
                     if body is None:
                         return
                 elif len(body) > segments.CHUNK:
@@ -347,9 +354,30 @@ class Router:
                     itf.routes_acked = max(itf.routes_acked, acked)
             else:
                 raise ValueError("unexpected message")
-            self.highwater[(name, router)] = seq
+            if not segment:  # segments have their own window and do not hold others back
+                self.highwater[(name, router)] = seq
+            if kind == wire.HELLO and itf.state == "FULL" and itf.seg_floor is None:
+                itf.seg_floor = itf.seg_high = seq
         except (ValueError, KeyError, IndexError, wire.struct.error):
             self.stats["rejected"] += 1
+
+    @staticmethod
+    def _check_segment_number(itf, seq):
+        """Segments are sent in bursts, so a link that reorders would otherwise lose most of them.
+
+        Accept each number once, above the HELLO that opened the adjacency and
+        no further than the window behind the newest segment.
+        """
+        if (itf.seg_floor is None or seq <= max(itf.seg_floor, itf.seg_high - SEGMENT_WINDOW)
+                or seq in itf.seg_seen):
+            raise ValueError("replayed or too old segment")
+
+    @staticmethod
+    def _note_segment_number(itf, seq):
+        itf.seg_seen.add(seq)
+        itf.seg_high = max(itf.seg_high, seq)
+        if len(itf.seg_seen) > 2 * SEGMENT_WINDOW:
+            itf.seg_seen = {n for n in itf.seg_seen if n > itf.seg_high - SEGMENT_WINDOW}
 
     def _open(self, itf, packet):
         error = None
@@ -402,6 +430,7 @@ class Router:
 
     def _adjacency_up(self, itf, now):
         itf.advertised = ()
+        itf.seg_floor, itf.seg_seen = None, set()  # set from this HELLO in receive()
         if itf.external:
             itf.sent_table, itf.routes_acked = (), itf.routes_version
         self.originate(now)

@@ -1,6 +1,6 @@
 # PRP standardization readiness
 
-Updated 2026-12-31. [PRP -06](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/) is an active individual Internet-Draft. The optional capacity-00 companion remains a working copy.
+Updated 2026-12-31. [PRP -07](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/) is the latest published individual Internet-Draft; -08 is a working copy. The optional capacity-00 companion remains a working copy.
 
 | Area | State | Still missing |
 |---|---|---|
@@ -13,7 +13,7 @@ Updated 2026-12-31. [PRP -06](https://datatracker.ietf.org/doc/draft-kapiyoldas-
 | Load-aware routing | Optional, damped | Stable design for indivisible flows |
 | Convergence | Loop-free alternates, 50 real and 100 simulated routers | Micro-loop prevention |
 | Interoperability | One Python implementation | Independent implementation |
-| IETF process | PRP -06 published as an individual Internet-Draft, no RFC stream assigned | External review and selection of a publication path |
+| IETF process | PRP -07 published as an individual Internet-Draft, no RFC stream assigned | External review and selection of a publication path |
 | Name | PRP kept by the author | Abbreviation also used by IEC 62439-3 |
 
 Segment pacing and an optional RFC 8333 local delay are implemented. Still missing: congestion control and complete microloop prevention.
