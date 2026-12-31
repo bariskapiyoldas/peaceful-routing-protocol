@@ -17,10 +17,10 @@ Network Protocol Design & Development
 
 | Internet-Draft source | Scope | Status |
 |---|---|---|
-| [draft-kapiyoldas-prp-06](draft/draft-kapiyoldas-prp-06.xml) | The routing protocol | Not submitted |
+| [draft-kapiyoldas-prp-06](draft/draft-kapiyoldas-prp-06.xml) | The routing protocol | Published individual Internet-Draft |
 | [draft-kapiyoldas-prp-capacity-00](draft/draft-kapiyoldas-prp-capacity-00.xml) | Optional capacity-safe path transition | Not submitted |
 
-The latest revision on the [IETF Datatracker](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/) on 31 December 2026 was -05, an individual draft with no IETF endorsement.
+The latest revision on the [IETF Datatracker](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/) on 31 December 2026 was -06, an individual draft with no IETF endorsement.
 
 ## Run
 

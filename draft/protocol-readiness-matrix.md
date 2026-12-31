@@ -1,6 +1,6 @@
 # PRP standardization readiness
 
-Updated 2026-12-31. Datatracker shows -05; -06 and capacity-00 are not submitted.
+Updated 2026-12-31. [PRP -06](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/) is an active individual Internet-Draft. The optional capacity-00 companion remains a working copy.
 
 | Area | State | Still missing |
 |---|---|---|
@@ -11,5 +11,5 @@ Updated 2026-12-31. Datatracker shows -05; -06 and capacity-00 are not submitted
 | IPv6 | None | Addressing and dual stack |
 | Convergence | Loop-free alternates | Micro-loop prevention |
 | Interoperability | One Python implementation | Independent implementation |
-| IETF process | Individual drafts | Submission, outside review, choice of venue or Independent Stream |
+| IETF process | PRP -06 published as an individual Internet-Draft, no RFC stream assigned | External review and selection of a publication path |
 | Name | PRP kept by the author | Abbreviation also used by IEC 62439-3 |

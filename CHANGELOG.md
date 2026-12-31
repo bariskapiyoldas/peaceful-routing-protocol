@@ -1,10 +1,10 @@
 # Peaceful Routing Protocol history
 
-[PRP -05](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/) was published as an individual Internet-Draft on 31 December 2026.
+[PRP -06](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/) was published as an individual Internet-Draft on 31 December 2026.
 
 The original laboratory working name was UTSR. The repository uses Peaceful Routing Protocol (PRP) throughout. Earlier results refer to the same experiments. The topology has 21 directed links, correcting the count of 18 in early notes.
 
-## draft-06 (unsubmitted), 2026-12-31
+## draft-06 (published individual Internet-Draft), 2026-12-31
 
 - Split into the routing protocol draft (-06) and the capacity draft (capacity-00).
 - Version 2 packets: signed LSPs, prefix authorization, session echo, durable boot number, link key change.
@@ -15,7 +15,7 @@ The original laboratory working name was UTSR. The repository uses Peaceful Rout
 - Added the experimental routing core `prpd/`, its specification, tests and benchmarks.
 - Added per-interface `max_prefixes` configuration and validation for all rollover keys.
 - Signature verification is rate limited per interface.
-- -06 text: related work, LSP contents, next-hop and message-handling rules, fragmentation and congestion notes, Independent Submission stream.
+- -06 text: related work, LSP contents, next-hop and message-handling rules, fragmentation and congestion notes, and intended Independent Stream submission.
 - The capacity companion covers transition and recovery within one domain.
 - Added state tables, drain methods, failure behavior, transport, key management, parameters, threat table and experiment criteria.
 - Added `src/prp_statemachine.py`, an exhaustive model of the state table with negative controls.
