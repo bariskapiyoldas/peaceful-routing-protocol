@@ -34,12 +34,12 @@ class CompetingWriters(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "fenced or blocked"):
             old.apply("prepare", "f", BACKUP)
         self.assertEqual(successor.reservations()["c", "d"], 60)
-        with self.assertRaises(ValueError):
-            successor.apply("register", Flow("g", 50, BACKUP))
-
         # Fencing the writer does NOT revoke a previously installed permit.
         self.assertEqual(ingress.trigger(("a", "b")), BACKUP)
         self.assertEqual(successor.reservations()["c", "d"], 60)
+        # A rejected mutation poisons this session; inspect state beforehand.
+        with self.assertRaises(ValueError):
+            successor.apply("register", Flow("g", 50, BACKUP))
 
     def test_partitioned_witness_fails_closed_and_no_replay(self):
         old = start()
