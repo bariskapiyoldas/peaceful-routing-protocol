@@ -157,6 +157,15 @@ class SafeCoordinator:
         del self.evidence[grant.flow]
         self.assert_capacity()
 
+    def _keep_primary(self, grant: Grant):
+        """Internal terminal action after verified target retirement and drain."""
+        transition = self._require(grant)
+        if transition.phase != "activated" or self.evidence[grant.flow]:
+            raise ValueError("conflicting or incomplete transition decision")
+        del self.transitions[grant.flow]
+        del self.evidence[grant.flow]
+        self.assert_capacity()
+
     def reconcile(self, name: str) -> Transition:
         """Rebind a fenced transition to this coordinator epoch.
 

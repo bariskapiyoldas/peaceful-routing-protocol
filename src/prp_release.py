@@ -27,7 +27,7 @@ class Policy:
             raise ValueError("separate authenticated roles required")
 
 
-def release(session, policy, grant, receipt, observations, *, barrier):
+def _validate(session, policy, grant, receipt, observations, barrier, kinds):
     """Check a closed batch inside a serialized, externally stable observation cut.
 
     Sender names are supplied by the trusted channel, never by untrusted payloads.
@@ -36,6 +36,8 @@ def release(session, policy, grant, receipt, observations, *, barrier):
     if not isinstance(policy, Policy) or type(barrier) is not int or barrier < 1:
         raise ValueError("invalid release context")
     scope = session._check()
+    if grant.flow not in session._state.transitions:
+        raise ValueError("no pending transition")
     t = session.pending(grant.flow)
     if t.grant != grant or t.phase != "activated" or t.epoch != scope.epoch:
         raise ValueError("wrong transition or phase")
@@ -45,7 +47,7 @@ def release(session, policy, grant, receipt, observations, *, barrier):
             or type(retired.epoch) is not int or type(retired.generation) is not int
             or retired != expected):
         raise ValueError("wrong retirement authority or scope")
-    required = {policy.forwarding: "new_forwarding", policy.quiescence: "old_quiescent"}
+    required = {policy.forwarding: kinds[0], policy.quiescence: kinds[1]}
     for sender, observation in observations:
         kind = required.pop(sender, None)
         if (not isinstance(observation, Observation) or
@@ -60,7 +62,21 @@ def release(session, policy, grant, receipt, observations, *, barrier):
             raise ValueError("untrusted, duplicate or stale observation")
     if required or scope != session._check():
         raise ValueError("incomplete or superseded observation cut")
+    return scope, retired
+
+
+def keep_primary(session, policy, grant, receipt, observations, *, barrier):
+    """Close an unneeded reservation after excluding all further target use."""
+    _, retired = _validate(session, policy, grant, receipt, observations, barrier,
+                           ("primary_forwarding", "target_quiescent"))
+    session._apply("_keep_primary", grant, retirement=retired)
+
+
+def release(session, policy, grant, receipt, observations, *, barrier):
+    """Commit a move to the target after excluding all further primary use."""
+    scope, retired = _validate(session, policy, grant, receipt, observations, barrier,
+                               ("new_forwarding", "old_quiescent"))
     # From here a crash can leave only a verified prefix. Replay resets evidence.
     for kind in ("new_forwarding", "old_quiescent"):
-        session._apply("attest", Evidence(grant.flow, grant.generation, t.epoch, kind))
+        session._apply("attest", Evidence(grant.flow, grant.generation, scope.epoch, kind))
     session._apply("finish", grant, retirement=retired)

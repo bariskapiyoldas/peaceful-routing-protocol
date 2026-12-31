@@ -52,3 +52,23 @@ The profile assumes a fixed feasible backup for the modeled primary failure. It 
 1. Which available admission or state synchronization mechanism can supply an authoritative non-rollback reference under writer failover?
 2. Under what forwarding assumptions can OLD_QUIESCENT remain valid across retirement and delayed activation?
 3. Can a deployment avoid retaining a reservation for a disconnected ingress without independent evidence that its trigger authority has expired?
+
+## Partition, delayed installation and a competing request
+
+Run `python3 -m benchmarks.prp_partition` and `python3 -m unittest tests.test_prp_partition -v`. The [schedule explorer](../benchmarks/prp_partition.py) and [controls](../tests/test_prp_partition.py) use two distinct primary paths and a common backup with capacity 100.
+
+A previous writer issued a permit for 60 units. Its delivery is delayed. A new writer recovers both reservations while the ingress is partitioned. A second flow asks for 50 units once. A control that treats silence as revocation admits the second flow, allowing a delayed switch to bring the total to 110.
+
+There are seven events. The writer reaches the ingress and installs its fence before obtaining a retirement receipt. The receipt precedes observation and publication. The first delivery, transient failure indication, ingress reboot and competing request have no other order constraints. These constraints yield 7! / 3! = 840 orders. A delayed datagram can arrive before control connectivity recovers. The failure indication is transient. If it does not cause a switch, the primary is healthy by the observation interval.
+
+The independent oracle expects a switch exactly when delivery precedes the failure indication, the indication precedes the fence and no reboot intervenes between delivery and the indication. The other flow can acquire the shared backup only if it asks after an observed decision to keep the primary. A refusal is not retried. A read-only preflight evaluates the admission rule on a copy of the ledger. Successful requests still require live authorization.
+
+| Result | Orders |
+| --- | ---: |
+| First flow switched to backup | 35 |
+| First flow retained primary | 805 |
+| Second request accepted | 204 |
+| Second request refused | 636 |
+| Permit arrived after fence and was rejected | 630 |
+
+Checks after every event compare charges on both the primary and the shared bottleneck against possible forwarding. Separate tests cover failures on each side of publication, missing receipts, mixed evidence and duplicate completion. These schedules assume authoritative observation after healing. A permanent partition can block reuse indefinitely. The model does not establish failure probabilities, link restoration times or external observer independence.

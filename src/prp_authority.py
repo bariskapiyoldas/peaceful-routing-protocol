@@ -114,10 +114,10 @@ class Session:
         return self._apply(operation, *args)
 
     def _apply(self, operation, *args, retirement=None):
-        if operation not in ("register", "prepare", "activate", "attest", "finish"):
+        if operation not in ("register", "prepare", "activate", "attest", "finish", "_keep_primary"):
             raise ValueError("unsupported operation")
         previous = self._check()
-        if operation == "finish":
+        if operation in ("finish", "_keep_primary"):
             if len(args) != 1:
                 raise ValueError("one grant required")
             g = args[0]
