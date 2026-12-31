@@ -84,7 +84,7 @@ The current repository candidate is [PRP -02 RFCXML](../draft/draft-kapiyoldas-p
 | Readiness gate | Evidence | Outstanding issue |
 | --- | --- | --- |
 | Admission and transition invariants | [Safe coordinator](../src/prp_safe_transition.py) and deterministic tests | Independent physical forwarding evidence and distributed concurrency |
-| Unreliable control delivery | [Channel](../src/prp_control_channel.py), [retry](../src/prp_control_retry.py) | Authenticated interoperable wire messages |
+| Unreliable control delivery | [Channel](../src/prp_control_channel.py), [retry](../src/prp_control_retry.py) | Reliable authenticated transport and complete message set |
 | Restart and epoch fencing | [Checkpoint model](../src/prp_checkpoint.py) | Trusted epoch authority and complete durable snapshot |
 | Recovery journal | [Intent/commit model](../src/prp_wal.py) | fsync, atomic storage, high-water mark, external side-effect atomicity |
 | Routing protocol architecture | [Unified vision](prp-unified-routing-vision.md), [PRP -02](../draft/draft-kapiyoldas-prp-02.xml) | Neighbor FSM, transport, inter-AS policy interoperability and scaling |
@@ -94,4 +94,4 @@ The reference model's VERIFIED phase records two abstract evidence classes; it d
 
 **Unsubmitted -03 candidate.** The [recovery experiment](prp-recovery-authority.md) models a separately retained witness and one-shot protection with an ingress retirement barrier. The journal alone still cannot detect loss of complete pairs. Storage durability, issuer authentication and independent evidence remain assumptions.
 
-**Next review gate.** Seek independent analysis of the recovery assumptions in [issue 5](https://github.com/bariskapiyoldas/peaceful-routing-protocol/issues/5). The [ingress model](../tests/test_prp_ingress_recovery.py) isolates a lost floor. Establish how observation validity and the protected floor can be provided independently across partitions. A successful CI check is not an external protocol review.
+**Next review gate.** Seek independent analysis of the recovery assumptions in [issue 5](https://github.com/bariskapiyoldas/peaceful-routing-protocol/issues/5). The [ingress model](../tests/test_prp_ingress_recovery.py) isolates a lost floor. Establish how observation validity and the protected floor can be provided independently across partitions. The [recovery record experiment](prp-recovery-wire.md) defines seven message types and checks two codecs against shared vectors. The broader routing exchange and reliability are still open. A successful CI check is not an external protocol review.

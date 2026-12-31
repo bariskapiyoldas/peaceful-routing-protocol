@@ -15,6 +15,7 @@
 | Prearmed local protection | [Fast recovery](src/prp_capacity_fast_recovery.py) | No FIB programming or measured switchover |
 | Loss, duplicate, replay and retry | [Control channel](src/prp_control_channel.py) · [bounded retry](src/prp_control_retry.py) | No authenticated wire transport |
 | Coordinator restart | [Checkpoint](src/prp_checkpoint.py) · [tests](tests/test_prp_checkpoint.py) | Trustworthy complete snapshot assumed |
+| Recovery records | [Wire profile and fixtures](docs/prp-recovery-wire.md) · [Python codec](src/prp_recovery_wire.py) | Partial protocol, two compatible codecs, external trust and transport required |
 | Release validation | [Observation contract](src/prp_release.py) · [tests](tests/test_prp_release.py) | Trusted identities and stable observation interval assumed |
 | Partition and competing demand | [840 event orders](benchmarks/prp_partition.py) · [controls](tests/test_prp_partition.py) | One transient indication, one competing request, trusted observations after healing |
 | Ingress reboot | [Deterministic grid](benchmarks/prp_recovery_grid.py) · [restart tests](tests/test_prp_ingress_recovery.py) | Local floor survives or ingress isolates. Rearming needs external confirmation. |

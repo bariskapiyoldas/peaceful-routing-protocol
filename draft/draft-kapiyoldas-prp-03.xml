@@ -6,7 +6,7 @@
 <author fullname="Barış Kapıyoldaş" asciiFullname="Baris Kapiyoldas" initials="B." surname="Kapıyoldaş" asciiSurname="Kapiyoldas"><organization>Independent</organization><address><email>kapiyoldas.baris@gmail.com</email></address></author>
 <date year="2026" month="December" day="31"/>
 <area>Routing</area>
-<abstract><t>The Peaceful Routing Protocol (PRP) is a research architecture for unified intra-domain and inter-domain routing. It explores topology-aware reachability, policy-controlled inter-domain exchange, and multi-metric path selection using capacity, utilization, delay, packet loss, MTU, and stability. It also investigates bounded coordination to prevent simultaneous path changes from oversubscribing shared links. This revision examines when a local repair can proceed without contacting a coordinator and when a restarted coordinator can safely reuse bandwidth. It defines an experimental recovery profile with an independently retained journal tip, per-flow repair permits and an ingress retirement barrier. The routing exchange and control message encodings remain unspecified; this is not an interoperable wire protocol, a deployment-ready implementation, or an IETF consensus result.</t></abstract>
+<abstract><t>The Peaceful Routing Protocol (PRP) is a research architecture for unified intra-domain and inter-domain routing. It explores topology-aware reachability, policy-controlled inter-domain exchange, and multi-metric path selection using capacity, utilization, delay, packet loss, MTU, and stability. It also investigates bounded coordination to prevent simultaneous path changes from oversubscribing shared links. This revision examines when a local repair can proceed without contacting a coordinator and when a restarted coordinator can safely reuse bandwidth. It defines an experimental recovery profile with an independently retained journal tip, per-flow repair permits and an ingress retirement barrier. It specifies a bounded authenticated record for local repair and retirement observations. Full routing exchanges and transport remain open. This is an experimental profile and does not establish deployment readiness or IETF consensus.</t></abstract>
 </front>
 <middle>
 <section><name>Introduction and Change of Scope</name>
@@ -101,10 +101,54 @@ KEEP_PRIMARY  PRIMARY_FORWARDING   TARGET_QUIESCENT   primary
 <section><name>Restart and message identity</name>
 <t>The RSVP message identifier epoch in <xref target="RFC2961"/> distinguishes sequence resets. PRP distinguishes writer epochs from per-flow permit generations. Replacing a sender identity does not demonstrate that a remote ingress has retired an outstanding permit. GMPLS recovery procedures in <xref target="RFC5063"/> reconstruct signaling state with neighboring nodes. <xref target="RFC5495"/> discusses different restart orders across nodes. The experiment explicitly separates reconstruction of a reservation from evidence that one of two possible forwarding paths can be removed from the ledger. Mapping those assertions onto existing signaling remains an open question.</t>
 </section>
-<section><name>Control Message Semantics and Unresolved Wire Format</name>
-<t>Candidate control operations are PREPARE, ACTIVATE, NEW_FORWARDING, OLD_QUIESCENT, FINISH, CANCEL, RECOVER, ARM, RETIRE, PRIMARY_FORWARDING, TARGET_QUIESCENT and KEEP_PRIMARY. A future wire format needs at least operation type, flow identifier, path or path identifier, generation, coordinator epoch, message identity, authentication context, and evidence provenance where applicable. This document does not assign message type numbers, transports, ports, timers, or encodings; implementations cannot claim interoperable PRP control messaging based on this revision.</t>
-<t>Evidence acceptance, ordering, deduplication, leadership changes, durable write ordering, failure detection, and stale sender fencing remain protocol design work. A future specification MUST distinguish a coordinator's internal transition decision from confirmed forwarding-plane behavior.</t>
+<section><name>Experimental recovery record version 1</name>
+<t>This section specifies a byte representation for a limited profile, independent of transport. PREPARE, ACTIVATE, FINISH, KEEP_PRIMARY and RECOVER are local journal operations in this profile. The seven record types carry arm authority, retirement and observations. The record does not implement neighbor discovery, a distributed witness or an assurance service.</t>
+<section><name>Encoding</name>
+<t>All integers are unsigned and in network byte order. A complete record is at most 4096 octets. It consists of the following 72-octet header, the indicated payload and a 32-octet authentication tag. The payload length excludes the header and tag. Use the exact received octets for authentication.</t>
+<artwork><![CDATA[
+Offset  Size  Field
+0       4     Magic: ASCII PRPR (50 52 50 52 hex)
+4       1     Version: 1
+5       1     Type
+6       2     Payload length
+8       8     Coordinator epoch
+16      8     Committed journal pair count
+24      8     Flow generation
+32      8     Observation barrier
+40      32    Authoritative journal SHA-256 digest
+72      var   Payload
+...     32    Authentication tag
+]]></artwork>
+<t>Payload fields, in order, are domain, sender, receiver, flow, primary path and target path. Each identifier is one octet of length (1 through 64) followed by that many ASCII octets from A-Z, a-z, 0-9, underscore, dot or hyphen. Identifiers are case-sensitive. Each path starts with an octet giving the node count (2 through 16), followed by that many identifiers. Paths MUST be simple, distinct and share endpoints. This local protection profile requires directed-edge disjointness, including for retirement records. Sender and receiver MUST differ. Epoch and generation MUST be positive. Pair count can be zero. ARM MUST use barrier zero. All other types MUST use a positive barrier. Do not accept unknown versions or types, additional fields or trailing bytes.</t>
+<artwork><![CDATA[
+Type  Name                 Origin role
+1     ARM                  writer
+2     RETIRE               writer
+3     RETIRED              ingress
+4     NEW_FORWARDING       delivery observer
+5     OLD_QUIESCENT        drain observer
+6     PRIMARY_FORWARDING   delivery observer
+7     TARGET_QUIESCENT     drain observer
+]]></artwork>
+<t>Provision distinct 32-octet secrets for every directed channel between the appropriate roles. Compute HMAC-SHA-256 as in <xref target="RFC2104"/> with the channel key, over ASCII PRP-RECOVERY-1 followed by one zero octet and then the complete header and payload. Append the full 32-octet tag. Reject invalid lengths, bad tags and malformed records before changing state. Bind the authenticated expected peer identity to the sender field and the local identity to the receiver field. Reject messages from a wrong role even when authenticated. Keys MUST NOT be shared across roles or directions within this profile.</t>
 </section>
+<section><name>Use of records</name>
+<t>The writer issues ARM only for a current activated transition after authoritative publication. Its reference identifies the journal image at issuance. The receiver uses its provisioned writer identity, domain, flow, epoch and generation floor. The ingress need not query the reference on a local trigger. Delayed first delivery in a partition remains possible until a fence or retirement is enforced. The writer must retain its charge.</t>
+<t>The writer requests RETIRE using the current reference, transition identity and barrier. The ingress advances its floor and disables the slot before responding with RETIRED. The response repeats the entire request context except for the type and reversed identities. A duplicate request may return an equivalent receipt. A request below the floor or in a wrong epoch cannot produce a receipt. Issuing a receipt does not start or prove the observation interval.</t>
+<t>After retirement, the external assurance service establishes the interval bound to the requested barrier. Each observer sends its corresponding record using the same reference, flow, generation, paths and barrier. The coordinator checks all three records against the current transition and its provisioned roles. The receipt MUST be from the ingress. The observations MUST be from the two separate configured observers and form either the FINISH pair or the KEEP_PRIMARY pair. Missing, duplicate, mixed, stale or inconsistent contributions MUST NOT alter the journal. Repeated delivery of a completed batch cannot free capacity again. An unrelated update of the witness reference invalidates the batch. Reconcile and obtain a current interval if needed.</t>
+<t>No reliability, session establishment, confidentiality, key distribution, negotiated maximum size, retransmission timer, or port is specified. The transport must deliver complete records with an authenticated expected peer association or the profile must provide an equivalent configured channel. No assumption of physical forwarding truth follows from a valid tag. A lost message may prevent progress indefinitely. A compromised endpoint or cloned ingress is outside the safety model.</t>
+</section>
+<section><name>Interoperability vector</name>
+<t>For testing only, use a key comprising octets 00 through 1f hexadecimal. Encode NEW_FORWARDING for domain blue, epoch 2, pair count 3, generation 4, barrier 5, digest of thirty-two ab octets, sender delivery, receiver writer, flow x, primary [a,b,d] and target [a,e,d]. The complete record is below in hexadecimal. Ignore display line breaks.</t>
+<artwork name="recovery-record-vector"><![CDATA[
+5052505201040025000000000000000200000000000000030000000000000004
+0000000000000005abababababababababababababababababababababababab
+abababababababab04626c75650864656c697665727906777269746572017803
+0161016201640301610165016497cd0bad6558a0ea4f5dd748993e1d0b386fb1
+aa4d5b83d026804b481d118008
+]]></artwork>
+<t>Python and JavaScript codecs independently generate and parse this record and fourteen additional records spanning all seven types and unsigned integer boundary values. This checks encoding, not independently implemented routing state machines.</t>
+</section></section>
 <section><name>Validation Scope and Known Gaps</name>
 <t>Deterministic reference tests include two-flow event-order exploration, bounded state-space exploration, adversarial control-message delivery, bounded retry, checkpoint restoration, and intent/commit journal replay. Additional tests enumerate 30 strict record prefixes across six journal states and ten event orders involving a coordinator crash, restart, ingress fence and two trigger attempts. A second experiment enumerates 180 schedules of ingress reboot, coordinator restoration, ingress fencing, two trigger attempts and replay of an installed permit. It requires restoration before fencing and the first attempt before the retry. All replays are rejected. A two-flow grid checks 2000 admission decisions across 1000 cases with recovery after each attempt. These are bounded checks, not probability estimates. The model assumes an ideal conditional witness update and a surviving ingress generation floor. Passing tests show properties of the modeled assumptions only; they do not establish wire interoperability, real network convergence, distributed consensus, durable crash consistency, or operational safety under unbounded faults.</t>
 <t>A partition experiment starts with a delayed permit for 60 units and one competing request for 50 on a shared link of capacity 100. Of 840 event orders, 35 select the backup and 805 retain the primary. The competing request fits only after a completed KEEP_PRIMARY, in 204 orders. The model assumes a single transient failure indication and no repeat request. It tests event ordering, not a distribution of network failures.</t>
@@ -118,11 +162,12 @@ KEEP_PRIMARY  PRIMARY_FORWARDING   TARGET_QUIESCENT   primary
 </section>
 <section><name>IANA Considerations</name><t>This document requests no IANA action.</t></section>
 <section><name>Open Issues</name>
-<t>The wire message grammar, transport, complete adjacency and routing state machines, topology flooding, metric measurement and aggregation, convergence under asynchronous failures, independent evidence provenance, durable journal ordering, leader fencing, inter-AS trust model, route redistribution, forwarding reconciliation, and scalability remain open. These must be resolved before an interoperable protocol specification can be claimed.</t>
+<t>The remaining reachability message grammar, transport, complete adjacency and routing state machines, topology flooding, metric measurement and aggregation, convergence under asynchronous failures, independent evidence provenance, durable journal ordering, leader fencing, inter-AS trust model, route redistribution, forwarding reconciliation, and scalability remain open. These must be resolved before an interoperable protocol specification can be claimed.</t>
 </section>
 </middle>
 <back>
 <references><name>Normative References</name>
+<reference anchor="RFC2104"><front><title>HMAC: Keyed-Hashing for Message Authentication</title><author initials="H." surname="Krawczyk"/><author initials="M." surname="Bellare"/><author initials="R." surname="Canetti"/><date year="1997" month="February"/></front><seriesInfo name="RFC" value="2104"/><seriesInfo name="DOI" value="10.17487/RFC2104"/></reference>
 <reference anchor="RFC2119"><front><title>Key words for use in RFCs to Indicate Requirement Levels</title><author initials="S." surname="Bradner"/><date year="1997" month="March"/></front><seriesInfo name="RFC" value="2119"/><seriesInfo name="DOI" value="10.17487/RFC2119"/></reference>
 <reference anchor="RFC8174"><front><title>Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words</title><author initials="B." surname="Leiba"/><date year="2017" month="May"/></front><seriesInfo name="RFC" value="8174"/><seriesInfo name="DOI" value="10.17487/RFC8174"/></reference>
 </references>
