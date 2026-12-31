@@ -1,6 +1,6 @@
 # Peaceful Routing Protocol (PRP): Standards-Track protocol specification work item
 
-**Status:** design work in progress; **not submitted to IETF**; **not an RFC**. This is a proposed separate protocol specification, not a revision of the posted Informational individual draft `draft-kapiyoldas-teas-recovery-capacity-00`.
+**Status:** design work in progress; separate protocol specification outline. This is a proposed separate protocol specification, not a revision of the posted Informational individual draft `draft-kapiyoldas-teas-recovery-capacity-00`.
 
 The [PRP working draft](draft-kapiyoldas-prp-00.txt) specifies path selection and a bounded REPORT/VOTE exchange. This outline covers the proposed transition layer. The earlier coordinated-transition XML is a requirements sketch.
 
