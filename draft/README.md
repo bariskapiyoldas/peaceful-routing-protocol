@@ -9,7 +9,7 @@
 | [draft-kapiyoldas-prp-08.xml](draft-kapiyoldas-prp-08.xml) | Synchronization, segment pacing, reordering and local convergence delay | Published individual Internet-Draft · [Datatracker](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/08/) |
 | [draft-kapiyoldas-prp-capacity-00.xml](draft-kapiyoldas-prp-capacity-00.xml) | Capacity-safe path transition (optional) | Not submitted |
 | [Recovery capacity -01](https://datatracker.ietf.org/doc/draft-kapiyoldas-teas-recovery-capacity/01/) | Capacity reuse after coordinator change | Published individual Internet-Draft. The repository's earlier -01 working copy differs from the archive. |
-| [Recovery capacity -02](draft-kapiyoldas-teas-recovery-capacity-02.xml) · [Text](draft-kapiyoldas-teas-recovery-capacity-02.txt) | Byte counts, telemetry and admission controls E10–E15 | Submitted for posting · [Datatracker](https://datatracker.ietf.org/doc/draft-kapiyoldas-teas-recovery-capacity/02/) |
+| [Recovery capacity -02](draft-kapiyoldas-teas-recovery-capacity-02.xml) · [Text](draft-kapiyoldas-teas-recovery-capacity-02.txt) | Byte counts, telemetry and admission controls E10–E15 | Published individual Internet-Draft · [Datatracker](https://datatracker.ietf.org/doc/draft-kapiyoldas-teas-recovery-capacity/02/) |
 
 See [Datatracker](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/) for publication status and [review notes](../docs/prp-rfc-review.md) for the proposed Experimental RFC.
 
@@ -26,14 +26,20 @@ python3 draft/check_examples.py
 
 ## Recovery capacity review
 
-The [handover experiment](../verification/teas_handover.py) uses SQLite on one host. The [tests](../tests/test_teas_handover.py) run separate processes against one reservation database. All byte amounts refer to a sliding millisecond. Admission assumes valid counter bounds, a fenced predecessor and an elapsed guard interval.
+The [handover experiment](../verification/teas_handover.py) uses SQLite on one host. The [tests](../tests/test_teas_handover.py) run separate processes against one reservation database. All byte amounts refer to a sliding millisecond. The successor advances the generation in a transaction that also blocks new allocations. It rebuilds both budgets from supplied bounds and subtracts committed allocations before reopening admission. A negative balance requires reconciliation. The ledger retains committed requests even while admission is blocked.
+
+The experiment assumes one authorized writer per generation, a single old operation, and trusted inputs for the counter errors, fencing status and elapsed time. The initial state represents an already validated generation. The generation check applies at the database, with no claim that it blocks commands already queued on a router.
 
 | Case | Test | Expected result |
 | --- | --- | --- |
+| Handover | Pause a writer, advance the generation, revalidate, then resume the writer. | Reject its delayed request even when capacity is available. |
+| E05–E07 | Supply evidence for another operation, omit a fencing confirmation or leave an installation pending. | Block new allocations. |
 | E09 | Two processes each request 1,500,000 bytes from 2,500,000 at A. | One commits. The other defers. |
+| E10–E11 | Raise possible downstream overcount from 100 to 101 bytes. | Defer a new exact-fit request. If it already committed, retain it and flag reconciliation. |
+| E12–E13 | Shorten the scheduled delay to 1,024 microseconds or lose counter continuity. | Withhold capacity on both resources. |
 | E14 | A request needs 2,500,000 bytes each at A and B. B has only 2,375,000. | Neither balance changes. A smaller request can commit at both resources. |
 | E15 | Exit after a debit or after inserting the request, before committing. | Recovery rolls back both the reservation and the operation record. |
-| E15 | Exit after commit, before returning the result. | The original request remains charged once. A changed retry conflicts. A competing 1,500,000-byte request defers. |
+| E15 | Exit after commit, before returning the result. | The original request remains charged once. A changed retry conflicts. A competing 1,500,000-byte request defers. Rebuilding twice after handover preserves the original debit. |
 
 Run `python3 -m unittest discover -s tests -p test_teas_handover.py -v` from the repository root. The experiment covers process termination and local transaction recovery. It does not exercise power loss, distributed consensus, device fencing or forwarding-plane drain.
 

@@ -1,4 +1,4 @@
-"""Recovery-capacity controls E09, E14, E15 with real process exits."""
+"""Recovery-capacity controls with real process exits."""
 import multiprocessing
 import os
 from pathlib import Path
@@ -7,7 +7,15 @@ import tempfile
 import unittest
 from contextlib import closing
 
-from verification.teas_handover import initialize, reserve
+from dataclasses import replace
+from verification.teas_handover import Evidence, handover, initialize, reserve, revalidate
+
+
+def delayed_writer(path, ready, resume, results):
+    ready.set()
+    if not resume.wait(15):
+        raise TimeoutError("successor did not resume writer")
+    results.put(reserve(path, "late", ["A"], 1, generation=1))
 
 
 def interrupt(path, phase):
@@ -84,3 +92,55 @@ class HandoverTests(unittest.TestCase):
         self.assertEqual(reserve(self.path, "first", ["A"], 1_000_000), "conflict")
         self.assertEqual(reserve(self.path, "first", ["B"], 1_500_000), "conflict")
         self.assertEqual(self.snapshot(), ({"A": 1_000_000, "B": 2_375_000}, 1))
+
+    def reports(self, **changes):
+        return {"A": replace(Evidence(2, "A", 7_125_100), **changes),
+                "B": Evidence(2, "B", 7_000_100)}
+
+    def test_delayed_writer_after_handover(self):
+        ready, resume = self.ctx.Event(), self.ctx.Event()
+        results = self.ctx.Queue()
+        self.addCleanup(results.close)
+        child = self.start(delayed_writer, ready, resume, results)
+        self.assertTrue(ready.wait(15))
+        self.assertTrue(handover(self.path, 1))
+        self.assertFalse(handover(self.path, 1))
+        self.assertEqual(reserve(self.path, "early", ["A"], 1, generation=2), "defer")
+        self.assertEqual(revalidate(self.path, 2, self.reports()), "ready")
+        resume.set()
+        child.join(20)
+        self.assertEqual(child.exitcode, 0)
+        self.assertEqual(results.get(timeout=5), "fenced")
+        self.assertEqual(revalidate(self.path, 1, {}), "fenced")
+        self.assertEqual(self.snapshot(), ({"A": 2_500_000, "B": 2_375_000}, 0))
+
+    def test_e05_e06_e07_e12_e13_invalid_evidence(self):
+        self.assertTrue(handover(self.path, 1))
+        for fault in ({"operation": "prior"}, {"generation": 1}, {"resource": "B"},
+                      {"fenced": False}, {"pending_install": True}, {"elapsed_us": 1024},
+                      {"continuous": False}, {"downstream": 11_000_000},
+                      {"ingress_error": -1}, {"downstream": None}):
+            with self.subTest(fault=fault):
+                self.assertEqual(revalidate(self.path, 2, self.reports()), "ready")
+                self.assertEqual(revalidate(self.path, 2, self.reports(**fault)), "defer")
+                self.assertEqual(self.snapshot(), ({"A": 0, "B": 0}, 0))
+        self.assertEqual(revalidate(self.path, 2, {"A": self.reports()["A"]}), "defer")
+
+    def test_e10_e11_one_byte_and_reconciliation(self):
+        self.assertTrue(handover(self.path, 1))
+        uncertain = self.reports(downstream_error=101)
+        self.assertEqual(revalidate(self.path, 2, uncertain), "ready")
+        self.assertEqual(reserve(self.path, "new", ["A"], 2_500_000, generation=2), "defer")
+        self.assertEqual(revalidate(self.path, 2, self.reports()), "ready")
+        self.assertEqual(reserve(self.path, "new", ["A"], 2_500_000, generation=2), "admit")
+        self.assertEqual(revalidate(self.path, 2, uncertain), "reconcile")
+        self.assertEqual(self.snapshot(), ({"A": 0, "B": 0}, 1))
+
+    def test_e15_successor_preserves_debits(self):
+        self.crash("after-commit")
+        self.assertTrue(handover(self.path, 1))
+        for _ in range(2):
+            self.assertEqual(revalidate(self.path, 2, self.reports()), "ready")
+            self.assertEqual(reserve(self.path, "first", ["A"], 1_500_000, generation=2),
+                             "replay")
+            self.assertEqual(self.snapshot(), ({"A": 1_000_000, "B": 2_375_000}, 1))
