@@ -1,4 +1,4 @@
-"""Test vectors printed in draft-kapiyoldas-prp-06."""
+"""Test vectors printed in draft-kapiyoldas-prp-07."""
 import ipaddress
 import os
 import sys

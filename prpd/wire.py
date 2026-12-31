@@ -9,14 +9,14 @@ TAG = 16
 MAX = 65000
 
 
-def seal(key, kind, router, domain, seq, body):
+def seal(key, kind, router, domain, seq, body, *, version=VERSION):
     if len(body) > MAX:
         raise ValueError("message too large")
-    data = HEADER.pack(b"PRPc", VERSION, kind, len(body), router, domain, seq) + body
+    data = HEADER.pack(b"PRPc", version, kind, len(body), router, domain, seq) + body
     return data + hmac.digest(key, data, "sha256")[:TAG]
 
 
-def open_(key, packet):
+def open_(key, packet, *, expected_version=VERSION):
     """Authenticate first, then parse. Returns (kind, router, domain, seq, body)."""
     if len(packet) < HEADER.size + TAG:
         raise ValueError("truncated")
@@ -24,7 +24,7 @@ def open_(key, packet):
     if not hmac.compare_digest(tag, hmac.digest(key, data, "sha256")[:TAG]):
         raise ValueError("authentication failed")
     magic, version, kind, length, router, domain, seq = HEADER.unpack_from(data)
-    if magic != b"PRPc" or version != VERSION or length != len(data) - HEADER.size:
+    if magic != b"PRPc" or version != expected_version or length != len(data) - HEADER.size:
         raise ValueError("bad header")
     return kind, router, domain, seq, data[HEADER.size:]
 

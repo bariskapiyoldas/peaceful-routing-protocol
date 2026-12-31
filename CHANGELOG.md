@@ -4,6 +4,13 @@
 
 The original laboratory working name was UTSR. The repository uses Peaceful Routing Protocol (PRP) throughout. Earlier results refer to the same experiments. The topology has 21 directed links, correcting the count of 18 in early notes.
 
+## draft-07 (not submitted), 2026-12-31
+
+- Packet version 3: segmented LSP and ROUTES transfer; reassembly survives LSP lifetime changes.
+- Load metric is off by default and damped. Without damping the route flipped at every sample in the two-path experiment.
+- Retransmission backoff, timer jitter, origination rate limit.
+- Experiments with 50 real and 100 simulated routers.
+
 ## draft-06 (published individual Internet-Draft), 2026-12-31
 
 - Split into the routing protocol draft (-06) and the capacity draft (capacity-00).

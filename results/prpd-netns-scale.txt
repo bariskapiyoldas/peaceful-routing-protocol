@@ -1,0 +1,2 @@
+routers= 20 links= 30 all routes correct after 0.9 s; after 5 link failures [0.1, 0.4, 0.4, 0.1, 0.7] s; idle CPU 0.32 cores of 2
+routers= 50 links= 75 all routes correct after 2.5 s; after 5 link failures [1.0, 0.4, 1.5, 0.4, 3.3] s; idle CPU 1.15 cores of 2

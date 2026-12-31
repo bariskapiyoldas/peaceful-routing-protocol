@@ -1,0 +1,2 @@
+6000 of 6000 prefixes installed two hops away after 0.5 s with 5% loss on PRP packets
+daemon errors: none

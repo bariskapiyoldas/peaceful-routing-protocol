@@ -17,6 +17,7 @@ Network Protocol Design & Development
 
 | Internet-Draft source | Scope | Status |
 |---|---|---|
+| [draft-kapiyoldas-prp-07](draft/draft-kapiyoldas-prp-07.xml) | The routing protocol, next revision | Not submitted |
 | [draft-kapiyoldas-prp-06](draft/draft-kapiyoldas-prp-06.xml) | The routing protocol | Published individual Internet-Draft |
 | [draft-kapiyoldas-prp-capacity-00](draft/draft-kapiyoldas-prp-capacity-00.xml) | Optional capacity-safe path transition | Not submitted |
 
@@ -59,6 +60,8 @@ The default limit is 1000. Use a positive integer. An over-limit snapshot withdr
 
 The optional `route_origins` list checks the final domain and maximum prefix length for covered routes. Unlisted address space remains eligible. Intermediate domains are not authenticated by this check.
 
+Two options are off by default: `"packet_version": 3` segments messages larger than 1100 octets (set it at both ends of a link), and `"load_metric": true` adds link load to the cost. The load option can make routes oscillate; damping slows this but does not remove it.
+
 ## Measurements
 
 Longest packet loss at 200 probes/s, four routers in network namespaces on one VM, median of 8 runs except where noted.
@@ -72,9 +75,17 @@ The OSPF figures come from an earlier session on the same setup ([raw](results/p
 
 Parts of the code and documents were written with the help of an AI system (Claude, by Anthropic).
 
+Larger runs with the -07 code, on the same two-core machine:
+
+| Experiment | Result | Raw |
+|---|---|---|
+| 50 real routers, namespaces | routes correct 2.5 s after start; 0.4 to 3.3 s after a link failure | [netns](results/prpd-netns-scale.txt) |
+| 100 simulated routers, 2% loss | no lasting loops or unreachable pairs after silent failures | [sim](results/prpd-sim-scale.txt) |
+| 6000 prefixes, 3 routers, 5% loss | all installed two hops away within a second | [segments](results/prpd-netns-segments.txt) |
+
 ## Project Resources
 
-- [Protocol specification (RFCXML)](draft/draft-kapiyoldas-prp-06.xml)
+- [Protocol specification (RFCXML)](draft/draft-kapiyoldas-prp-07.xml)
 - [Routing protocol implementation](prpd/)
 - [Capacity-transition models and earlier experiments](src/)
 - [Technical documentation](docs/)

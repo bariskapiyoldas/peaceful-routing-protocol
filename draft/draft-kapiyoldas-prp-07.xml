@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<rfc version="3" category="exp" submissionType="independent" docName="draft-kapiyoldas-prp-06" ipr="trust200902">
+<rfc version="3" category="exp" submissionType="independent" docName="draft-kapiyoldas-prp-07" ipr="trust200902">
 <front>
 <title abbrev="Peaceful Routing Protocol">The Peaceful Routing Protocol (PRP)</title>
-<seriesInfo name="Internet-Draft" value="draft-kapiyoldas-prp-06"/>
+<seriesInfo name="Internet-Draft" value="draft-kapiyoldas-prp-07"/>
 <author fullname="Barış Kapıyoldaş" asciiFullname="Baris Kapiyoldas" initials="B." surname="Kapıyoldaş" asciiSurname="Kapiyoldas"><organization>Independent</organization><address><email>kapiyoldas.baris@gmail.com</email></address></author>
 <date year="2026" month="December" day="31"/>
-<abstract><t>The Peaceful Routing Protocol (PRP) is an experimental routing protocol. Inside a routing domain it floods signed link-state advertisements carrying delay, loss, bandwidth, and load, computes a shortest-path tree for each of three traffic classes, and precomputes loop-free alternates. Between domains it exchanges prefix routes with their domain paths and applies customer, peer, and provider policy. This document specifies the packet formats, procedures, metric computation, and security mechanisms of PRP version 2 for IPv4.</t></abstract>
+<abstract><t>The Peaceful Routing Protocol (PRP) is an experimental routing protocol. Inside a routing domain it floods signed link-state advertisements carrying delay, loss, bandwidth, and load, computes a shortest-path tree for each of three traffic classes, and precomputes loop-free alternates. Between domains it exchanges prefix routes with their domain paths and applies customer, peer, and provider policy. This document specifies the packet formats, procedures, metric computation, and security mechanisms of PRP for IPv4: packet version 2, and the optional packet version 3, which adds segmentation of large messages.</t></abstract>
 </front>
 <middle>
 <section><name>Introduction</name>
@@ -41,10 +41,22 @@
  | Tag (16 octets)                                         |
  +---------------------------------------------------------+
 ]]></artwork>
-<t>Version is 2. Type is 1 (HELLO), 2 (LSP), 3 (ACK), 4 (ROUTES), or 5 (ROUTES_ACK). A body MUST NOT exceed 65000 octets. The tag is the first 16 octets of HMAC-SHA-256 <xref target="RFC2104"/> over header and body with the link key, which is at least 32 octets.</t>
+<t>Version is 2, or 3 if the segmentation of <xref target="segmentation"/> is used; a router discards the other version, so both ends of a link need the same one. Type is 1 (HELLO), 2 (LSP), 3 (ACK), 4 (ROUTES), 5 (ROUTES_ACK), or, in version 3, 6 (SEGMENT). A body MUST NOT exceed 65000 octets. The tag is the first 16 octets of HMAC-SHA-256 <xref target="RFC2104"/> over header and body with the link key, which is at least 32 octets.</t>
 <t>The packet number is the boot number multiplied by 2^32 plus a counter incremented for each packet sent on the interface.</t>
 <t>A receiver MUST verify the tag before parsing the body, and MUST silently discard, and count, a packet that: fails verification; has a wrong magic value, version, or length; carries the receiver's own Router ID; has a packet number not greater than the last accepted from that Router ID on that interface; has a domain equal to the local domain on a border interface, or different from it on an internal interface; or is not a HELLO and does not come from a neighbor in state FULL. A discarded packet MUST NOT change protocol state.</t>
 <t>LSP and ACK are processed only on internal interfaces, ROUTES and ROUTES_ACK only on border interfaces. A body that does not have exactly the format of its type is discarded.</t>
+</section>
+<section anchor="segmentation"><name>Segmentation (Version 3)</name>
+<t>In version 3 an LSP or ROUTES body longer than 1100 octets MUST be sent as SEGMENT packets, and no other type is segmented. A receiver discards an unsegmented body longer than 1100 octets. A complete message is at most 524288 octets. Each SEGMENT is a packet with its own packet number and tag, and its body is:</t>
+<table><thead><tr><th>Field</th><th>Octets</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>Message type</td><td>1</td><td>2 (LSP) or 4 (ROUTES)</td></tr>
+<tr><td>Total length</td><td>4</td><td>octets of the whole message</td></tr>
+<tr><td>Index</td><td>2</td><td>0 for the first segment</td></tr>
+<tr><td>Digest</td><td>32</td><td>SHA-256 <xref target="RFC6234"/> of the whole message; for an LSP, with the lifetime field set to zero</td></tr>
+<tr><td>Data</td><td>1 to 1100</td><td>octets from index times 1100; only the last is shorter than 1100</td></tr>
+</tbody></table>
+<t>SEGMENT is accepted only from a FULL neighbor. The message type has to be LSP on an internal interface and ROUTES on a border interface. A receiver collects segments by message type, total length, and digest, holds at most 8 incomplete messages per interface, and discards one 5 seconds after its last new segment or 30 seconds after its first. It discards one that receives a different copy of a segment, except that a later first segment of an LSP may differ in the lifetime field and then replaces the earlier one. A complete message whose digest matches is processed as if received unsegmented; an LSP lifetime is first reduced by the whole seconds since its first segment was received. Nothing changes and nothing is acknowledged before that. The sender retransmits the whole message. Because packet numbers have to increase, a segment that arrives after a later one is discarded; reordering on a link therefore delays a message until a retransmission.</t>
+<t>The digest detects assembly errors. Authentication comes from the tag of each packet and, for an LSP, from the origin signature over the reassembled body.</t>
 </section>
 <section anchor="adjacency"><name>Neighbor Discovery and Adjacency</name>
 <section><name>HELLO Body</name>
@@ -64,7 +76,7 @@
 <t>A session value is a non-zero random 64-bit number chosen per interface at start and replaced whenever the router itself ends an adjacency (dead interval expiry or loss of the link). It MUST be unpredictable.</t>
 <t>A neighbor is DOWN, INIT, or FULL. On an accepted HELLO the state becomes FULL if the neighbor list contains the local Router ID and the echoed session equals the local session value; otherwise it becomes INIT. The echoed session shows that the HELLO was built after the local session began, so recorded packets cannot create an adjacency after a restart.</t>
 <t>A HELLO with a different metric profile MUST be discarded. While FULL, a HELLO from a different Router ID MUST be discarded. If a FULL neighbor presents a new session value, the adjacency MUST be torn down and re-established. When the state changes, a router sends a HELLO at once.</t>
-<t>HELLOs are sent every hello interval. A neighbor not heard for the dead interval is DOWN. Loss of carrier ends the adjacency immediately. The dead interval MUST be at least twice the hello interval.</t>
+<t>HELLOs are sent every hello interval, each interval shortened by a random amount of up to one quarter. A neighbor not heard for the dead interval is DOWN. Loss of carrier ends the adjacency immediately. The dead interval MUST be at least twice the hello interval.</t>
 <t>When an adjacency reaches FULL, the router originates a new LSP and, on an internal interface, sends every LSP in its database. When it leaves FULL, the router first repairs forwarding (<xref target="repair"/>), discards pending retransmissions and routes learned on that interface, and originates a new LSP.</t>
 </section>
 </section>
@@ -80,17 +92,20 @@
 <t>The directory MUST be identical on all routers of a domain. How it is distributed is outside this document. A directory MAY list two keys for a router to permit a key change.</t>
 </section>
 <section><name>Origination and Flooding</name>
+<t>A router MUST limit how often it originates: this version allows 10 LSPs at once and then one per second. A change that has to wait is included in the next LSP, so the latest state is always sent. Forwarding repair (<xref target="repair"/>) does not wait.</t>
 <t>A router's LSP lists each FULL neighbor on an internal interface; each local prefix with metric 0, class 0, and an empty path; and, if it is a border router, the best route to each prefix learned from its border neighbors, with metric 0, the class of the relationship, and the path as received. The order of links and prefixes has no meaning. The remaining lifetime sent is rounded up to whole seconds.</t>
-<t>The sequence starts at the boot number multiplied by 2^32 and increases for each new LSP. A router originates a new LSP when its adjacencies, advertised metrics, or prefixes change, and in any case every 20 seconds, one third of the 60-second lifetime.</t>
+<t>The sequence starts at the boot number multiplied by 2^32 and increases for each new LSP. A router originates a new LSP when its adjacencies, advertised metrics, or prefixes change, and in any case after one third of the 60-second lifetime, shortened by a random amount of up to one quarter.</t>
 <t>On receiving an LSP a router compares sequence numbers. If newer, it stores it for no longer than the carried lifetime or 60 seconds, acknowledges it, sends it to all other internal FULL neighbors, and schedules route computation if links or prefixes differ. If equal, it acknowledges it and stops retransmitting it to that neighbor. If older, it sends back the stored copy. An unknown LSP with lifetime zero is acknowledged and not stored. A router receiving its own LSP with a higher sequence than it has originated acknowledges it, adopts the sequence, and originates again.</t>
-<t>An ACK body is origin (4) and sequence (8). An LSP is retransmitted every 100 ms until a sequence at least as high as the stored one is acknowledged or the adjacency ends. A forwarded LSP carries its remaining lifetime; the signature is unaffected. An LSP other than the router's own is removed when its lifetime expires.</t>
+<t>An ACK body is origin (4) and sequence (8). An unacknowledged LSP is retransmitted after 100 ms, and then after intervals that double up to 1 second, the first shortened by a random amount of up to one quarter, until a sequence at least as high as the stored one is acknowledged or the adjacency ends. A forwarded LSP carries its remaining lifetime; the signature is unaffected. An LSP other than the router's own is removed when its lifetime expires.</t>
 </section>
 </section>
 <section anchor="metrics"><name>Metrics</name>
 <section><name>Measurement</name>
 <t>Delay is the configured value or, if none, half the round-trip time, or 100 microseconds before any measurement. The round-trip time is (receive time - echoed time - hold), accepted if between 0 and 10 seconds, smoothed as 0.9 old + 0.1 new.</t>
 <t>Loss is estimated from gaps in the neighbor's hello numbers over the last 200 samples, counting at most 100 missing per gap. It is reported as 0 until 20 samples exist. Loss is measured in the receive direction and advertised by the receiver for its link to the neighbor; operators should note that this assumes similar loss in both directions.</t>
-<t>Load level is 0 to 3, from the transmit rate divided by bandwidth, sampled every 5 seconds. It rises when utilization reaches 0.50, 0.70, or 0.90, and falls when it drops below 0.40, 0.60, or 0.80.</t>
+<t>Load level is 0 to 3. Using it is optional and MUST be off unless configured; a router that does not use it advertises 0. A router that does samples the transmit rate divided by bandwidth every 5 seconds. The level indicated by a sample rises when utilization reaches 0.50, 0.70, or 0.90, and falls when it drops below 0.40, 0.60, or 0.80.</t>
+<t>Because cost moves traffic and traffic changes load, the level is damped. It rises at once. It falls by one only after every sample for a hold time has indicated a lower level. The hold time starts at 30 seconds, doubles (up to 1920 seconds) when the level rises less than two hold times after it fell, and returns to 30 seconds when a rise comes more than four hold times after the previous one.</t>
+<t>Damping slows oscillation but does not remove it. In a simulation with two paths and one flow that cannot be divided between them, the route changed at every sample without damping (120 changes in 600 seconds) and 10 times in 600 seconds with it, at growing intervals.</t>
 </section>
 <section><name>Advertised Values</name>
 <t>With m the largest power of two not above the measured delay d, let step = max(100, m / 4) and advertise max(1, floor((d + step / 2) / step) * step). Loss below 5000 ppm is advertised as 0, otherwise floor((loss + 5000) / 10000) * 10000, at most 1000000. All divisions are integer divisions.</t>
@@ -120,7 +135,7 @@ cost = min(2^31, base * (1 + P[load]))     P = {0, 0, 2, 8}
 </section>
 </section>
 <section><name>Routing between Domains</name>
-<t>Each border interface is configured with the neighbor's relationship: customer, peer, or provider. A ROUTES body is entry count (4), version (8), and that many prefix entries in the LSP prefix format. It carries the sender's complete table and replaces what was previously received. A ROUTES_ACK body is four zero octets and the version (8). ROUTES is retransmitted every 100 ms until acknowledged. A receiver ignores a version lower than one already processed in the adjacency.</t>
+<t>Each border interface is configured with the neighbor's relationship: customer, peer, or provider. A ROUTES body is entry count (4), version (8), and that many prefix entries in the LSP prefix format. It carries the sender's complete table and replaces what was previously received. A ROUTES_ACK body is four zero octets and the version (8). ROUTES is retransmitted like an LSP (100 ms, doubling to 1 second) until acknowledged. A receiver ignores a version lower than one already processed in the adjacency.</t>
 <t>A router sends ROUTES when the table it would export to a border neighbor differs from the one it last sent in the adjacency, with a version higher than any it used before on that interface since it started. A router exports its selected balanced-class routes. To a customer it sends all of them; to a peer or provider only local routes and routes learned from customers. It MUST NOT send a route whose path contains the neighbor's domain, and it prepends its own domain. These rules follow the model analyzed in <xref target="GaoRexford"/>; see also <xref target="RFC9234"/>.</t>
 <t>A receiver MUST ignore an entry whose path is empty, contains the local domain, or does not begin with the neighbor's domain. It assigns the origin class from its own configuration of the interface and ignores the class and metric in the entry. Among border neighbors offering the same prefix it prefers the lower class, then the shorter path, then the numerically lower path.</t>
 <t>A receiver MUST also ignore an entry whose path has more than 32 domains or whose prefix has host bits set.</t>
@@ -128,7 +143,7 @@ cost = min(2^31, base * (1 + P[load]))     P = {0, 0, 2, 8}
 <t>The directory MAY list route origins, each a prefix, a maximum length, and a domain number. A received entry whose prefix is equal to or inside a listed prefix is accepted only if some such item names the last domain of the entry's path and the entry's length is not above that item's maximum length. Entries not covered by any item are accepted. The states follow <xref target="RFC6811"/>. This checks the originating domain only, not the rest of the path.</t>
 </section>
 <section anchor="limits"><name>Size Limits</name>
-<t>A router MUST limit the number of entries it accepts from each border neighbor (default 1000). If a ROUTES message has more, the router acknowledges it and ignores all routes from that neighbor. The LSP and the ROUTES message each have to fit in one body of 65000 octets; a router that has more entries MUST leave out the excess, keeping its local prefixes, and SHOULD report this. This version therefore carries a few thousand prefixes at most and is not a substitute for BGP at Internet scale.</t>
+<t>A router MUST limit the number of entries it accepts from each border neighbor (default 1000). If a ROUTES message has more, the router acknowledges it and ignores all routes from that neighbor. The LSP and the ROUTES message each have to fit in 65000 octets in version 2 and 524288 octets in version 3; a router that has more entries MUST leave out the excess, keeping its local prefixes, and SHOULD report this. This limits a router to a few thousand prefixes in version 2 and a few tens of thousands in version 3, which is not a substitute for BGP at Internet scale.</t>
 </section>
 </section>
 <section><name>Protocol Constants and Configuration</name>
@@ -136,7 +151,9 @@ cost = min(2^31, base * (1 + P[load]))     P = {0, 0, 2, 8}
 <tr><td>Hello interval (configurable)</td><td>50 ms</td></tr>
 <tr><td>Dead interval (configurable)</td><td>200 ms</td></tr>
 <tr><td>Minimum metric change interval (configurable)</td><td>5 s</td></tr>
-<tr><td>LSP and ROUTES retransmission</td><td>100 ms</td></tr>
+<tr><td>LSP and ROUTES retransmission</td><td>100 ms, doubling to 1 s</td></tr>
+<tr><td>Own LSP origination</td><td>10 at once, then 1 per s</td></tr>
+<tr><td>Load hold time (if load is used)</td><td>30 s to 1920 s</td></tr>
 <tr><td>LSP lifetime</td><td>60 s</td></tr>
 </tbody></table>
 <t>Per router: Router ID, domain, signing key, directory, local prefixes, and a file or equivalent for the boot number. The boot number MUST be made durable before any packet is sent with it. Per interface: link key, optionally additional accepted link keys, bandwidth, relationship if it is a border interface, and optionally delay.</t>
@@ -148,35 +165,63 @@ cost = min(2^31, base * (1 + P[load]))     P = {0, 0, 2, 8}
 <section><name>Security Considerations</name>
 <t>The threats described in <xref target="RFC3552"/> apply. Link keys authenticate neighbors. Signatures limit a compromised or malicious neighbor: it cannot create or alter another router's LSP or claim a prefix the directory does not give the origin.</t>
 <t>The following remain. A compromised router can lie about its own links and metrics within what the two-way check allows, and can drop traffic. Route origin validation (<xref target="rov"/>) covers only listed prefixes and does not protect the path: a border router can still announce unlisted prefixes or forge a path that ends in the permitted domain. Any neighbor can withhold, delay, or re-send LSPs; it can shorten the lifetime field, which is not signed, or inject an old signed LSP that others have already expired. The two-way check keeps such an LSP from restoring a link the other router no longer reports. ROUTES is protected only by the link key.</t>
-<t>PRP does not encrypt; topology is visible to an observer on a link. Replay state is kept in memory; the echoed session value prevents replayed packets from forming an adjacency after a restart. An implementation SHOULD limit the rate of signature verifications per neighbor and of new originations, and bound the database to the directory's routers. An LSP dropped by the limit is not acknowledged, so the neighbor sends it again. The reference implementation allows 500 verifications per second with bursts of 1000 on each interface and bounds the database; it does not yet limit originations.</t>
+<t>PRP does not encrypt; topology is visible to an observer on a link. Replay state is kept in memory; the echoed session value prevents replayed packets from forming an adjacency after a restart. An implementation SHOULD limit the rate of signature verifications per neighbor and bound the database to the directory's routers. An LSP dropped by the limit is not acknowledged, so the neighbor sends it again. The reference implementation allows 500 verifications per second with bursts of 1000 on each interface. In version 3 a neighbor holding the link key can make a receiver buffer up to 8 messages of 524288 octets per interface.</t>
 </section>
 <section><name>Congestion Considerations</name>
-<t>PRP messages travel one hop (<xref target="RFC8085"/>). HELLO traffic is fixed by the hello interval. LSP and ROUTES are retransmitted every 100 ms without backoff until acknowledged; on a slow or congested link with a large database this can add to the congestion. PRP traffic SHOULD be given priority over data traffic, and this version SHOULD be used only where the database is small compared with link capacity.</t>
+<t>PRP messages travel one hop (<xref target="RFC8085"/>). HELLO traffic is fixed by the hello interval. LSP and ROUTES are retransmitted with exponential backoff to 1 second until acknowledged. There is no window or pacing: a database or a segmented message is sent as a burst, which can overflow queues on a slow link or a small socket buffer. PRP traffic SHOULD be given priority over data traffic, and this version SHOULD be used only where the database is small compared with link capacity.</t>
 </section>
 <section><name>IANA Considerations</name><t>This document requests no IANA action. Wider experimentation would need an assigned port and multicast address.</t></section>
 <section><name>Implementation Status</name>
 <t>Note to the RFC Editor: remove this section before publication. See <xref target="RFC7942"/>.</t>
-<t>One implementation by the author, in Python, is available at <eref target="https://github.com/bariskapiyoldas/peaceful-routing-protocol"/>. It implements this document for Linux, with tests on a simulated network. Measurements on four routers in Linux network namespaces on one machine, with a 150 ms dead interval, gave a median longest packet loss of 4 ms after loss of carrier and 115 ms after silent packet drop (8 runs each). An earlier session on the same setup measured FRR OSPF with BFD at 50 ms times 3 at 20 ms and 142 ms. These small-scale results do not show that PRP is faster in general. There is no independent implementation.</t>
+<t>One implementation by the author, in Python, is available at <eref target="https://github.com/bariskapiyoldas/peaceful-routing-protocol"/>. It implements this document for Linux, with tests on a simulated network. On one machine with two processor cores: four routers in Linux network namespaces with a 150 ms dead interval had a median longest packet loss of 5 ms after loss of carrier and 116 ms after silent packet drop (8 runs each); an earlier session on the same setup measured FRR OSPF with BFD at 50 ms times 3 at 20 ms and 142 ms. With a 1 second dead interval, 50 routers had correct routes 2.5 seconds after start and 0.4 to 3.3 seconds after each of 5 link failures. A simulation of 100 routers with 2 percent packet loss had no lasting loops or unreachable pairs. These results do not show that PRP is faster or scales better than other protocols. There is no independent implementation.</t>
 </section>
 <section anchor="experiment"><name>The Experiment</name>
-<t>The experiment is to learn whether measured delay, loss, and load can steer routing without instability, and what per-advertisement signatures cost. Success requires two independent implementations that interoperate, no persistent loops in fault-injection tests, bounded route change rates under varying load, and results on topologies of at least 100 routers. Results should be reviewed within two years.</t>
-<t>Not addressed in this version: IPv6, areas and summarization, micro-loop prevention, shared-medium links, and large inter-domain tables.</t>
+<t>The experiment is to learn whether measured delay, loss, and load can steer routing without instability, and what per-advertisement signatures cost. Success requires two independent implementations that interoperate, no persistent loops in fault-injection tests, bounded route change rates under varying load, and results on real topologies of at least 100 routers. Results should be reviewed within two years.</t>
+<t>Not addressed in this version: IPv6, areas and summarization, micro-loop prevention, shared-medium links, flow control for large databases, and Internet-scale inter-domain tables.</t>
+</section>
+<section><name>Changes from -06</name>
+<t>Note to the RFC Editor: remove this section before publication.</t>
+<ul><li>Added packet version 3 with segmentation.</li><li>Load became optional, off by default, and damped.</li><li>Retransmission backoff, timer jitter, and an origination limit were added.</li><li>Implementation status updated.</li></ul>
 </section>
 <section anchor="vectors"><name>Test Vectors</name>
 <t>Line breaks are not part of the values. Link key: octets 00 through 1f. A HELLO from Router ID 21.3.19.89 (0x15031359), domain 65000, packet number 2^32+1, profile 1, send time 1000000, session 0x1111111111111111, listing neighbor 2:</t>
-<sourcecode>@HELLO@</sourcecode>
+<sourcecode>5052506302010032150313590000fde800000001000000010000000100000000
+000f424000000000000000000000000011111111111111110000000000000000
+00000000000100000002f0af381c24d3f32ea07239184dad62fc</sourcecode>
 <t>Signing seed: 32 octets of 01. Public key:</t>
-<sourcecode>@PUBLIC@</sourcecode>
+<sourcecode>8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c</sourcecode>
 <t>LSP body with signature: origin 21.3.19.89, domain 65000, sequence 2^32+1, lifetime 60, one link (neighbor 2, delay 1000, loss 0, bandwidth 1000000, load 0), one local prefix 10.0.1.0/24 with metric 0:</t>
-<sourcecode>@LSP@</sourcecode>
+<sourcecode>150313590000000100000001003c0001000100000002000003e800000000000f
+4240000a000100180000000000004bdcdcb326057afad86e25ab2cf601791623
+1e60710865df54d6fafefad1d246a288c33308b2073ae9e00c6e436a28021b4a
+e77357f72023c510a610481a1903</sourcecode>
 </section>
 </middle>
 <back>
 <references><name>Normative References</name>
-@NORMATIVE@
+<reference anchor="RFC2104" target="https://www.rfc-editor.org/rfc/rfc2104"><front><title>HMAC: Keyed-Hashing for Message Authentication</title><author initials="H." surname="Krawczyk"/><author initials="M." surname="Bellare"/><author initials="R." surname="Canetti"/><date month="February" year="1997"/></front><seriesInfo name="RFC" value="2104"/></reference>
+<reference anchor="RFC2119" target="https://www.rfc-editor.org/rfc/rfc2119"><front><title>Key words for use in RFCs to Indicate Requirement Levels</title><author initials="S." surname="Bradner"/><date month="March" year="1997"/></front><seriesInfo name="RFC" value="2119"/></reference>
+<reference anchor="RFC6234" target="https://www.rfc-editor.org/rfc/rfc6234"><front><title>US Secure Hash Algorithms (SHA and SHA-based HMAC and HKDF)</title><author initials="D." surname="Eastlake"/><author initials="T." surname="Hansen"/><date month="May" year="2011"/></front><seriesInfo name="RFC" value="6234"/></reference>
+<reference anchor="RFC8032" target="https://www.rfc-editor.org/rfc/rfc8032"><front><title>Edwards-Curve Digital Signature Algorithm (EdDSA)</title><author initials="S." surname="Josefsson"/><author initials="I." surname="Liusvaara"/><date month="January" year="2017"/></front><seriesInfo name="RFC" value="8032"/></reference>
+<reference anchor="RFC8174" target="https://www.rfc-editor.org/rfc/rfc8174"><front><title>Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words</title><author initials="B." surname="Leiba"/><date month="May" year="2017"/></front><seriesInfo name="RFC" value="8174"/></reference>
 </references>
 <references><name>Informative References</name>
-@INFORMATIVE@
+<reference anchor="RFC2154" target="https://www.rfc-editor.org/rfc/rfc2154"><front><title>OSPF with Digital Signatures</title><author initials="S." surname="Murphy"/><author initials="M." surname="Badger"/><author initials="B." surname="Wellington"/><date month="June" year="1997"/></front><seriesInfo name="RFC" value="2154"/></reference>
+<reference anchor="RFC2474" target="https://www.rfc-editor.org/rfc/rfc2474"><front><title>Definition of the Differentiated Services Field (DS Field) in the IPv4 and IPv6 Headers</title><author initials="K." surname="Nichols"/><author initials="S." surname="Blake"/><author initials="F." surname="Baker"/><author initials="D." surname="Black"/><date month="December" year="1998"/></front><seriesInfo name="RFC" value="2474"/></reference>
+<reference anchor="RFC5880" target="https://www.rfc-editor.org/rfc/rfc5880"><front><title>Bidirectional Forwarding Detection (BFD)</title><author initials="D." surname="Katz"/><author initials="D." surname="Ward"/><date month="June" year="2010"/></front><seriesInfo name="RFC" value="5880"/></reference>
+<reference anchor="RFC7471" target="https://www.rfc-editor.org/rfc/rfc7471"><front><title>OSPF Traffic Engineering (TE) Metric Extensions</title><author initials="S." surname="Giacalone"/><author initials="D." surname="Ward"/><author initials="J." surname="Drake"/><author initials="A." surname="Atlas"/><author initials="S." surname="Previdi"/><date month="March" year="2015"/></front><seriesInfo name="RFC" value="7471"/></reference>
+<reference anchor="RFC8570" target="https://www.rfc-editor.org/rfc/rfc8570"><front><title>IS-IS Traffic Engineering (TE) Metric Extensions</title><author initials="L." surname="Ginsberg"/><author initials="S." surname="Previdi"/><author initials="S." surname="Giacalone"/><author initials="D." surname="Ward"/><author initials="J." surname="Drake"/><author initials="Q." surname="Wu"/><date month="March" year="2019"/></front><seriesInfo name="RFC" value="8570"/></reference>
+<reference anchor="RFC8900" target="https://www.rfc-editor.org/rfc/rfc8900"><front><title>IP Fragmentation Considered Fragile</title><author initials="R." surname="Bonica"/><author initials="F." surname="Baker"/><author initials="G." surname="Huston"/><author initials="R." surname="Hinden"/><author initials="O." surname="Troan"/><author initials="F." surname="Gont"/><date month="September" year="2020"/></front><seriesInfo name="RFC" value="8900"/></reference>
+<reference anchor="RFC8966" target="https://www.rfc-editor.org/rfc/rfc8966"><front><title>The Babel Routing Protocol</title><author initials="J." surname="Chroboczek"/><author initials="D." surname="Schinazi"/><date month="January" year="2021"/></front><seriesInfo name="RFC" value="8966"/></reference>
+<reference anchor="RFC9350" target="https://www.rfc-editor.org/rfc/rfc9350"><front><title>IGP Flexible Algorithm</title><author initials="P." surname="Psenak"/><author initials="S." surname="Hegde"/><author initials="C." surname="Filsfils"/><author initials="K." surname="Talaulikar"/><author initials="A." surname="Gulko"/><date month="February" year="2023"/></front><seriesInfo name="RFC" value="9350"/></reference>
+<reference anchor="RFC2328" target="https://www.rfc-editor.org/rfc/rfc2328"><front><title>OSPF Version 2</title><author initials="J." surname="Moy"/><date month="April" year="1998"/></front><seriesInfo name="RFC" value="2328"/></reference>
+<reference anchor="RFC3552" target="https://www.rfc-editor.org/rfc/rfc3552"><front><title>Guidelines for Writing RFC Text on Security Considerations</title><author initials="E." surname="Rescorla"/><author initials="B." surname="Korver"/><date month="July" year="2003"/></front><seriesInfo name="RFC" value="3552"/></reference>
+<reference anchor="RFC4271" target="https://www.rfc-editor.org/rfc/rfc4271"><front><title>A Border Gateway Protocol 4 (BGP-4)</title><author initials="Y." surname="Rekhter"/><author initials="T." surname="Li"/><author initials="S." surname="Hares"/><date month="January" year="2006"/></front><seriesInfo name="RFC" value="4271"/></reference>
+<reference anchor="RFC5286" target="https://www.rfc-editor.org/rfc/rfc5286"><front><title>Basic Specification for IP Fast Reroute: Loop-Free Alternates</title><author initials="A." surname="Atlas"/><author initials="A." surname="Zinin"/><date month="September" year="2008"/></front><seriesInfo name="RFC" value="5286"/></reference>
+<reference anchor="RFC6811" target="https://www.rfc-editor.org/rfc/rfc6811"><front><title>BGP Prefix Origin Validation</title><author initials="P." surname="Mohapatra"/><author initials="J." surname="Scudder"/><author initials="D." surname="Ward"/><author initials="R." surname="Bush"/><author initials="R." surname="Austein"/><date month="January" year="2013"/></front><seriesInfo name="RFC" value="6811"/></reference>
+<reference anchor="RFC7942" target="https://www.rfc-editor.org/rfc/rfc7942"><front><title>Improving Awareness of Running Code: The Implementation Status Section</title><author initials="Y." surname="Sheffer"/><author initials="A." surname="Farrel"/><date month="July" year="2016"/></front><seriesInfo name="RFC" value="7942"/></reference>
+<reference anchor="RFC8085" target="https://www.rfc-editor.org/rfc/rfc8085"><front><title>UDP Usage Guidelines</title><author initials="L." surname="Eggert"/><author initials="G." surname="Fairhurst"/><author initials="G." surname="Shepherd"/><date month="March" year="2017"/></front><seriesInfo name="RFC" value="8085"/></reference>
+<reference anchor="RFC9234" target="https://www.rfc-editor.org/rfc/rfc9234"><front><title>Route Leak Prevention and Detection Using Roles in UPDATE and OPEN Messages</title><author initials="A." surname="Azimov"/><author initials="E." surname="Bogomazov"/><author initials="R." surname="Bush"/><author initials="K." surname="Patel"/><author initials="K." surname="Sriram"/><date month="May" year="2022"/></front><seriesInfo name="RFC" value="9234"/></reference>
 <reference anchor="GaoRexford"><front><title>Stable Internet Routing Without Global Coordination</title><author initials="L." surname="Gao"/><author initials="J." surname="Rexford"/><date month="December" year="2001"/></front><refcontent>IEEE/ACM Transactions on Networking 9(6)</refcontent></reference>
 <reference anchor="I-D.kapiyoldas-prp-capacity"><front><title>PRP Capacity-Safe Path Transition and Recovery</title><author initials="B." surname="Kapıyoldaş"/><date year="2026" month="December"/></front><seriesInfo name="Internet-Draft" value="draft-kapiyoldas-prp-capacity-00"/></reference>
 </references>

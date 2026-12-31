@@ -1,0 +1,3 @@
+routers=  20 links=  40 loss=2% full reachability after 0.1 s; after silent failures [0.3, 0.2, 0.4, 0.6, 0.3] s (+0.3); broken pairs now 0; rate_limited=0 deferred=0 wall=1 s
+routers=  50 links= 100 loss=2% full reachability after 0.1 s; after silent failures [0.3, 0.4, 0.3, 0.5, 0.8] s (+0.3); broken pairs now 0; rate_limited=0 deferred=0 wall=6 s
+routers= 100 links= 200 loss=2% full reachability after 0.2 s; after silent failures [0.3, 0.3, 0.6, 0.7, 0.8] s (+0.3); broken pairs now 0; rate_limited=0 deferred=0 wall=27 s
