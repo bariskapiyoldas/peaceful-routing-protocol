@@ -1,0 +1,68 @@
+# Capacity reuse after coordinator handover
+
+[Published individual Internet-Draft -02](https://datatracker.ietf.org/doc/draft-kapiyoldas-teas-recovery-capacity/02/) · [RFCXML](../draft/draft-kapiyoldas-teas-recovery-capacity-02.xml) · [Reservation experiment](../draft/README.md#recovery-capacity-review)
+
+**Author of the Internet-Draft** — Barış Kapıyoldaş  
+**Intended category in the document** — Informational
+
+This page records implementation experiments conducted after revision 02. The experiments ask what a successor needs to know before it can reduce a capacity claim. The test messages are private to the lab. The draft defines no new wire protocol.
+
+## What can change between two reports?
+
+Suppose a predecessor can still install one allocation at East. West has already promised to accept commands only from the successor. The successor has 2,500,000 bytes available per sliding millisecond. Either the pending allocation or a new request needs 1,500,000 bytes. Counting both would exceed the budget by 500,000 bytes.
+
+The [model and UDP lab](../verification/teas_cut.py) use four events. West and East each accept the successor generation and return their local state. An old install arrives at East. The successor makes one decision. Each promise and its report form one event, so report transport delay is outside this enumeration. The [tests](../tests/test_teas_cut.py) exercise all 24 permutations in the model and again with two fresh processes and two private SQLite files per permutation.
+
+| Rule | Orders with overcommit | Interpretation |
+| --- | ---: | --- |
+| Wait for both promises and account for pending work | 0 of 24 | Five admissions and 19 deferrals in both the model and UDP runs |
+| Treat missing reports as zero | 8 of 24 | Model control. An old command can still take effect at an unreported ingress. |
+| Wait for both reports but ignore accepted work | 3 of 24 | Model control. Fencing cannot cancel a previously accepted installation. |
+
+These are counts of event orders, with no probability distribution. Overcommit means both allocations can take effect under the test assumptions. No link throughput was measured.
+
+**Counterexample.** West promises first. The successor tries to admit before receiving East's report. East then accepts the old installation and finally promises the new generation. Treating silence as a zero claim permits both allocations. Waiting for East exposes the pending installation.
+
+## Faults outside the enumeration
+
+- **Selective loss.** East discards successor datagrams while continuing to handle the prior writer. The successor times out and defers. When communication resumes, East reports the accepted command and rejects later commands from the predecessor.
+- **Rival coordinators.** The two ingresses promise the same generation to different writers. The test requires reconciliation. No election or automatic partition recovery is assumed.
+- **Restart.** The client discards an installation reply. The test kills and restarts the ingress process. Its next report retains the pending installation. A separate test checks that a generation promise survives a restart.
+- **Conflicting reports.** Repeated identical reports cannot replace an absent member. Contradictory, incomplete or mismatched reports cannot authorize a reduction.
+
+All traffic uses IPv4 loopback on one host. Writers are test clients with fixed identities. Fault injection drops messages in the receiving application. These checks do not demonstrate distributed consensus, secure identity, hardware persistence or multi-host availability.
+
+## What does a packet count establish?
+
+The [socket experiment](../verification/teas_queue.py) uses old and new UDP sockets. The sender offers old traffic first. The application reads the new packet, peeks at the old socket without consuming its first datagram, then reads the old socket. Each expected old sequence accounts for 1,000 payload bytes.
+
+| Input | Old reads after new delivery | Unique old sequences | Unconfirmed bytes |
+| --- | ---: | ---: | ---: |
+| All 16 sequences | 16 | 16 | 0 |
+| Withhold sequence 3 | 15 | 15 | 1,000 |
+| Withhold 3 and repeat 4 | 16 | 15 | 1,000 |
+
+The last run deliberately violates the no-duplication assumption. It illustrates how equal counts can conceal a missing sequence. Unconfirmed bytes may have been lost. These are receive socket observations, not evidence about a physical output queue or a bound on future arrivals.
+
+## Telemetry and scope
+
+The [offline reader](../verification/teas_telemetry.py) accepts a narrow subset of [NETCONF](https://www.rfc-editor.org/rfc/rfc6241.html) replies with [ietf-interfaces](https://www.rfc-editor.org/rfc/rfc8343.html) counters. The [fixtures](../tests/test_teas_telemetry.py) use synthetic replies with UTC timestamps at whole-second precision. A changed discontinuity time invalidates the delta even if the counter increased. The collector must establish the device identity, ordering and absence of hidden wraps. A zero delta alone never releases a reservation.
+
+## Reproduce
+
+Run from the repository root with Python 3.12 on Linux. These experiments use the standard library, temporary files and unprivileged loopback sockets.
+
+```sh
+python3 -m unittest discover -s tests -p 'test_teas*.py' -v
+python3 -m verification.teas_cut
+python3 -m verification.teas_queue
+python3 draft/check_examples.py
+```
+
+## Requests for technical review
+
+1. Can an implementation identify an installation accepted before a generation change but still pending in hardware? Which report fields distinguish it from a completed operation?
+2. Can an operator identify the same traffic at injection and at the protected entrance across classifier changes, encapsulation and counter discontinuities?
+3. Which assumptions fail when the resource of interest is the output scheduler instead of the queue entrance? What service or residence-time bound would make a release defensible?
+
+A useful independent report would include the draft section, device and software versions, membership, command order, observation point, accounting units, uncertainty, observed decision and any counterexample. Redact credentials and operational identifiers. No independent validation is claimed here.

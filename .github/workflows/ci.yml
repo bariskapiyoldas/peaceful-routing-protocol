@@ -18,6 +18,20 @@ jobs:
         run: python -m compileall -q src tests verification draft run.py
       - name: Unit tests
         run: python -m unittest discover -s tests -t . -v
+      - name: Record TEAS handover and socket controls
+        run: |
+          mkdir -p /tmp/teas-02
+          python -m verification.teas_cut | tee /tmp/teas-02/orders.json
+          python -m verification.teas_queue | tee /tmp/teas-02/queue.json
+          git rev-parse HEAD > /tmp/teas-02/commit.txt
+          python --version > /tmp/teas-02/python.txt
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        with:
+          name: teas-02-controls
+          path: /tmp/teas-02/
+          if-no-files-found: error
+          retention-days: 30
       - name: Independent recovery record conformance
         run: node verification/prp_recovery_codec.mjs
       - name: Parse all RFCXML sources

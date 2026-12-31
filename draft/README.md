@@ -26,6 +26,8 @@ python3 draft/check_examples.py
 
 ## Recovery capacity review
 
+See the [post-publication experiments and reviewer questions](../docs/teas-02-review.md) for the two-ingress UDP lab, packet counts and telemetry checks.
+
 The [handover experiment](../verification/teas_handover.py) uses SQLite on one host. The [tests](../tests/test_teas_handover.py) run separate processes against one reservation database. All byte amounts refer to a sliding millisecond. The successor advances the generation in a transaction that also blocks new allocations. It rebuilds both budgets from supplied bounds and subtracts committed allocations before reopening admission. A negative balance requires reconciliation. The ledger retains committed requests even while admission is blocked.
 
 The experiment assumes one authorized writer per generation, a single old operation, and trusted inputs for the counter errors, fencing status and elapsed time. The initial state represents an already validated generation. The generation check applies at the database, with no claim that it blocks commands already queued on a router.
