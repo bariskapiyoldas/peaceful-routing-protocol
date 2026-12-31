@@ -1,0 +1,10 @@
+{
+  "bounded_accepted": 302,
+  "bounded_expired_accepted": 0,
+  "bounded_fresh_refused": 118,
+  "cases": 875,
+  "naive_timestamp_expired_accepted": 24,
+  "receipt_age_expired_accepted": 455,
+  "truly_expired": 455,
+  "truly_fresh": 420
+}
