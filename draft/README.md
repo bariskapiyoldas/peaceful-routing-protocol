@@ -1,6 +1,6 @@
 # Internet-Draft candidates in this repository
 
-**Publication update (31 December 2026):** [PRP -03](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/) was posted as an individual Internet-Draft. Datatracker submission validation completed (zero blocking errors; non-ASCII author-name warning/informational notes). This is not an RFC or IETF working-group adoption.
+**Publication update (31 December 2026):** [PRP -03](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/) was posted as an individual Internet-Draft. Datatracker submission validation completed (zero blocking errors; non-ASCII author-name warning/informational notes).
 
 
 ## Peaceful Routing Protocol (PRP)
@@ -9,7 +9,7 @@
 
 **Previous revisions:** [PRP -02 RFCXML](draft-kapiyoldas-prp-02.xml) · [historical -01 RFCXML](draft-kapiyoldas-prp-01.xml) · [historical -00 RFCXML](draft-kapiyoldas-prp-00.xml) · [Datatracker record](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/).
 
-The -03 revision extends the unified routing research architecture and a more precise *bounded capacity-coordination* component: reservation admission, PREPARED/ACTIVATED/VERIFIED transitions, independent evidence requirements, bounded retry, epoch fencing, checkpoint restoration and an abstract intent/commit journal. The source does not specify interoperable transport or message encoding, authenticated evidence, durable leader fencing or measured physical convergence. Revision -03 was posted to IETF Datatracker on 31 December 2026 as an individual Internet-Draft. This does not imply working-group adoption, IETF consensus, RFC publication, or interoperable deployment.
+The -03 revision extends the unified routing research architecture and a more precise *bounded capacity-coordination* component: reservation admission, PREPARED/ACTIVATED/VERIFIED transitions, independent evidence requirements, bounded retry, epoch fencing, checkpoint restoration and an abstract intent/commit journal. The source does not specify interoperable transport or message encoding, authenticated evidence, durable leader fencing or measured physical convergence. Revision -03 was posted to IETF Datatracker on 31 December 2026 as an individual Internet-Draft.
 
 Reproduce from the repository root:
 
@@ -19,7 +19,7 @@ xml2rfc --text --no-network --out /tmp/prp-03.txt draft/draft-kapiyoldas-prp-03.
 idnits --mode submission draft/draft-kapiyoldas-prp-03.xml
 ```
 
-See [RFC-readiness gates](../docs/prp-rfc-readiness.md), [bounded retry](../docs/prp-bounded-retransmission.md), [checkpoint recovery](../docs/prp-checkpoint-recovery.md), and [journal limitations](../docs/prp-write-ahead-recovery.md). PRP validation run #214 passed on the merged restart/receipt-loss regression baseline; this is not IETF endorsement.
+See [RFC-readiness gates](../docs/prp-rfc-readiness.md), [bounded retry](../docs/prp-bounded-retransmission.md), [checkpoint recovery](../docs/prp-checkpoint-recovery.md), and [journal limitations](../docs/prp-write-ahead-recovery.md). PRP validation run #214 passed on the merged restart/receipt-loss regression baseline.
 
 ---
 
@@ -27,7 +27,7 @@ See [RFC-readiness gates](../docs/prp-rfc-readiness.md), [bounded retry](../docs
 
 [Read candidate -01](draft-kapiyoldas-teas-recovery-capacity-01.txt) · [RFCXML](draft-kapiyoldas-teas-recovery-capacity-01.xml) · [Review packet](external-review-packet-01.md) · [GitHub issue #3](https://github.com/bariskapiyoldas/peaceful-routing-protocol/issues/3)
 
-The [published revision -00](https://datatracker.ietf.org/doc/draft-kapiyoldas-teas-recovery-capacity/) is an individual Internet-Draft with intended status Informational. Revision -01 is under public review on GitHub. It has not been submitted to Datatracker. Neither version implies working group adoption or IETF endorsement.
+The [published revision -00](https://datatracker.ietf.org/doc/draft-kapiyoldas-teas-recovery-capacity/) is an individual Internet-Draft with intended status Informational. Revision -01 is under public review on GitHub. It has not been submitted to Datatracker.
 
 ## Review questions
 
@@ -74,4 +74,4 @@ The live lab defers a new generation while draining. The abstract model allows a
 
 - Ask an independent TEAS or PCE reviewer whether an existing report already gives the required guarantees. If it does, document the mapping and reconsider a separate draft.
 - Recheck references, author details, date and contribution rights. Update the source and regenerate the text if needed.
-- Check the revision and stream for any future update with the [submission tool](https://datatracker.ietf.org/submit/) following the [author instructions](https://authors.ietf.org/submitting-your-internet-draft). A successful format check says nothing about working group adoption.
+- Check the revision and stream for any future update with the [submission tool](https://datatracker.ietf.org/submit/) following the [author instructions](https://authors.ietf.org/submitting-your-internet-draft).
