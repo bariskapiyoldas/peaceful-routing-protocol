@@ -8,7 +8,7 @@ A local slot can outlive the writer that armed it. A backup consumes its reserva
 
 ## Reproduce
 
-Run `python3 -m unittest tests.test_prp_authority -v` at the repository root. No network or third-party package is needed.
+Run `python3 -m unittest tests.test_prp_authority tests.test_prp_release -v` at the repository root. No network or third-party package is needed.
 
 | Scenario | Expected observation |
 | --- | --- |
@@ -19,6 +19,12 @@ Run `python3 -m unittest tests.test_prp_authority -v` at the repository root. No
 | Ten orderings preserving crash before restart before fence and trigger before retry | Nine allow exactly one trigger before the fence. One fences first. No trigger succeeds after the fence. |
 | Retirement arrives before the permit | The delayed permit cannot arm. A retirement receipt alone cannot release capacity. |
 | Second restart during reconciliation | Both reservations survive. Earlier evidence must be collected again. |
+
+## Release evidence
+
+The [strict release procedure](../src/prp_release.py) accepts the retirement receipt and both observations as a closed batch. Use it for the session model. The private journal mutation method is exercised separately to inject failures at every record boundary. The [release tests](../tests/test_prp_release.py) change each binding on each observation, substitute roles, replay a prior interval and interrupt the update after its first observation.
+
+An external authority supplies the current barrier and ensures a stable observation interval from after retirement through release publication. Its number does not imply a synchronized clock or elapsed time. Distinct trusted roles are necessary but cannot by themselves establish that two sensors have independent failure modes. The model cannot derive queue drain from a silent link.
 
 ## Cost and boundaries
 

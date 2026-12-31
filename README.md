@@ -15,6 +15,7 @@
 | Prearmed local protection | [Fast recovery](src/prp_capacity_fast_recovery.py) | No FIB programming or measured switchover |
 | Loss, duplicate, replay and retry | [Control channel](src/prp_control_channel.py) · [bounded retry](src/prp_control_retry.py) | No authenticated wire transport |
 | Coordinator restart | [Checkpoint](src/prp_checkpoint.py) · [tests](tests/test_prp_checkpoint.py) | Trustworthy complete snapshot assumed |
+| Release validation | [Observation contract](src/prp_release.py) · [tests](tests/test_prp_release.py) | Trusted identities and stable observation interval assumed |
 | Recovery authority | [Witness and local slot](src/prp_authority.py) · [tests](tests/test_prp_authority.py) | Trusted witness, one writer and one ingress per flow |
 | Intent/commit recovery | [Journal model](src/prp_wal.py) · [tests](tests/test_prp_wal.py) | No fsync, atomic disk log or durable high-water mark |
 

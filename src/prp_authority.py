@@ -107,7 +107,12 @@ class Session:
         self._check()
         return self._state.transitions[name]
 
-    def apply(self, operation, *args, retirement=None):
+    def apply(self, operation, *args):
+        if operation not in ("register", "prepare", "activate"):
+            raise ValueError("release requires a checked observation batch")
+        return self._apply(operation, *args)
+
+    def _apply(self, operation, *args, retirement=None):
         if operation not in ("register", "prepare", "activate", "attest", "finish"):
             raise ValueError("unsupported operation")
         previous = self._check()
