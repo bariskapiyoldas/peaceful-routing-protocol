@@ -1,6 +1,6 @@
 # Peaceful Routing Protocol history
 
-**Publication update (30 December 2026):** [PRP -02](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/) was posted as an individual Internet-Draft. Submission validation passed (one idnits warning and two informational idnits3 comments). This is not an RFC or IETF working-group adoption.
+**Publication update (31 December 2026):** [PRP -03](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/) was posted as an individual Internet-Draft. Submission validation completed.
 
 
 The original laboratory working name was UTSR. The repository uses Peaceful Routing Protocol (PRP) throughout. Earlier results refer to the same experiments. The topology has 21 directed links, correcting the count of 18 in early notes.
@@ -15,7 +15,7 @@ Updated the landing README, [draft index](draft/README.md), [readiness gates](do
 
 ## Individual Internet-Draft publication
 
-Revision 00 of [draft-kapiyoldas-teas-recovery-capacity](https://datatracker.ietf.org/doc/draft-kapiyoldas-teas-recovery-capacity/) was posted on 29 December 2026 as an individual Internet-Draft. This is not RFC publication or working-group adoption.
+Revision 00 of [draft-kapiyoldas-teas-recovery-capacity](https://datatracker.ietf.org/doc/draft-kapiyoldas-teas-recovery-capacity/) was posted on 29 December 2026 as an individual Internet-Draft.
 
 ## Technical review of the individual draft
 
