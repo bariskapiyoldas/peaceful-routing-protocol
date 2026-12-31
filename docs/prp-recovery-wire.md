@@ -28,3 +28,23 @@ Both implementations encode and decode all 15 frames and reject a single-bit mut
 ## Transport boundaries
 
 The format is a bounded record for offline exchange. No port, discovery, session negotiation, datagram retransmission schedule, congestion control, fragmentation mechanism, or Internet transport has been allocated or specified. A transport carrying this record must supply its exact length and deliver complete records without truncation. Reject invalid records before mutation. Frame loss can prevent progress without freeing reservations. The broader routing architecture still lacks interoperable reachability and policy exchanges.
+
+## Lost retirement requests and receipts
+
+The [writer retry model](../src/prp_retirement_retry.py) repeats the original
+RETIRE bytes within a caller-supplied attempt budget. Stop sending after the
+first matching RETIRED or exhaustion. A delayed response can still arrive
+after the final send while the same exchange remains active. Discard the
+exchange if the writer or witness reference changes. A receipt only confirms
+retirement. The assurance service must still establish a fresh observation
+interval and the writer must validate both observations through completion.
+
+Run `python3 -m unittest tests.test_prp_retirement_retry -v`. The test enumerates
+27 three-position input sequences, each position selecting request loss,
+receipt loss or delivery. Unused suffixes after success count separately.
+19 sequences deliver a receipt and 8 exhaust the budget without one. Both
+reservations remain charged in all 27. The ingress restarts with its floor
+after each delivered request, then rejects a delayed ARM. Separate tests
+cover a wrong barrier, a delayed receipt and writer replacement. These counts
+describe the input grid, not measured availability. Timers, persistence of
+retry state and reliable transport remain outside the experiment.
