@@ -42,6 +42,7 @@ normative = [
 informative = [
     rfc(2154, "OSPF with Digital Signatures", [("S.", "Murphy"), ("M.", "Badger"), ("B.", "Wellington")], "June", 1997),
     rfc(2474, "Definition of the Differentiated Services Field (DS Field) in the IPv4 and IPv6 Headers", [("K.", "Nichols"), ("S.", "Blake"), ("F.", "Baker"), ("D.", "Black")], "December", 1998),
+    *([rfc(5715, "A Framework for Loop-Free Convergence", [("M.", "Shand"), ("S.", "Bryant")], "January", 2010), rfc(8333, "Micro-loop Prevention by Introducing a Local Convergence Delay", [("S.", "Litkowski"), ("B.", "Decraene"), ("C.", "Filsfils"), ("P.", "Francois")], "March", 2018)] if revision == "08" else []),
     rfc(5880, "Bidirectional Forwarding Detection (BFD)", [("D.", "Katz"), ("D.", "Ward")], "June", 2010),
     rfc(7471, "OSPF Traffic Engineering (TE) Metric Extensions", [("S.", "Giacalone"), ("D.", "Ward"), ("J.", "Drake"), ("A.", "Atlas"), ("S.", "Previdi")], "March", 2015),
     rfc(8570, "IS-IS Traffic Engineering (TE) Metric Extensions", [("L.", "Ginsberg"), ("S.", "Previdi"), ("S.", "Giacalone"), ("D.", "Ward"), ("J.", "Drake"), ("Q.", "Wu")], "March", 2019),

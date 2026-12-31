@@ -15,3 +15,5 @@ Updated 2026-12-31. [PRP -06](https://datatracker.ietf.org/doc/draft-kapiyoldas-
 | Interoperability | One Python implementation | Independent implementation |
 | IETF process | PRP -06 published as an individual Internet-Draft, no RFC stream assigned | External review and selection of a publication path |
 | Name | PRP kept by the author | Abbreviation also used by IEC 62439-3 |
+
+Segment pacing and an optional RFC 8333 local delay are implemented. Still missing: congestion control and complete microloop prevention.

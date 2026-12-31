@@ -15,6 +15,8 @@ class Segmentation(unittest.TestCase):
         n.run(0.5)
         a, b = n.routers.values()
         self.assertEqual(b.interfaces["to1"].state, "FULL")
+        for link in a.interfaces.values():
+            link.segment_rate = 0
         sent, replies = [], []
         a.send_raw = lambda _, p: sent.append(p)
         b.send_raw = lambda _, p: replies.append(p)

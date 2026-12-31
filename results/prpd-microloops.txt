@@ -1,0 +1,2 @@
+local_delay=0 ms: looping pair-samples=2003 unreachable pair-samples=2120  per seed loops=[80, 184, 17, 34, 164, 9, 0, 337, 203, 170, 285, 520]
+local_delay=300 ms: looping pair-samples=994 unreachable pair-samples=2120  per seed loops=[0, 0, 2, 34, 164, 0, 0, 242, 90, 98, 107, 257]

@@ -6,6 +6,8 @@ The original laboratory working name was UTSR. The repository uses Peaceful Rout
 
 ## draft-08 (working copy), 2026-12-31
 
+- Segment pacing and an optional local convergence delay (RFC 8333), with a microloop experiment.
+
 - Identify Barış Kapıyoldaş as protocol designer, project owner, and specification author.
 - Clarify the abstract, routing architecture, implementation results, and evaluation criteria.
 - Bound initial database synchronization with a per-interface acknowledgment window. Live updates and packet formats remain unchanged.

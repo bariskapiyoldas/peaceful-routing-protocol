@@ -82,3 +82,10 @@ In a 600-second two-path experiment with an 800 Mbit/s demand and 1,300 µs dela
 ## Acknowledgments
 
 Parts of the code and documents were written with the help of Claude by Anthropic.
+
+## Pacing and local convergence delay
+
+- `"segment_rate"` on an interface: version 3 segments per second (default 2000, 0 disables pacing).
+- `"local_delay_ms"` at the top level: RFC 8333 local delay after a link failure (default 0, at most 10000).
+  It reduces, but does not eliminate, transient loops: see
+  [the experiment](../results/prpd-microloops.txt), `python3 -m benchmarks.prpd_microloops`.
