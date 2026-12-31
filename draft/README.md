@@ -1,15 +1,15 @@
 # Internet-Draft candidates in this repository
 
-**Publication update (30 December 2026):** [PRP -02](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/) was posted as an individual Internet-Draft. Submission validation passed (one idnits warning and two informational idnits3 comments). This is not an RFC or IETF working-group adoption.
+**Publication update (31 December 2026):** [PRP -03](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/) was posted as an individual Internet-Draft. Datatracker submission validation completed (zero blocking errors; non-ASCII author-name warning/informational notes). This is not an RFC or IETF working-group adoption.
 
 
 ## Peaceful Routing Protocol (PRP)
 
-**Unsubmitted candidate:** [PRP -03 RFCXML](draft-kapiyoldas-prp-03.xml) · [Recovery experiment](../docs/prp-recovery-authority.md)
+**Current published source:** [PRP -03 RFCXML](draft-kapiyoldas-prp-03.xml) · [Recovery experiment](../docs/prp-recovery-authority.md)
 
-**Published revisions:** [PRP -02 RFCXML](draft-kapiyoldas-prp-02.xml) · [historical -01 RFCXML](draft-kapiyoldas-prp-01.xml) · [historical -00 RFCXML](draft-kapiyoldas-prp-00.xml) · [Datatracker record](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/).
+**Previous revisions:** [PRP -02 RFCXML](draft-kapiyoldas-prp-02.xml) · [historical -01 RFCXML](draft-kapiyoldas-prp-01.xml) · [historical -00 RFCXML](draft-kapiyoldas-prp-00.xml) · [Datatracker record](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/).
 
-The -02 revision documents a unified routing research architecture and a more precise *bounded capacity-coordination* component: reservation admission, PREPARED/ACTIVATED/VERIFIED transitions, independent evidence requirements, bounded retry, epoch fencing, checkpoint restoration and an abstract intent/commit journal. The source does not specify interoperable transport or message encoding, authenticated evidence, durable leader fencing or measured physical convergence. Revision -02 was posted to IETF Datatracker on 30 December 2026 as an individual Internet-Draft. This does not imply working-group adoption, IETF consensus, RFC publication, or interoperable deployment.
+The -03 revision extends the unified routing research architecture and a more precise *bounded capacity-coordination* component: reservation admission, PREPARED/ACTIVATED/VERIFIED transitions, independent evidence requirements, bounded retry, epoch fencing, checkpoint restoration and an abstract intent/commit journal. The source does not specify interoperable transport or message encoding, authenticated evidence, durable leader fencing or measured physical convergence. Revision -03 was posted to IETF Datatracker on 31 December 2026 as an individual Internet-Draft. This does not imply working-group adoption, IETF consensus, RFC publication, or interoperable deployment.
 
 Reproduce from the repository root:
 
@@ -19,7 +19,7 @@ xml2rfc --text --no-network --out /tmp/prp-03.txt draft/draft-kapiyoldas-prp-03.
 idnits --mode submission draft/draft-kapiyoldas-prp-03.xml
 ```
 
-See [RFC-readiness gates](../docs/prp-rfc-readiness.md), [bounded retry](../docs/prp-bounded-retransmission.md), [checkpoint recovery](../docs/prp-checkpoint-recovery.md), and [journal limitations](../docs/prp-write-ahead-recovery.md). [PRP CI #193](https://github.com/bariskapiyoldas/peaceful-routing-protocol/actions/runs/52835754216) passed; this is not IETF endorsement.
+See [RFC-readiness gates](../docs/prp-rfc-readiness.md), [bounded retry](../docs/prp-bounded-retransmission.md), [checkpoint recovery](../docs/prp-checkpoint-recovery.md), and [journal limitations](../docs/prp-write-ahead-recovery.md). PRP validation run #214 passed on the merged restart/receipt-loss regression baseline; this is not IETF endorsement.
 
 ---
 
