@@ -1,6 +1,6 @@
 # PRP protocol standardization readiness matrix
 
-Status: working notes, not submitted. Updated 2026-12-30.
+Status: working notes, not submitted. Updated 2026-12-31. PRP revision -03 is a publication candidate, not a Standards Track or interoperability claim. GitHub Actions PRP validation run #214 passed after merging PR #6; RFCXML rendering and idnits have not been verified here.
 
 | Area | Existing repository evidence | Missing for interoperable Standards Track protocol | Gate |
 |---|---|---|---|
@@ -9,14 +9,14 @@ Status: working notes, not submitted. Updated 2026-12-30.
 | Problem and motivation | Posted individual Informational I-D; PRP model | Clear applicability boundary and comparison to stateful PCEP | Open |
 | Checkpoint and vote | [History reset](../src/prp_round.py), [restart and disagreement tests](../tests/test_prp_exchange.py) | Checkpoint authority, storage loss, membership change, partition recovery | Open |
 | Epoch fencing | `src/commit.py`; model tests H01/H06/H07 | Persistent operation identifiers, competing coordinator authorization | Open |
-| Ingress persistence | `src/transport.py` file-backed state; subprocess exit tests | Atomic write failure injection, durable coordinator journal, hardware reconciliation | Open |
+| Ingress persistence | `src/transport.py` file-backed state; subprocess exit tests; PR #6 ingress restart and lost retirement receipt test coverage | Atomic write failure injection, durable coordinator journal, hardware reconciliation | Open |
 | Duplicate handling | Existing COMMIT retransmission tests | Payload fingerprint and idempotence across distinct operations/reused identifiers | Open |
 | Drain evidence | Trusted `LAB_DRAIN` / `RX_DRAIN` test hooks | Independently verifiable, operation-bound evidence; negative controls H08 | Open |
 | Split brain | Epoch-ordering model | H10 coordinator partition and external leader/fencing mechanism | Open |
 | Wire encoding | [Profile 1 UDP framing](../src/prp_exchange.py), bounded loopback tests | Negotiation, scalable transport, error recovery, extensions | Open |
 | Transport security | Pairwise HMAC-SHA256 in profile 1 | Identity, authorization, replay protection, key rotation, confidentiality, DoS bounds | Open |
 | Interoperability | Single Python research codebase | Independent implementation and interop testing | Open |
-| IETF process | Related individual Informational I-D posted | Architectural review, Standards Track consensus path, complete validated RFCXML | Open |
+| IETF process | PRP -03 RFCXML present in repository; CI run #214 successful | Independent xml2rfc/idnits validation, Datatracker submission by author, architectural review and Standards Track consensus path | Open |
 
 ## Protocol versus existing IETF mechanisms
 
@@ -34,3 +34,14 @@ Prefer a focused **PCEP extension feasibility analysis** before choosing a new s
 ## Validation statement
 
 A successful GitHub Actions run means the checked-in tests passed on that run. It does not establish correctness under hardware failure, asynchronous multi-node crashes, arbitrary partitions, or interoperability.
+
+## Revision -03 release gate (2026-12-31)
+
+- [x] Merge PR #6 (restart and lost retirement receipt regression coverage), squash commit `67d7f4657aab91334e21c2ecae2fd989114f99a0`.
+- [x] Confirm PRP validation run #214 completed successfully on the merge commit.
+- [x] Confirm `draft/draft-kapiyoldas-prp-03.xml` includes changes since -02, Security Considerations, IANA Considerations, and known gaps.
+- [ ] Render the exact -03 XML with `xml2rfc` and resolve diagnostics.
+- [ ] Run `idnits` on the rendered draft and resolve submission blockers.
+- [ ] Confirm the Datatracker revision sequence and upload -03 manually as the author.
+
+These are publication hygiene gates for an experimental individual Internet-Draft, not a claim of deployable routing interoperability. The unclosed security, authority, split-brain, and independent implementation gates above remain research priorities.
