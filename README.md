@@ -5,7 +5,7 @@
 **Designed by Barış Kapıyoldaş**  
 Independent Network Protocol Research
 
-[**IETF Internet-Draft**](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/) · [**Protocol Specification (v3)**](draft/draft-kapiyoldas-prp-03.xml) · [**Research Implementation**](src/)
+[**IETF Internet-Draft**](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/) · [**Research Implementation**](src/)
 
 ---
 
