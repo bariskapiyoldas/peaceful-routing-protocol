@@ -7,3 +7,7 @@ __pycache__/
 /repair.csv
 /recovery.csv
 /packets.json
+__pycache__/
+*.boot
+router.json
+release/

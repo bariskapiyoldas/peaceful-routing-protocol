@@ -26,7 +26,7 @@ PRP also describes a **broader, exploratory** unified intra-domain/inter-domain 
 - [Transition coordinator](../src/prp_safe_transition.py)
 - [Unreliable control channel](../src/prp_control_channel.py) and [bounded retry](../src/prp_control_retry.py)
 - [Checkpoint model](../src/prp_checkpoint.py) and [abstract write-ahead journal](../src/prp_wal.py)
-- [Readiness gates](prp-rfc-readiness.md) and [routing architecture](prp-unified-routing-vision.md)
+- [Readiness matrix](../draft/protocol-readiness-matrix.md) and [routing architecture](prp-unified-routing-vision.md)
 - [CI validation #193](https://github.com/bariskapiyoldas/peaceful-routing-protocol/actions/runs/52835754216) — passed repository tests and RFCXML rendering/lint
 
 These are bounded software models. They do **not** demonstrate authenticated independent forwarding observations, fsync/atomic persistence, complete journal truncation detection, distributed leader fencing, physical queue drain, or measured network convergence.

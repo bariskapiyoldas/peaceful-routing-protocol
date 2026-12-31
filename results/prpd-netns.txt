@@ -1,0 +1,7 @@
+prp              link_down  {'trials': 8, 'median_ms': 5, 'min_ms': 2, 'max_ms': 10}
+prp              blackhole  {'trials': 8, 'median_ms': 123, 'min_ms': 110, 'max_ms': 140}
+ospf-default     link_down  {'trials': 8, 'median_ms': 10, 'min_ms': 10, 'max_ms': 15}
+ospf-default     blackhole  {'trials': 1, 'median_ms': 31985, 'min_ms': 31985, 'max_ms': 31985}
+ospf-bfd-tuned   link_down  {'trials': 8, 'median_ms': 20, 'min_ms': 20, 'max_ms': 20}
+ospf-bfd-tuned   blackhole  {'trials': 8, 'median_ms': 142, 'min_ms': 125, 'max_ms': 160}
+prp seconds to leave a 20% lossy link: 1.2, 0.6, 1.2, 2.1, 2.3, 4.3, 2.5, 0.8

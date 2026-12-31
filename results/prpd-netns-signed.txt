@@ -1,0 +1,26 @@
+prp              link_down  {'trials': 8, 'median_ms': 4, 'min_ms': 2, 'max_ms': 5}
+prp              blackhole  {'trials': 8, 'median_ms': 115, 'min_ms': 105, 'max_ms': 140}
+{
+ "prp link_down": {
+  "trials": 8,
+  "median_ms": 4,
+  "min_ms": 2,
+  "max_ms": 5
+ },
+ "prp blackhole": {
+  "trials": 8,
+  "median_ms": 115,
+  "min_ms": 105,
+  "max_ms": 140
+ },
+ "prp seconds to leave a 20% lossy link": [
+  2.3,
+  5.9,
+  0.2,
+  1.0,
+  1.2,
+  0.8,
+  1.2,
+  1.8
+ ]
+}

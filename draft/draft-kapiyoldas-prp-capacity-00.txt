@@ -1,0 +1,1344 @@
+
+
+
+
+Network Working Group                                      B. Kapıyoldaş
+Internet-Draft                                               Independent
+Intended status: Experimental                           31 December 2026
+Expires: 4 July 2027
+
+
+             PRP Capacity-Safe Path Transition and Recovery
+                    draft-kapiyoldas-prp-capacity-00
+
+Abstract
+
+   This document specifies an experimental companion procedure to the
+   Peaceful Routing Protocol (PRP) for moving traffic between explicit
+   paths within one administrative domain without reusing capacity that
+   may still be occupied.  A fenced coordinator charges every path that
+   may carry a demand, authorizes one-shot local protection at the
+   ingress, and releases a charge only after the permission is retired
+   and forwarding and drain evidence is obtained.  The document defines
+   the state machines, recovery behavior, and an authenticated record
+   format.  It does not define a general routing protocol.
+
+Status of This Memo
+
+   This Internet-Draft is submitted in full conformance with the
+   provisions of BCP 78 and BCP 79.
+
+   Internet-Drafts are working documents of the Internet Engineering
+   Task Force (IETF).  Note that other groups may also distribute
+   working documents as Internet-Drafts.  The list of current Internet-
+   Drafts is at https://datatracker.ietf.org/drafts/current/.
+
+   Internet-Drafts are draft documents valid for a maximum of six months
+   and may be updated, replaced, or obsoleted by other documents at any
+   time.  It is inappropriate to use Internet-Drafts as reference
+   material or to cite them other than as "work in progress."
+
+   This Internet-Draft will expire on 4 July 2027.
+
+Copyright Notice
+
+   Copyright (c) 2026 IETF Trust and the persons identified as the
+   document authors.  All rights reserved.
+
+   This document is subject to BCP 78 and the IETF Trust's Legal
+   Provisions Relating to IETF Documents (https://trustee.ietf.org/
+   license-info) in effect on the date of publication of this document.
+   Please review these documents carefully, as they describe your rights
+   and restrictions with respect to this document.  Code Components
+
+
+
+Kapiyoldas                 Expires 4 July 2027                  [Page 1]
+
+Internet-Draft         PRP Capacity-Safe Recovery          December 2026
+
+
+   extracted from this document must include Revised BSD License text as
+   described in Section 4.e of the Trust Legal Provisions and are
+   provided without warranty as described in the Revised BSD License.
+
+Table of Contents
+
+   1.  Introduction  . . . . . . . . . . . . . . . . . . . . . . . .   3
+   2.  Terminology . . . . . . . . . . . . . . . . . . . . . . . . .   3
+   3.  Scope and Applicability . . . . . . . . . . . . . . . . . . .   4
+   4.  Protocol Overview . . . . . . . . . . . . . . . . . . . . . .   4
+   5.  Transition State Machine  . . . . . . . . . . . . . . . . . .   5
+   6.  Safety Properties . . . . . . . . . . . . . . . . . . . . . .   6
+   7.  Evidence and Drain  . . . . . . . . . . . . . . . . . . . . .   7
+     7.1.  Direct Observation  . . . . . . . . . . . . . . . . . . .   7
+     7.2.  Bounded Residence Time  . . . . . . . . . . . . . . . . .   7
+   8.  Path Eligibility  . . . . . . . . . . . . . . . . . . . . . .   8
+   9.  Failures and Recovery . . . . . . . . . . . . . . . . . . . .   8
+   10. Journal and Independent Authority Reference . . . . . . . . .   9
+   11. Local Repair Authorization and Retirement . . . . . . . . . .  10
+   12. Ingress restart and restoration of protection . . . . . . . .  11
+   13. Release observation contract  . . . . . . . . . . . . . . . .  12
+   14. Retiring the backup while retaining the primary . . . . . . .  12
+   15. Rollback example  . . . . . . . . . . . . . . . . . . . . . .  13
+   16. Transport . . . . . . . . . . . . . . . . . . . . . . . . . .  13
+   17. Record Encoding . . . . . . . . . . . . . . . . . . . . . . .  14
+   18. Use of Records  . . . . . . . . . . . . . . . . . . . . . . .  15
+   19. Test Vector . . . . . . . . . . . . . . . . . . . . . . . . .  16
+   20. Key Management and Versioning . . . . . . . . . . . . . . . .  16
+   21. Manageability Considerations  . . . . . . . . . . . . . . . .  17
+   22. Security Considerations . . . . . . . . . . . . . . . . . . .  17
+   23. IANA Considerations . . . . . . . . . . . . . . . . . . . . .  18
+   24. The Experiment  . . . . . . . . . . . . . . . . . . . . . . .  19
+   25. Implementation Status . . . . . . . . . . . . . . . . . . . .  19
+   26. Relationship to Existing Mechanisms . . . . . . . . . . . . .  19
+   27. Restart and Message Identity  . . . . . . . . . . . . . . . .  20
+   28. Open Issues . . . . . . . . . . . . . . . . . . . . . . . . .  20
+   29. Normative References  . . . . . . . . . . . . . . . . . . . .  20
+   30. Informative References  . . . . . . . . . . . . . . . . . . .  20
+   Appendix A.  A Deterministic Path Ranking (Non-Normative) . . . .  22
+   Appendix B.  Document History (to be removed before
+           publication)  . . . . . . . . . . . . . . . . . . . . . .  23
+   Acknowledgments . . . . . . . . . . . . . . . . . . . . . . . . .  23
+   Author's Address  . . . . . . . . . . . . . . . . . . . . . . . .  24
+
+
+
+
+
+
+
+
+Kapiyoldas                 Expires 4 July 2027                  [Page 2]
+
+Internet-Draft         PRP Capacity-Safe Recovery          December 2026
+
+
+1.  Introduction
+
+   A traffic-engineered network that moves a demand from one path to
+   another can, for a while, carry that demand on either path.  A
+   controller that treats an installation acknowledgment, or its own
+   restart, as proof that the old path is empty can admit other traffic
+   into capacity that is still in use.  Local protection makes this
+   harder, because the ingress can switch paths without asking the
+   controller.
+
+   This document specifies an experimental procedure for one
+   administrative domain.  A single fenced coordinator charges capacity
+   for every path that may carry a demand, authorizes one-shot local
+   protection, and releases a charge only on evidence bound to the
+   specific transition.  It also defines an authenticated record format
+   for the protection and release exchange.
+
+   The PRP routing protocol is specified separately in
+   [I-D.kapiyoldas-prp].  The procedure here is optional and does not
+   depend on it: it does not distribute topology, compute hop-by-hop
+   routes, or signal label switched paths, and relies on existing
+   mechanisms for those functions.
+
+2.  Terminology
+
+   The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
+   "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and
+   "OPTIONAL" in this document are to be interpreted as described in BCP
+   14 [RFC2119] [RFC8174] when, and only when, they appear in all
+   capitals, as shown here.
+
+   Domain:  A set of nodes and directed links under one administration
+      with one capacity ledger.
+
+   Flow:  A traffic demand with one ingress and a declared upper rate.
+
+   Primary and target:  The path that carries a flow before a
+      transition, and the reserved alternative.
+
+   Coordinator (writer):  The single authority that admits, charges, and
+      releases capacity.
+
+   Witness:  A service holding the authoritative journal reference,
+      updated only by compare-and-swap.
+
+   Ingress:  The node that steers the flow onto a path.
+
+   Permit:  A one-shot authorization for the ingress to switch a flow to
+
+
+
+Kapiyoldas                 Expires 4 July 2027                  [Page 3]
+
+Internet-Draft         PRP Capacity-Safe Recovery          December 2026
+
+
+      its target.
+
+   Epoch and generation:  Counters that fence, respectively, an earlier
+      writer and an earlier permit.
+
+   Charge:  Capacity accounted as possibly in use.
+
+3.  Scope and Applicability
+
+   The procedure applies to explicitly routed traffic, such as RSVP-TE
+   tunnels [RFC3209] or segment routing paths [RFC8402], inside one
+   domain.  The ingress MUST determine the whole path of a packet.  Hop-
+   by-hop forwarding in which transit nodes choose next hops from their
+   own path computation is out of scope, because different views,
+   weights, or tie-break history can then form loops.
+
+   The domain MUST provide: topology, usable capacity, and background
+   load bounds (for example from IS-IS or OSPF traffic engineering
+   extensions); a means for the ingress to steer a flow onto either
+   path; enforcement of the declared flow rate; and a witness with
+   linearizable compare-and-swap.
+
+   Out of scope for this version: inter-domain operation, multicast,
+   traffic splitting across more than one target, and coordination
+   between domains.
+
+4.  Protocol Overview
+
+   The coordinator computes or obtains a target path, records a PREPARE,
+   records an ACTIVATE, and then sends the ingress a permit (ARM).  From
+   ACTIVATE onward both paths are charged.  When the primary fails, the
+   ingress switches without consulting the coordinator.  To complete a
+   transition, whether or not a switch happened, the coordinator first
+   retires the permit (RETIRE, RETIRED), then obtains one forwarding
+   observation and one drain observation, and records either FINISH
+   (keep the target) or KEEP_PRIMARY (keep the primary).
+
+   An operator may also move a flow to its target deliberately after
+   ACTIVATE, using existing signaling.  This version defines no record
+   to command that move.  Retirement MUST cancel any such move not yet
+   executed, so that the ingress cannot switch after RETIRED.
+
+    Witness <--- CAS ---> Coordinator <---- observations ---- Observers
+                           |    ^
+                 ARM,RETIRE|    |RETIRED
+                           v    |
+                           Ingress ===== primary =====> Egress
+                              \======== target ========/
+
+
+
+Kapiyoldas                 Expires 4 July 2027                  [Page 4]
+
+Internet-Draft         PRP Capacity-Safe Recovery          December 2026
+
+
+5.  Transition State Machine
+
+   The coordinator keeps one state per flow.  The table is normative.
+   Any event not listed for the current state MUST be rejected without
+   changing state.
+
+   +===========+======================+====================+===========+
+   | State     | Event and condition  | Action             | Next      |
+   |           |                      |                    | state     |
+   +===========+======================+====================+===========+
+   | IDLE      | PREPARE; target      | generation+1;      | PREPARED  |
+   |           | feasible on added    | charge union of    |           |
+   |           | links                | both paths;        |           |
+   |           |                      | journal            |           |
+   +-----------+----------------------+--------------------+-----------+
+   | PREPARED  | CANCEL; no permit    | remove target      | IDLE      |
+   |           | ever issued          | charge; journal    |           |
+   +-----------+----------------------+--------------------+-----------+
+   | PREPARED  | ACTIVATE             | journal and        | ACTIVATED |
+   |           |                      | update witness     |           |
+   +-----------+----------------------+--------------------+-----------+
+   | ACTIVATED | ARM request;         | send ARM           | ACTIVATED |
+   |           | ACTIVATE is durable; |                    |           |
+   |           | after RECOVER, only  |                    |           |
+   |           | as in Section 12     |                    |           |
+   +-----------+----------------------+--------------------+-----------+
+   | ACTIVATED | RETIRED,             | FINISH: target     | IDLE      |
+   |           | NEW_FORWARDING and   | becomes primary;   |           |
+   |           | OLD_QUIESCENT match  | release old        |           |
+   |           |                      | charge             |           |
+   +-----------+----------------------+--------------------+-----------+
+   | ACTIVATED | RETIRED,             | KEEP_PRIMARY:      | IDLE      |
+   |           | PRIMARY_FORWARDING   | release target     |           |
+   |           | and TARGET_QUIESCENT | charge             |           |
+   |           | match                |                    |           |
+   +-----------+----------------------+--------------------+-----------+
+   | PREPARED  | writer restart with  | RECOVER: epoch+1,  | ACTIVATED |
+   | or        | verified journal     | generation+1;      |           |
+   | ACTIVATED |                      | keep both          |           |
+   |           |                      | charges; discard   |           |
+   |           |                      | evidence           |           |
+   +-----------+----------------------+--------------------+-----------+
+
+                                  Table 1
+
+
+
+
+
+
+
+Kapiyoldas                 Expires 4 July 2027                  [Page 5]
+
+Internet-Draft         PRP Capacity-Safe Recovery          December 2026
+
+
+   Every journal mutation in this table MUST be durable, and the witness
+   updated, before its effect is visible outside the coordinator.  A
+   release MUST be a single conditional update.  Loss of a message, a
+   session, or a timer expiry MUST NOT cause any transition in this
+   table.
+
+   The ingress keeps a floor (epoch, generation) and at most one armed
+   permit per flow:
+
+     +=========+===========================+=========================+
+     | Ingress | Condition                 | Action                  |
+     | event   |                           |                         |
+     +=========+===========================+=========================+
+     | ARM     | epoch current, generation | persist floor, then arm |
+     |         | above floor, slot empty   |                         |
+     +---------+---------------------------+-------------------------+
+     | Primary | slot armed                | switch to target once;  |
+     | failure |                           | empty slot              |
+     +---------+---------------------------+-------------------------+
+     | RETIRE  | epoch current, generation | persist floor; empty    |
+     |         | not below floor           | slot; stop further      |
+     |         |                           | switching; send RETIRED |
+     +---------+---------------------------+-------------------------+
+     | Restart | floor recoverable         | empty slot; keep floor  |
+     +---------+---------------------------+-------------------------+
+     | Restart | floor not recoverable     | isolate flow; do not    |
+     |         |                           | arm                     |
+     +---------+---------------------------+-------------------------+
+
+                                  Table 2
+
+   After a switch, the ingress MUST NOT return the flow to the primary
+   except as part of a new transition.  RETIRED does not state where
+   packets are; only observations do.
+
+6.  Safety Properties
+
+   For each directed link e with usable capacity C(e) and background
+   bound B(e), with r(f) the rate bound of flow f and U(f) the union of
+   links of all paths that may still carry f:
+
+   B(e) + sum over f with e in U(f) of r(f) <= C(e)
+
+
+
+
+
+
+
+
+
+Kapiyoldas                 Expires 4 July 2027                  [Page 6]
+
+Internet-Draft         PRP Capacity-Safe Recovery          December 2026
+
+
+   Each flow has a single trusted ingress.  Local protection assumes
+   that a failure affects the primary and leaves the target usable.
+   Each flow is counted once per link.  PREPARE adds links only if the
+   inequality still holds.  No other event adds links, and only CANCEL,
+   FINISH, and KEEP_PRIMARY remove them.  The inequality holds only
+   while the rate and background bounds are true and capacity does not
+   drop.
+
+   These properties also require that forwarding traffic, including
+   buffered traffic, stays within U(f).  That in turn depends on the
+   retirement rule of Section 5 and on truthful evidence (Section 7).
+
+7.  Evidence and Drain
+
+   A forwarding observation states which path delivers the flow.  A
+   drain observation states that the other path holds no traffic of the
+   flow and can receive none.  Both refer to the same stable interval,
+   identified by the barrier number, after retirement.
+
+   An implementation MUST use at least one of the following drain
+   methods and MUST record which one.  If neither method is available,
+   the coordinator keeps both charges.  The result is lost capacity, not
+   oversubscription.
+
+7.1.  Direct Observation
+
+   The platform of every node on the retired path reports that no packet
+   of the flow remains queued, and that none has been received since a
+   stated point after retirement.  Many forwarding platforms cannot
+   report this per flow.  A counter that stops increasing, sampled at
+   the edge alone, is not sufficient.
+
+7.2.  Bounded Residence Time
+
+   This method is usable only if the operator can bound, by
+   configuration and enforcement, the time D_max that any packet remains
+   in the domain after the ingress sends it.  The bound covers
+   propagation, queuing, link-level flow control pauses, and buffering
+   during failures.
+
+   The drain observer starts a monotonic timer when it learns of the
+   RETIRED receipt.  The coordinator informs the observers of the
+   receipt, the barrier, and the witness reference; this version defines
+   no record for that step.  After D_max plus the clock rate error
+   margin, it MAY report the path that the ingress is no longer using as
+   quiescent.  The forwarding observation MUST establish which path that
+   is.  The timer MUST NOT start before the receipt, and expiry without
+   a receipt proves nothing.
+
+
+
+Kapiyoldas                 Expires 4 July 2027                  [Page 7]
+
+Internet-Draft         PRP Capacity-Safe Recovery          December 2026
+
+
+   If the bound cannot be enforced, this method MUST NOT be used.
+
+8.  Path Eligibility
+
+   A target is eligible if it is loop free, shares both endpoints with
+   the primary, meets policy and MTU, uses fresh topology, and fits the
+   capacity inequality.  A target used for local protection MUST NOT
+   share a directed link with the primary.  It SHOULD NOT share a shared
+   risk link group.  How the target is ranked among eligible paths is a
+   local choice of the coordinator and does not affect safety.  One
+   deterministic ranking is described in Appendix A.  A coordinator that
+   re-optimizes on measurements SHOULD apply hysteresis and a minimum
+   interval between transitions of a flow.
+
+9.  Failures and Recovery
+
+   The following behavior is required.  Where a row says block, new
+   admissions that depend on the affected links are refused and an alarm
+   is raised.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Kapiyoldas                 Expires 4 July 2027                  [Page 8]
+
+Internet-Draft         PRP Capacity-Safe Recovery          December 2026
+
+
+    +======================+==========================================+
+    | Condition            | Required behavior                        |
+    +======================+==========================================+
+    | Primary fails once,  | ingress switches if armed                |
+    | target intact        |                                          |
+    +----------------------+------------------------------------------+
+    | Target fails or both | block; keep charges; restoration is left |
+    | paths fail           | to existing routing and operator action  |
+    +----------------------+------------------------------------------+
+    | Topology change      | RETIRE the permit; keep charges until    |
+    | invalidates a target | release evidence                         |
+    +----------------------+------------------------------------------+
+    | Usable capacity      | block; alarm; do not release charges to  |
+    | drops below charges  | restore the inequality                   |
+    +----------------------+------------------------------------------+
+    | Witness unreachable  | block all admissions                     |
+    | or mismatched        |                                          |
+    +----------------------+------------------------------------------+
+    | Coordinator          | keep charges                             |
+    | partitioned from     |                                          |
+    | ingress              |                                          |
+    +----------------------+------------------------------------------+
+    | Two writers          | only the writer whose compare-and-swap   |
+    |                      | succeeds may act; receivers reject older |
+    |                      | epochs once fenced                       |
+    +----------------------+------------------------------------------+
+    | Ingress loses its    | isolate the flow until fenced and        |
+    | floor                | reconciled                               |
+    +----------------------+------------------------------------------+
+
+                                  Table 3
+
+   A standby coordinator MAY take over only through the recovery
+   procedure below.  Election of the standby is outside this document;
+   safety does not depend on it, because only a successful witness
+   update confers authority.
+
+10.  Journal and Independent Authority Reference
+
+   A writer MUST retain an authoritative reference outside the journal
+   rollback domain, called the witness.  This reference binds the
+   admission domain, coordinator epoch, number of committed intent/
+   commit pairs in that epoch and a digest of the exact journal image,
+   including its base.  A pair count alone cannot distinguish divergent
+   histories of equal length.  The model uses SHA-256 over the stored
+   bytes.  The digest is an integrity check, not a credential.  An
+   implementation MUST authenticate the witness and prevent rollback of
+   its state.
+
+
+
+Kapiyoldas                 Expires 4 July 2027                  [Page 9]
+
+Internet-Draft         PRP Capacity-Safe Recovery          December 2026
+
+
+   Bootstrap requires an independently verified inventory.  Before
+   exposing a new grant, the writer stages the complete next image and
+   preserves the previous one.  It then conditionally replaces the
+   witness reference only if its prior value still matches.  Within an
+   epoch the pair count increases by one.  The writer MUST NOT expose
+   the grant until both the image and its matching reference are
+   durable.  If a result is uncertain, stop new admissions and read the
+   authoritative reference again.  Never select an image merely because
+   it has the largest sequence number.
+
+   On restart, require an exact match to the witnessed image, verify the
+   complete journal chain and validate the recovered state against
+   current capacity.  A missing image, unavailable witness, mismatch or
+   unfinished authoritative intent MUST block admission.  Do not
+   substitute an earlier prefix.  Install a fresh base in a strictly
+   greater fenced epoch using the same conditional replacement.  Retain
+   both paths for every pending transition, advance its generation and
+   discard previous observations.  If any step fails, the outstanding
+   capacity remains unavailable for reuse.
+
+11.  Local Repair Authorization and Retirement
+
+   For immediate protection, precompute a directed-edge-disjoint target.
+   Publish PREPARE and then ACTIVATE before issuing an arm permit.  Here
+   ACTIVATE means that forwarding is possible, not that a failure has
+   occurred.  A trusted permit binds domain, epoch, flow, generation,
+   primary path and backup path.  Each ingress MUST reject a wrong
+   domain, flow or epoch, a previously consumed generation or an already
+   occupied protection slot.  An eligible failure consumes the slot
+   once.  The trigger checks membership of the failed edge in a
+   precomputed set and returns the reserved path without journal access,
+   coordinator messages or route search.
+
+   Before FINISH or KEEP_PRIMARY, the ingress MUST disable the slot and
+   reject subsequent delivery of any permit through the retired
+   generation.  It returns a retirement receipt bound to domain, epoch,
+   flow and generation.  This requirement applies even if the original
+   permit never arrived.  Preserve the generation floor across an
+   ingress restart or isolate that ingress until a fresh fence has been
+   installed.  Receipt issuance and the local trigger are serialized.  A
+   trigger before retirement may have changed forwarding.  Retirement
+   before a trigger prevents that trigger.
+
+   FINISH requires the current retirement receipt in addition to
+   NEW_FORWARDING and OLD_QUIESCENT.  A receipt proves only that future
+   use of the retired slot is disabled.  It cannot prove that earlier
+   traffic has drained.  The two observations must remain valid through
+   release.  If the observer cannot establish this, retain capacity and
+
+
+
+Kapiyoldas                 Expires 4 July 2027                 [Page 10]
+
+Internet-Draft         PRP Capacity-Safe Recovery          December 2026
+
+
+   obtain fresh evidence.  Fencing only the coordinator does not
+   invalidate a remote slot.  Losing contact with that slot never
+   permits reuse.
+
+12.  Ingress restart and restoration of protection
+
+   For each domain and flow, the ingress retains a non-rollback floor
+   containing the current fenced epoch and highest accepted or retired
+   generation.  In this profile a generation increases for a flow across
+   epochs.  The floor MUST advance before a permit becomes eligible or a
+   retirement receipt leaves the ingress.  A fence preserves the
+   generation floor while invalidating the armed slot.  Before accepting
+   another permit, the receiver checks the current epoch and requires a
+   generation strictly above the floor.
+
+   A restarting ingress MUST invalidate the previous local incarnation,
+   clear volatile protection state and recover its trusted floor before
+   accepting any operation.  If recovery fails, isolate the slot.  Do
+   not initialize the generation to zero for an existing identity.  This
+   rule prevents duplicate use of an installed permit without a storage
+   write on the failure path.  It can lose a valid protection
+   opportunity if the ingress fails between recording the floor and
+   arming the slot.
+
+   A reboot alone does not revoke a permit that was issued but never
+   received.  It can still arrive above the saved floor before a new
+   fence or retirement.  Retain the corresponding reservation.  In
+   particular, the writer MUST NOT infer release from a reboot
+   notification.
+
+   The conservative rearm procedure is available only at the fresh base
+   of a recovered epoch, before the next journal mutation.  Require a
+   matching ingress fence, a pending recovered transition and a fresh
+   independent observation that the primary alone forwards, no earlier
+   switch can still complete and the reserved backup remains feasible.
+   The observation binds the current witness reference, flow, generation
+   and both ordered paths.  Installation under that observation and the
+   floor update are serialized.  Reject an absent or stale observation.
+   A fresh bootstrap with an empty log is not a recovered base.  If the
+   procedure is unavailable, retain both charges and await
+   reconciliation.
+
+   For a fixed flow the floor never decreases.  A trigger requires a
+   locally armed slot and consumes it.  A second installation of the
+   same generation cannot pass the floor check even after a reboot.
+   Thus a permit can trigger at most once under the single-ingress and
+   durable-floor assumptions.  This property does not guarantee that any
+   trigger succeeds.
+
+
+
+Kapiyoldas                 Expires 4 July 2027                 [Page 11]
+
+Internet-Draft         PRP Capacity-Safe Recovery          December 2026
+
+
+13.  Release observation contract
+
+   The strict recovery profile uses three separately provisioned roles:
+   retiring ingress, new-path observer and old-path observer.  The
+   receiver MUST derive each sender from an authenticated channel and
+   match it to its authorized role.  Distinct names alone do not
+   establish independent fault domains.  The model takes authenticated
+   identities and observer independence as external inputs.
+
+   After retirement, an external assurance service establishes a stable
+   observation interval identified by a positive barrier number.  The
+   service MUST prevent reuse of that number for a different interval in
+   the same transition.  Capture the current witness reference before
+   collecting observations.  Each observation binds this reference, the
+   flow, generation, both ordered paths, observation type and barrier
+   number.  The reference includes the domain and epoch.  Both observers
+   MUST cover the same interval.  OLD_QUIESCENT requires exclusion of
+   further old-path transmission and clearance of outstanding traffic.
+   An acknowledgment or silence alone is insufficient.
+
+   Validate the complete batch before applying either observation.
+   Require the current receipt, one observation of each type from its
+   authorized source and an unchanged reference at the start of the
+   serialized update.  Reject extra, stale, missing or inconsistent
+   contributions.  Retain the charge if the interval cannot be
+   guaranteed stable through publication.  A crash between accepted
+   observations requires reconciliation and new observations.  Barrier
+   numbers identify observations, not timeouts.  This profile assumes
+   that the external service can provide these guarantees.  The
+   permitted drain methods are those in Section 7.
+
+14.  Retiring the backup while retaining the primary
+
+   A transition can remain ACTIVATED without a local switch ever
+   occurring.  A partition prevents the writer from distinguishing an
+   unused permit from one about to trigger.  Timeout, ingress reboot or
+   a new writer epoch alone MUST NOT remove the backup charge.
+
+   KEEP_PRIMARY completes a transition in the opposite direction to
+   FINISH.  It is a verified terminal decision, not CANCEL.  It applies
+   only in ACTIVATED with no partial evidence for the opposite outcome.
+   Require the current retirement receipt and use the same binding and
+   observation interval checks as FINISH.  The delivery observer MUST
+   confirm PRIMARY_FORWARDING on the original path.  The drain observer
+   MUST confirm TARGET_QUIESCENT, covering outstanding traffic and
+   exclusion of any later switch to the target.  Mixed observation pairs
+   MUST be rejected.
+
+
+
+
+Kapiyoldas                 Expires 4 July 2027                 [Page 12]
+
+Internet-Draft         PRP Capacity-Safe Recovery          December 2026
+
+
+   Publish the removal of the target reservation as one conditional
+   journal update.  Preserve the active primary, its charge, the
+   generation floor and all unrelated charges.  The writer MUST NOT
+   spend the released capacity before publication.  A crash before
+   publication leaves the dual reservation authoritative.  A crash after
+   publication restores the primary alone for this flow.  Reject a
+   second completion of the same transition.  If observation validity
+   fails or cannot be established, retain both charges and reconcile.
+
+   Outcome       Delivery             Drain              Retain
+   FINISH        NEW_FORWARDING       OLD_QUIESCENT      target
+   KEEP_PRIMARY  PRIMARY_FORWARDING   TARGET_QUIESCENT   primary
+
+15.  Rollback example
+
+   Consider a backup link of capacity 100 units with no background load.
+   A writer grants 60 units and the ingress may switch locally.  A crash
+   loses the entire reservation suffix.  A consistent but stale base
+   would admit another 50 units, allowing 110 on the link.  With the
+   independently retained reference the base fails comparison.
+   Recovering the exact image instead preserves the 60 and rejects the
+   request for 50.  This example requires no corruption of a surviving
+   record.
+
+16.  Transport
+
+   Records are carried over TLS 1.3 [RFC8446] on TCP with mutual
+   authentication.  Each directed channel uses its own connection or a
+   provisioned association that binds the peer identity.  The port is
+   configured; this document requests none.  Records are self-
+   delimiting: a receiver reads the 72-octet header, then the payload
+   length plus 32 octets.  A receiver MUST close the connection on a bad
+   magic value, an unknown version, or a payload length that would
+   exceed 4096 octets in total, and on an authentication failure.
+
+   Delivery over one connection does not survive reconnection.  The
+   sender MAY repeat ARM and RETIRE; receivers apply the floor rules, so
+   repetition is harmless.  An observer MAY repeat an observation for
+   the same barrier.  Retry intervals SHOULD use exponential backoff
+   with a configured maximum.  Exhausted retries MUST NOT release
+   capacity.
+
+
+
+
+
+
+
+
+
+
+Kapiyoldas                 Expires 4 July 2027                 [Page 13]
+
+Internet-Draft         PRP Capacity-Safe Recovery          December 2026
+
+
+17.  Record Encoding
+
+   All integers are unsigned and in network byte order.  A complete
+   record is at most 4096 octets.  It consists of the following 72-octet
+   header, the indicated payload and a 32-octet authentication tag.  The
+   payload length excludes the header and tag.  Use the exact received
+   octets for authentication.
+
+   Offset  Size  Field
+   0       4     Magic: ASCII PRPR (50 52 50 52 hex)
+   4       1     Version: 1
+   5       1     Type
+   6       2     Payload length
+   8       8     Coordinator epoch
+   16      8     Committed journal pair count
+   24      8     Flow generation
+   32      8     Observation barrier
+   40      32    Authoritative journal SHA-256 digest
+   72      var   Payload
+   ...     32    Authentication tag
+
+   Payload fields, in order, are domain, sender, receiver, flow, primary
+   path and target path.  Each identifier is one octet of length (1
+   through 64) followed by that many ASCII octets from A-Z, a-z, 0-9,
+   underscore, dot or hyphen.  Identifiers are case-sensitive.  Each
+   path starts with an octet giving the node count (2 through 16),
+   followed by that many identifiers.  Paths MUST be simple, distinct
+   and share endpoints.  This local protection profile requires
+   directed-edge disjointness, including for retirement records.  Sender
+   and receiver MUST differ.  Epoch and generation MUST be positive.
+   Pair count can be zero.  ARM MUST use barrier zero.  All other types
+   MUST use a positive barrier.  Do not accept unknown versions or
+   types, additional fields or trailing bytes.
+
+   Type  Name                 Origin role
+   1     ARM                  writer
+   2     RETIRE               writer
+   3     RETIRED              ingress
+   4     NEW_FORWARDING       delivery observer
+   5     OLD_QUIESCENT        drain observer
+   6     PRIMARY_FORWARDING   delivery observer
+   7     TARGET_QUIESCENT     drain observer
+
+   Provision distinct 32-octet secrets for every directed channel
+   between the appropriate roles.  Compute HMAC-SHA-256 as in [RFC2104]
+   with the channel key, over ASCII PRP-RECOVERY-1 followed by one zero
+   octet and then the complete header and payload.  Append the full
+   32-octet tag.  Reject invalid lengths, bad tags and malformed records
+
+
+
+Kapiyoldas                 Expires 4 July 2027                 [Page 14]
+
+Internet-Draft         PRP Capacity-Safe Recovery          December 2026
+
+
+   before changing state.  Bind the authenticated expected peer identity
+   to the sender field and the local identity to the receiver field.
+   Reject messages from a wrong role even when authenticated.  Keys MUST
+   NOT be shared across roles or directions within this profile.
+
+18.  Use of Records
+
+   The writer issues ARM only for a current activated transition after
+   authoritative publication.  Its reference identifies the journal
+   image at issuance.  The receiver uses its provisioned writer
+   identity, domain, flow, epoch and generation floor.  The ingress need
+   not query the reference on a local trigger.  Delayed first delivery
+   in a partition remains possible until a fence or retirement is
+   enforced.  The writer must retain its charge.
+
+   The writer requests RETIRE using the current reference, transition
+   identity and barrier.  The ingress advances its floor and disables
+   the slot before responding with RETIRED.  The response repeats the
+   entire request context except for the type and reversed identities.
+   A duplicate request may return an equivalent receipt.  A request
+   below the floor or in a wrong epoch cannot produce a receipt.
+   Issuing a receipt does not start or prove the observation interval.
+
+   After retirement, the external assurance service establishes the
+   interval bound to the requested barrier.  Each observer sends its
+   corresponding record using the same reference, flow, generation,
+   paths and barrier.  The coordinator checks all three records against
+   the current transition and its provisioned roles.  The receipt MUST
+   be from the ingress.  The observations MUST be from the two separate
+   configured observers and form either the FINISH pair or the
+   KEEP_PRIMARY pair.  A receiver MAY buffer matching records in any
+   arrival order, ignoring exact duplicates without counting them as
+   additional evidence.  Missing, mixed, stale or inconsistent
+   contributions MUST NOT authorize completion.  A batch presented for
+   completion contains exactly one record from each required source.
+   Repeated delivery of a completed batch cannot free capacity again.
+   An unrelated update of the witness reference invalidates the batch.
+   Reconcile and obtain a current interval if needed.
+
+   Retransmission MAY repeat the exact RETIRE request while awaiting its
+   receipt.  The writer MUST NOT free capacity on retry exhaustion.  A
+   collector MUST bind all buffered records to one reference,
+   transition, outcome and barrier.  The barrier allocator MUST NOT
+   reuse an identifier for a different observation interval within the
+   same reference.  The external service MUST establish the interval
+   after retirement and maintain its validity through conditional
+   publication.  The interval may begin before the receipt arrives at
+   the writer.  A duplicate does not extend the interval.  Invalidation
+
+
+
+Kapiyoldas                 Expires 4 July 2027                 [Page 15]
+
+Internet-Draft         PRP Capacity-Safe Recovery          December 2026
+
+
+   of either the reference or interval requires abandoning the batch.  A
+   publication with an uncertain result requires reconciliation rather
+   than replaying a completed batch.  Durable barrier allocation and
+   detection of interval invalidation remain external assumptions.
+
+   The maximum encoded record in this grammar is 2446 octets.  A record
+   can exceed a 1500-octet MTU.  No transport reliability, session
+   establishment, confidentiality, key distribution, negotiated maximum
+   size, retransmission timer, or port is specified.  The transport must
+   deliver complete records with an authenticated expected peer
+   association or the profile must provide an equivalent configured
+   channel.  No assumption of physical forwarding truth follows from a
+   valid tag.  A lost message may prevent progress indefinitely.  A
+   compromised endpoint or cloned ingress is outside the safety model.
+
+19.  Test Vector
+
+   For testing only, use a key comprising octets 00 through 1f
+   hexadecimal.  Encode NEW_FORWARDING for domain blue, epoch 2, pair
+   count 3, generation 4, barrier 5, digest of thirty-two ab octets,
+   sender delivery, receiver writer, flow x, primary [a,b,d] and target
+   [a,e,d].  The complete record is below in hexadecimal.  Ignore
+   display line breaks.
+
+   5052505201040025000000000000000200000000000000030000000000000004
+   0000000000000005abababababababababababababababababababababababab
+   abababababababab04626c75650864656c697665727906777269746572017803
+   0161016201640301610165016497cd0bad6558a0ea4f5dd748993e1d0b386fb1
+   aa4d5b83d026804b481d118008
+
+   Python and JavaScript codecs independently generate and parse this
+   record and fourteen additional records spanning all seven types and
+   unsigned integer boundary values.  This checks encoding, not
+   independently implemented routing state machines.
+
+20.  Key Management and Versioning
+
+   The 32-octet record keys are provisioned per directed channel and
+   role.  To change a key, the operator installs the new key at the
+   receiver, then at the sender, then removes the old key.  A receiver
+   MAY accept two keys for one channel during this change.  Keys SHOULD
+   be changed at a configured interval and MUST be changed after
+   suspected disclosure.
+
+   Version 1 has no negotiation.  A receiver MUST reject any other
+   version.  A change to the format requires a new version number.
+
+
+
+
+
+Kapiyoldas                 Expires 4 July 2027                 [Page 16]
+
+Internet-Draft         PRP Capacity-Safe Recovery          December 2026
+
+
+21.  Manageability Considerations
+
+   An implementation MUST make the following configurable:
+
+      +==========================+====================+============+
+      | Parameter                | Meaning            | Default    |
+      +==========================+====================+============+
+      | usable capacity per link | capacity available | none; MUST |
+      |                          | to the ledger      | be set     |
+      +--------------------------+--------------------+------------+
+      | background bound per     | traffic outside    | none; MUST |
+      | link                     | the ledger         | be set     |
+      +--------------------------+--------------------+------------+
+      | drain method             | direct or bounded  | none; MUST |
+      |                          | residence          | be set     |
+      +--------------------------+--------------------+------------+
+      | D_max                    | residence bound,   | none       |
+      |                          | if used            |            |
+      +--------------------------+--------------------+------------+
+      | retry initial / maximum  | record             | 1 s / 30 s |
+      |                          | retransmission     |            |
+      +--------------------------+--------------------+------------+
+      | minimum transition       | damping per flow   | 60 s       |
+      | interval                 |                    |            |
+      +--------------------------+--------------------+------------+
+
+                                 Table 4
+
+   It SHOULD expose per flow the state, epoch, generation, both paths,
+   charges, armed permit, evidence held, and the reason for any blocked
+   admission, and count rejected records by reason.  Telemetry is not
+   release evidence unless it meets the rules of this document.
+
+   Deployment can be incremental: flows not registered with the
+   coordinator MUST be covered by the background bound.  To withdraw the
+   procedure, complete or keep all transitions, then stop arming
+   permits.
+
+22.  Security Considerations
+
+   The model follows the guidance of [RFC3552].  An attacker may be able
+   to observe, drop, delay, replay, or inject messages; a stronger
+   attacker controls an authorized node.
+
+
+
+
+
+
+
+
+Kapiyoldas                 Expires 4 July 2027                 [Page 17]
+
+Internet-Draft         PRP Capacity-Safe Recovery          December 2026
+
+
+   +============+==================+===================+===============+
+   | Threat     | Effect           | Countermeasure    | Residual risk |
+   +============+==================+===================+===============+
+   | Forged or  | false permit or  | TLS and per-      | disclosed key |
+   | altered    | release          | channel HMAC      |               |
+   | record     |                  |                   |               |
+   +------------+------------------+-------------------+---------------+
+   | Replay or  | late switch or   | epoch, generation | cloned        |
+   | delay      | release          | floor, barrier,   | ingress       |
+   |            |                  | witness reference |               |
+   +------------+------------------+-------------------+---------------+
+   | Drop or    | no progress      | charges retained  | capacity      |
+   | partition  |                  |                   | exhaustion    |
+   +------------+------------------+-------------------+---------------+
+   | Journal    | double admission | independent non-  | both rolled   |
+   | or         |                  | rollback witness  | back          |
+   | witness    |                  |                   |               |
+   | rollback   |                  |                   |               |
+   +------------+------------------+-------------------+---------------+
+   | Lying      | oversubscription | role separation,  | not detected  |
+   | observer   |                  | independent       | by this       |
+   | or         |                  | observers         | protocol      |
+   | ingress    |                  |                   |               |
+   +------------+------------------+-------------------+---------------+
+   | Forged     | unsafe admission | authenticate the  | compromised   |
+   | topology   |                  | source;           | source        |
+   | or load    |                  | conservative      |               |
+   |            |                  | bounds            |               |
+   +------------+------------------+-------------------+---------------+
+   | Record     | coordinator      | length limits,    | network-level |
+   | flood      | overload         | per-peer rate     | flooding      |
+   |            |                  | limits            |               |
+   +------------+------------------+-------------------+---------------+
+
+                                  Table 5
+
+   A valid authentication tag shows who sent a record, not that the
+   statement in it is true.  Records reveal topology and flow identity,
+   so confidentiality is provided by TLS.  Identifiers SHOULD NOT
+   contain personal data.
+
+   A compromised coordinator can oversubscribe the domain.  This
+   document does not defend against it.
+
+23.  IANA Considerations
+
+   This document requests no IANA action.
+
+
+
+
+Kapiyoldas                 Expires 4 July 2027                 [Page 18]
+
+Internet-Draft         PRP Capacity-Safe Recovery          December 2026
+
+
+24.  The Experiment
+
+   The experiment asks whether evidence-gated release can be operated
+   without keeping unacceptable amounts of capacity charged.
+
+   It succeeds if (1) two independently written implementations
+   interoperate for every record type; (2) fault injection covering
+   restart, partition, delay, and reordering yields no run where traffic
+   exceeds charged capacity; (3) at least one platform supports a drain
+   method under load; and (4) the capacity held by incomplete
+   transitions, and the time to release, are measured and compared with
+   stateful PCEP or RSVP-TE make-before-break.
+
+   Results should be reviewed within two years.  The procedure should be
+   abandoned if existing mechanisms provide the same guarantee, or if
+   neither drain method proves usable.
+
+25.  Implementation Status
+
+   Note to the RFC Editor: remove this section before publication.  It
+   follows [RFC7942].
+
+   One author-maintained Python research implementation is available at
+   https://github.com/bariskapiyoldas/peaceful-routing-protocol.  It
+   covers record encoding, ledger, journal, ingress floor, release
+   checks, and an exhaustive model of the state table with one flow and
+   two paths, up to four generations.  The model finds no unsafe state
+   with the specified rules and finds a counterexample when the
+   retirement receipt, the drain requirement, the durable floor, or the
+   ban on canceling after ACTIVATE is removed.  A JavaScript codec by
+   the same author checks the encoding.
+
+   Not implemented or demonstrated: the TLS transport of this document,
+   either drain method on forwarding hardware, a production witness, an
+   independent implementation, and network experiments.  The model does
+   not cover the bounded residence timer, multiple concurrent flows, or
+   journal storage faults.
+
+26.  Relationship to Existing Mechanisms
+
+   RSVP-TE [RFC3209] describes make-before-break and shared resource
+   reservations.  RSVP-TE fast reroute [RFC4090] supports local repair
+   and bandwidth protection.  Stateful PCEP [RFC8231] supports
+   synchronization of path state.  Conditional recovery admission over
+   PCEP, including claims held across session loss, is proposed in
+   [I-D.zhao-pce-recovery-admission]; that work overlaps this document
+   and predates this revision.  The experiment asks what additional
+   information is needed to reconcile outstanding local permissions with
+
+
+
+Kapiyoldas                 Expires 4 July 2027                 [Page 19]
+
+Internet-Draft         PRP Capacity-Safe Recovery          December 2026
+
+
+   an admission ledger after a crash.  It does not establish that
+   existing mechanisms cannot carry this state, or that a new transport
+   is required.
+
+27.  Restart and Message Identity
+
+   The RSVP message identifier epoch in [RFC2961] distinguishes sequence
+   resets.  PRP distinguishes writer epochs from per-flow permit
+   generations.  Replacing a sender identity does not demonstrate that a
+   remote ingress has retired an outstanding permit.  GMPLS recovery
+   procedures in [RFC5063] reconstruct signaling state with neighboring
+   nodes.  [RFC5495] discusses different restart orders across nodes.
+   The experiment explicitly separates reconstruction of a reservation
+   from evidence that one of two possible forwarding paths can be
+   removed from the ledger.  Mapping those assertions onto existing
+   signaling remains an open question.
+
+28.  Open Issues
+
+   Whether this should instead be expressed as PCEP extensions; how to
+   obtain drain evidence on real platforms; protection for several flows
+   sharing one failure; shared targets between flows; multiple failures;
+   and witness availability.
+
+29.  Normative References
+
+   [RFC2104]  Krawczyk, H., Bellare, M., and R. Canetti, "HMAC: Keyed-
+              Hashing for Message Authentication", RFC 2104,
+              DOI 10.17487/RFC2104, February 1997,
+              <https://www.rfc-editor.org/rfc/rfc2104>.
+
+   [RFC2119]  Bradner, S., "Key words for use in RFCs to Indicate
+              Requirement Levels", RFC 2119, DOI 10.17487/RFC2119, March
+              1997, <https://www.rfc-editor.org/rfc/rfc2119>.
+
+   [RFC8174]  Leiba, B., "Ambiguity of Uppercase vs Lowercase in RFC
+              2119 Key Words", RFC 8174, DOI 10.17487/RFC8174, May 2017,
+              <https://www.rfc-editor.org/rfc/rfc8174>.
+
+   [RFC8446]  Rescorla, E., "The Transport Layer Security (TLS) Protocol
+              Version 1.3", RFC 8446, DOI 10.17487/RFC8446, August 2018,
+              <https://www.rfc-editor.org/rfc/rfc8446>.
+
+30.  Informative References
+
+
+
+
+
+
+
+Kapiyoldas                 Expires 4 July 2027                 [Page 20]
+
+Internet-Draft         PRP Capacity-Safe Recovery          December 2026
+
+
+   [I-D.kapiyoldas-prp]
+              Kapıyoldaş, B., "The Peaceful Routing Protocol (PRP)",
+              Work in Progress, Internet-Draft, draft-kapiyoldas-prp-06,
+              December 2026, <https://datatracker.ietf.org/doc/html/
+              draft-kapiyoldas-prp-06>.
+
+   [RFC3209]  Awduche, D., Berger, L., Gan, D., Li, T., Srinivasan, V.,
+              and G. Swallow, "RSVP-TE: Extensions to RSVP for LSP
+              Tunnels", RFC 3209, DOI 10.17487/RFC3209, December 2001,
+              <https://www.rfc-editor.org/rfc/rfc3209>.
+
+   [RFC4090]  Pan, P., Swallow, G., and A. Atlas, "Fast Reroute
+              Extensions to RSVP-TE for LSP Tunnels", RFC 4090,
+              DOI 10.17487/RFC4090, May 2005,
+              <https://www.rfc-editor.org/rfc/rfc4090>.
+
+   [RFC8231]  Crabbe, E., Minei, I., Medved, J., and R. Varga, "Path
+              Computation Element Communication Protocol (PCEP)
+              Extensions for Stateful PCE", RFC 8231,
+              DOI 10.17487/RFC8231, September 2017,
+              <https://www.rfc-editor.org/rfc/rfc8231>.
+
+   [RFC2961]  Berger, L., Gan, D., Swallow, G., Pan, P., Tommasi, F.,
+              and S. Molendini, "RSVP Refresh Overhead Reduction
+              Extensions", RFC 2961, DOI 10.17487/RFC2961, April 2001,
+              <https://www.rfc-editor.org/rfc/rfc2961>.
+
+   [RFC5063]  Satyanarayana, A., Ed. and R. Rahman, Ed., "Extensions to
+              GMPLS Resource Reservation Protocol (RSVP) Graceful
+              Restart", RFC 5063, DOI 10.17487/RFC5063, October 2007,
+              <https://www.rfc-editor.org/rfc/rfc5063>.
+
+   [RFC5495]  Li, D., Gao, J., Satyanarayana, A., and S. Bardalai,
+              "Description of the Resource Reservation Protocol -
+              Traffic-Engineered (RSVP-TE) Graceful Restart Procedures",
+              RFC 5495, DOI 10.17487/RFC5495, March 2009,
+              <https://www.rfc-editor.org/rfc/rfc5495>.
+
+   [RFC3552]  Rescorla, E. and B. Korver, "Guidelines for Writing RFC
+              Text on Security Considerations", RFC 3552,
+              DOI 10.17487/RFC3552, July 2003,
+              <https://www.rfc-editor.org/rfc/rfc3552>.
+
+   [RFC7942]  Sheffer, Y. and A. Farrel, "Improving Awareness of Running
+              Code: The Implementation Status Section", RFC 7942,
+              DOI 10.17487/RFC7942, July 2016,
+              <https://www.rfc-editor.org/rfc/rfc7942>.
+
+
+
+
+Kapiyoldas                 Expires 4 July 2027                 [Page 21]
+
+Internet-Draft         PRP Capacity-Safe Recovery          December 2026
+
+
+   [RFC8402]  Filsfils, C., Previdi, S., Ginsberg, L., Decraene, B.,
+              Litkowski, S., and R. Shakir, "Segment Routing
+              Architecture", RFC 8402, DOI 10.17487/RFC8402, July 2018,
+              <https://www.rfc-editor.org/rfc/rfc8402>.
+
+   [I-D.zhao-pce-recovery-admission]
+              Zhao, J. and S. Zhang, "PCEP Extensions for Conditional
+              Recovery Admission and Coordination", Work in Progress,
+              Internet-Draft, draft-zhao-pce-recovery-admission-00, 2
+              November 2026, <https://datatracker.ietf.org/doc/html/
+              draft-zhao-pce-recovery-admission-00>.
+
+Appendix A.  A Deterministic Path Ranking (Non-Normative)
+
+   This ranking is computed only by the coordinator.  All inputs are
+   taken from one snapshot.  Weights are local configuration; suggested
+   starting values are W_util = 1 and W_loss = 1.  For a fixed graph the
+   prototype profile uses capacity and load in kbit/s, delay and jitter
+   in microseconds, and link loss in parts per million.  Projected
+   utilization is the floor of one million times projected link load
+   divided by capacity.  An edge of the already charged active path
+   needs no additional demand; other candidate edges need the full
+   demand rate.  Exclude infeasible edges for capacity, MTU, freshness,
+   and policy before ranking.  Use nonnegative integer weights and exact
+   arithmetic.  For a simple path p, U(p) is its maximum projected
+   utilization, A(p) is its sum of weighted delay and jitter, Q(p) is
+   its sum of uncapped loss penalties, and C is 1000000.  The score is:
+
+   F(p) = W_util * U(p) + A(p) + W_loss * min(C,Q(p))
+
+   The capped loss is a ranking penalty, not an end-to-end loss
+   probability.  Select the highest policy tier first, then the lowest
+   score, then the active path on an exact tie, then the
+   lexicographically least node sequence.  An arbitrary explicit path
+   policy is evaluated over its permitted paths.  These prototype
+   semantics are not a universal objective.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Kapiyoldas                 Expires 4 July 2027                 [Page 22]
+
+Internet-Draft         PRP Capacity-Safe Recovery          December 2026
+
+
+   For equal policy preference enumerate the distinct feasible edge
+   utilizations as thresholds u and restrict each subgraph to edges with
+   projected utilization at most u.  The utilization term is then
+   treated as a constant.  Solve two additive shortest-path problems
+   with at most H hops, using respectively A(p) plus W_loss times Q(p),
+   and A(p) with a constant W_loss times C.  The minimum of the two
+   complete surrogate scores is F(p) when u equals U(p).  Each surrogate
+   is an upper bound on F(p) for any path eligible at u.  Since every
+   path has a threshold equal to its actual bottleneck, the minimum
+   across thresholds and branches equals the exact minimum of F.  When a
+   term's weight is zero, the corresponding redundant threshold or
+   branch searches can be omitted.
+
+   Compute an additive minimum using a recurrence over remaining hops,
+   with zero cost at the target and no other initial finite cost.  Each
+   iteration keeps earlier values or extends a walk by one edge.  A
+   minimum walk has a simple representative because all weights are
+   nonnegative; removing a cycle cannot increase cost or hop count.  To
+   obtain the lexicographically least optimum, choose the first next
+   vertex whose edge cost and minimum suffix cost equal the remaining
+   optimum, excluding all previously visited vertices from suffix
+   searches.  Evaluate reconstructed paths with their actual bottleneck
+   and capped loss and include the eligible active path for tie-
+   breaking.  Strictly worse surrogate bounds can be pruned, but
+   equality cannot be pruned merely on score.
+
+   There are at most E distinct thresholds for E feasible edges and at
+   most two branches per threshold.  A suffix recurrence requires at
+   most H passes over the subgraph; reconstruction checks at most E next
+   edges per branch and repeats suffix queries as needed.  This bounds
+   the operation count polynomially for this objective, without claiming
+   a universal complexity bound for other metric objectives or measured
+   latency.  The implementation bounds edges, explicit policy entries,
+   hop count and modeled work.  A search that exhausts its budget does
+   not report an unproved incumbent as an exact result, and does not
+   release any capacity.  A path selected within its budget still
+   requires authoritative admission and forwarding reconciliation.
+
+Appendix B.  Document History (to be removed before publication)
+
+   This text was split from the single PRP draft, whose revision -05
+   combined routing and capacity procedures.
+
+Acknowledgments
+
+   Text of this document and code of the accompanying implementation
+   were produced with substantial assistance from an AI system (Claude,
+   by Anthropic).  The author is responsible for the content.
+
+
+
+Kapiyoldas                 Expires 4 July 2027                 [Page 23]
+
+Internet-Draft         PRP Capacity-Safe Recovery          December 2026
+
+
+Author's Address
+
+   Barış Kapıyoldaş
+   Independent
+   Email: kapiyoldas.baris@gmail.com
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Kapiyoldas                 Expires 4 July 2027                 [Page 24]
