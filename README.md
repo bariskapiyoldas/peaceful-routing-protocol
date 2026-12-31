@@ -11,6 +11,22 @@ The Peaceful Routing Protocol (PRP) is an experimental IPv4 routing protocol. Wi
 
 Two questions guide the experiments. How often does a route change when its cost depends on the traffic it carries? How often do transient loops occur when routers install new routes at different times?
 
+## Notation and Definitions
+
+| Term | Meaning in PRP |
+| --- | --- |
+| Router ID | A 32-bit identifier for a router. Dotted notation identifies the router independently of its interface addresses. |
+| Domain | A set of routers under one administration that share a link-state database. |
+| Adjacency | A relationship between two neighboring routers that permits the exchange of routing information. |
+| LSP | Link-state packet. A signed advertisement of a router’s links, their attributes and reachable prefixes. |
+| Origin | The router that created an LSP. A neighbor forwarding the LSP may be several hops from its origin. |
+| Metric profile | The rules that convert advertised attributes into a link cost for each traffic class. |
+| Equal-cost next hops | Neighbors through which the destination has the same minimum path cost for a given class. |
+| Loop-free alternate | A precomputed next hop that can carry traffic around a local failure without forwarding it back through the repairing router under the original topology. |
+| Domain path | The ordered list of domains associated with an advertised prefix. The receiving border router uses it to detect loops and select routes. |
+| Microloop | A temporary forwarding loop that can arise as routers install updated routes at different times. |
+| Pair observation | One check of the forwarding path from a particular source to a particular destination at one sampling instant. |
+
 ## 1. Routing within a domain
 
 PRP uses UDP on point-to-point links with one neighbor per interface. HELLO messages establish bidirectional reachability, confirm the session and check that both routers use the same metric profile.
