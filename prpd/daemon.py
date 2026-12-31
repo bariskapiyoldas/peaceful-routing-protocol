@@ -123,6 +123,7 @@ def main(path):
 
     router = Router(trust.router_id(cfg["id"]), cfg["domain"], interfaces, cfg.get("prefixes", ()),
                     boot=boot, send=send, install=kernel.install,
+                    packet_version=cfg.get("packet_version", 2),
                     signing_key=signing_key, directory=directory,
                     hello=cfg.get("hello_ms", 50) / 1000, dead=cfg.get("dead_ms", 200) / 1000,
                     min_metric_interval=cfg.get("min_metric_interval", 5.0))

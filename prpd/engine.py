@@ -8,7 +8,7 @@ import ipaddress
 import secrets
 from dataclasses import dataclass, field
 
-from prpd import metrics, spf, trust, wire
+from prpd import metrics, segments, spf, trust, wire
 
 # origin class: local, learned from customer, peer, provider. Lower is preferred.
 LOCAL, CUSTOMER, PEER, PROVIDER = range(4)
@@ -67,12 +67,18 @@ class Lsp:
 class Router:
     def __init__(self, router_id, domain, interfaces, prefixes=(), *, boot, send, install,
                  signing_key, directory, random=lambda: secrets.randbits(64),
-                 hello=0.05, dead=0.2, lifetime=60, min_metric_interval=5.0):
+                 hello=0.05, dead=0.2, lifetime=60, min_metric_interval=5.0, packet_version=2):
+        if packet_version not in (2, 3):
+            raise ValueError("unsupported packet version")
+        self.packet_version = packet_version
+        self.assembly = {}
         if not 0 < router_id < 2**32 or not 0 < domain < 2**32 or dead < 2 * hello:
             raise ValueError("bad configuration")
         self.id, self.domain = router_id, domain
         self.interfaces = {i.name: i for i in interfaces}
         self.prefixes = [self._prefix(p) for p in prefixes]
+        if packet_version == 3:
+            self.assembly = {name: segments.Receiver() for name in self.interfaces}
         self.send_raw, self.install = send, install
         self.hello_interval, self.dead, self.lifetime = hello, dead, lifetime
         self.min_metric_interval = min_metric_interval
@@ -101,9 +107,13 @@ class Router:
 
     # ---- sending ---------------------------------------------------------
     def _send(self, itf, kind, body):
-        if itf.up:
+        if not itf.up:
+            return
+        packets = segments.split(kind, body) if self.packet_version == 3 else [(kind, body)]
+        for code, payload in packets:
             itf.tx_seq += 1
-            self.send_raw(itf.name, wire.seal(itf.key, kind, self.id, self.domain, itf.tx_seq, body))
+            self.send_raw(itf.name, wire.seal(itf.key, code, self.id, self.domain, itf.tx_seq,
+                                              payload, version=self.packet_version))
 
     def _send_hello(self, itf, now):
         seen = [itf.neighbor] if itf.neighbor else []
@@ -174,9 +184,10 @@ class Router:
 
     def _fit(self, entries, used):
         """Keep what fits in one message. Local prefixes come first in entries."""
+        limit = segments.MAX_MESSAGE if self.packet_version == 3 else wire.MAX
         for count, entry in enumerate(entries):
             used += wire.PREFIX.size + wire.U32.size * len(entry[4])
-            if used > wire.MAX:
+            if used > limit:
                 self.stats["truncated"] += len(entries) - count
                 return entries[:count]
         return entries
@@ -201,6 +212,17 @@ class Router:
                 raise ValueError("own or replayed packet")
             if (domain != self.domain) != bool(itf.external):
                 raise ValueError("domain does not match interface role")
+            if self.packet_version == 3:
+                if kind == segments.SEGMENT:
+                    if router != itf.neighbor or itf.state != "FULL" or domain != itf.neighbor_domain:
+                        raise ValueError("segment outside adjacency")
+                    kind = wire.ROUTES if itf.external else wire.LSP
+                    body = self.assembly[name].accept(kind, body, now)
+                    self.highwater[(name, router)] = seq
+                    if body is None:
+                        return
+                elif len(body) > segments.CHUNK:
+                    raise ValueError("unsegmented oversized body")
             if kind == wire.HELLO:
                 self._on_hello(itf, router, domain, body, source, now)
             elif router != itf.neighbor or itf.state != "FULL":
@@ -221,12 +243,11 @@ class Router:
         except (ValueError, KeyError, IndexError, wire.struct.error):
             self.stats["rejected"] += 1
 
-    @staticmethod
-    def _open(itf, packet):
+    def _open(self, itf, packet):
         error = None
         for key in (itf.key,) + tuple(itf.accept_keys):
             try:
-                return wire.open_(key, packet)
+                return wire.open_(key, packet, expected_version=self.packet_version)
             except ValueError as e:
                 error = e
         raise error
@@ -281,6 +302,8 @@ class Router:
         self._export(now)
 
     def _adjacency_down(self, itf, now, keep_neighbor=False):
+        if self.packet_version == 3:
+            self.assembly[itf.name].pending.clear()
         itf.state = "INIT" if keep_neighbor else "DOWN"
         itf.learned, itf.routes_seen = {}, -1
         if not keep_neighbor:  # our own decision; reactions must not bump, or both sides loop
@@ -484,6 +507,8 @@ class Router:
 
     # ---- timers ----------------------------------------------------------
     def tick(self, now):
+        for receiver in self.assembly.values():
+            receiver.expire(now)
         for itf in self.interfaces.values():
             if itf.neighbor and now - itf.last_heard > self.dead:
                 if itf.state == "FULL":
