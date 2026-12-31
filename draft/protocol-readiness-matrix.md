@@ -1,6 +1,6 @@
 # PRP protocol standardization readiness matrix
 
-Status: working notes, not submitted. Updated 2026-12-31. PRP revision -03 is a publication candidate, not a Standards Track or interoperability claim. GitHub Actions PRP validation run #214 passed after merging PR #6; RFCXML rendering and idnits have not been verified here.
+Status: working notes. Updated 2026-12-31. PRP revision -03 was posted on the IETF Datatracker as an Individual Submission on 2026-12-31. GitHub Actions PRP validation run #214 passed after merging PR #6. Posting does not imply IETF consensus, Standards Track readiness, or interoperability.
 
 | Area | Existing repository evidence | Missing for interoperable Standards Track protocol | Gate |
 |---|---|---|---|
@@ -40,8 +40,8 @@ A successful GitHub Actions run means the checked-in tests passed on that run. I
 - [x] Merge PR #6 (restart and lost retirement receipt regression coverage), squash commit `67d7f4657aab91334e21c2ecae2fd989114f99a0`.
 - [x] Confirm PRP validation run #214 completed successfully on the merge commit.
 - [x] Confirm `draft/draft-kapiyoldas-prp-03.xml` includes changes since -02, Security Considerations, IANA Considerations, and known gaps.
-- [ ] Render the exact -03 XML with `xml2rfc` and resolve diagnostics.
-- [ ] Run `idnits` on the rendered draft and resolve submission blockers.
-- [ ] Confirm the Datatracker revision sequence and upload -03 manually as the author.
+- [x] Datatracker accepted the rendered -03 submission and completed submission validation checks (22 pages, posted 2026-12-31). Independent local `xml2rfc` execution was not recorded.
+- [x] Datatracker submission checks: idnits 2.17.1 reported 0 errors, 0 flaws, 1 warning (non-ASCII author name); idnits3 3.3.0 reported 0 errors, 0 warnings, 2 informational comments.
+- [x] Revision -03 accepted and marked **Posted** as an Individual Submission on 2026-12-31; author performed the upload. Document: https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/ .
 
 These are publication hygiene gates for an experimental individual Internet-Draft, not a claim of deployable routing interoperability. The unclosed security, authority, split-brain, and independent implementation gates above remain research priorities.
