@@ -1,6 +1,6 @@
 # PRP research scope and RFC-readiness gates
 
-**Publication update (30 December 2026):** [PRP -02](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/) was posted as an individual Internet-Draft. Submission validation passed (one idnits warning and two informational idnits3 comments). This is not an RFC or IETF working-group adoption.
+**Publication update (31 December 2026):** [PRP -03](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/) was posted as an individual Internet-Draft. Submission validation completed.
 
 
 ## Primary design objective
@@ -79,7 +79,7 @@ operational evidence.
 
 ## PRP -02 candidate status (30 December 2026)
 
-The current repository candidate is [PRP -02 RFCXML](../draft/draft-kapiyoldas-prp-02.xml). The [active CI #193](https://github.com/bariskapiyoldas/peaceful-routing-protocol/actions/runs/52835754216) completed successfully, including Python regression and PRP -02 RFCXML rendering and linting. Revision -02 was posted to Datatracker on 30 December 2026; working-group adoption has not been established.
+The current published source is [PRP -03 RFCXML](../draft/draft-kapiyoldas-prp-03.xml). The [active CI #193](https://github.com/bariskapiyoldas/peaceful-routing-protocol/actions/runs/52835754216) completed successfully, including Python regression and PRP -02 RFCXML rendering and linting. Revision -03 was posted to Datatracker on 31 December 2026.
 
 | Readiness gate | Evidence | Outstanding issue |
 | --- | --- | --- |
