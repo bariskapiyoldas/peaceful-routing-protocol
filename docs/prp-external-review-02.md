@@ -1,6 +1,6 @@
 # PRP -02 — External technical review packet
 
-**Status:** [draft-kapiyoldas-prp-02](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/) was posted on 30 December 2026 as an individual Internet-Draft. This is **not** IETF working-group adoption, IETF consensus, or an RFC.
+**Status:** [draft-kapiyoldas-prp-02](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/) was posted on 30 December 2026 as an individual Internet-Draft.
 
 ## Review objective
 
