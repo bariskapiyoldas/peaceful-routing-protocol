@@ -1,0 +1,1064 @@
+
+
+
+
+Network Working Group                                      B. Kapıyoldaş
+Internet-Draft                                               Independent
+Intended status: Experimental                           31 December 2026
+Expires: 4 July 2027
+
+
+                  The Peaceful Routing Protocol (PRP)
+                        draft-kapiyoldas-prp-08
+
+Abstract
+
+   This document specifies the Peaceful Routing Protocol (PRP), an
+   experimental multi-metric routing protocol for IPv4.  PRP combines
+   link-state routing within a domain with path-vector routing between
+   domains.  Routers use signed link-state advertisements to compute
+   separate paths for three traffic classes based on delay, loss,
+   bandwidth, and optional link utilization.  They retain equal-cost
+   next hops and precompute loop-free alternates for local repair.
+   Border routers exchange prefix reachability and apply customer, peer,
+   and provider policies.  This document defines neighbor discovery,
+   packet formats, authentication, route selection, and the segmentation
+   of large messages in packet version 3.
+
+Status of This Memo
+
+   This Internet-Draft is submitted in full conformance with the
+   provisions of BCP 78 and BCP 79.
+
+   Internet-Drafts are working documents of the Internet Engineering
+   Task Force (IETF).  Note that other groups may also distribute
+   working documents as Internet-Drafts.  The list of current Internet-
+   Drafts is at https://datatracker.ietf.org/drafts/current/.
+
+   Internet-Drafts are draft documents valid for a maximum of six months
+   and may be updated, replaced, or obsoleted by other documents at any
+   time.  It is inappropriate to use Internet-Drafts as reference
+   material or to cite them other than as "work in progress."
+
+   This Internet-Draft will expire on 4 July 2027.
+
+Copyright Notice
+
+   Copyright (c) 2026 IETF Trust and the persons identified as the
+   document authors.  All rights reserved.
+
+
+
+
+
+
+
+Kapiyoldas                 Expires 4 July 2027                  [Page 1]
+
+Internet-Draft          Peaceful Routing Protocol          December 2026
+
+
+   This document is subject to BCP 78 and the IETF Trust's Legal
+   Provisions Relating to IETF Documents (https://trustee.ietf.org/
+   license-info) in effect on the date of publication of this document.
+   Please review these documents carefully, as they describe your rights
+   and restrictions with respect to this document.
+
+Table of Contents
+
+   1.  Introduction  . . . . . . . . . . . . . . . . . . . . . . . .   3
+   2.  Relationship to Existing Work . . . . . . . . . . . . . . . .   3
+   3.  Terminology . . . . . . . . . . . . . . . . . . . . . . . . .   4
+   4.  Protocol Packet Formats . . . . . . . . . . . . . . . . . . .   4
+   5.  Segmentation (Version 3)  . . . . . . . . . . . . . . . . . .   6
+   6.  Neighbor Discovery and Adjacency  . . . . . . . . . . . . . .   7
+     6.1.  HELLO Body  . . . . . . . . . . . . . . . . . . . . . . .   7
+     6.2.  Neighbor State Transitions  . . . . . . . . . . . . . . .   7
+   7.  Link-State Advertisements . . . . . . . . . . . . . . . . . .   8
+     7.1.  Format  . . . . . . . . . . . . . . . . . . . . . . . . .   8
+     7.2.  Origin Authentication . . . . . . . . . . . . . . . . . .   8
+     7.3.  Origination and Flooding  . . . . . . . . . . . . . . . .   9
+   8.  Routing Metrics and Cost Computation  . . . . . . . . . . . .   9
+     8.1.  Measurement . . . . . . . . . . . . . . . . . . . . . . .  10
+     8.2.  Advertised Values . . . . . . . . . . . . . . . . . . . .  10
+     8.3.  Cost  . . . . . . . . . . . . . . . . . . . . . . . . . .  11
+   9.  Route Computation . . . . . . . . . . . . . . . . . . . . . .  11
+     9.1.  Fast Reroute and Loop-Free Alternates . . . . . . . . . .  12
+   10. Inter-Domain Routing Procedures . . . . . . . . . . . . . . .  12
+     10.1.  Route Origin Validation  . . . . . . . . . . . . . . . .  13
+     10.2.  Size Limits  . . . . . . . . . . . . . . . . . . . . . .  13
+   11. Protocol Constants and Configuration  . . . . . . . . . . . .  13
+   12. Manageability Considerations  . . . . . . . . . . . . . . . .  14
+   13. Security Considerations . . . . . . . . . . . . . . . . . . .  14
+   14. Congestion Considerations . . . . . . . . . . . . . . . . . .  15
+   15. IANA Considerations . . . . . . . . . . . . . . . . . . . . .  15
+   16. Implementation Status . . . . . . . . . . . . . . . . . . . .  15
+   17. Experimental Objectives and Evaluation Criteria . . . . . . .  16
+   18. Changes from -07  . . . . . . . . . . . . . . . . . . . . . .  16
+   19. Test Vectors  . . . . . . . . . . . . . . . . . . . . . . . .  16
+   20. Normative References  . . . . . . . . . . . . . . . . . . . .  17
+   21. Informative References  . . . . . . . . . . . . . . . . . . .  17
+   Acknowledgments . . . . . . . . . . . . . . . . . . . . . . . . .  19
+   Author's Address  . . . . . . . . . . . . . . . . . . . . . . . .  19
+
+
+
+
+
+
+
+
+
+Kapiyoldas                 Expires 4 July 2027                  [Page 2]
+
+Internet-Draft          Peaceful Routing Protocol          December 2026
+
+
+1.  Introduction
+
+   The Peaceful Routing Protocol (PRP) distributes IPv4 reachability
+   within and between routing domains.  Within a domain, routers build a
+   shared link-state database from advertisements signed by their
+   originators.  Each router computes a shortest-path tree for each of
+   three traffic classes: balanced, latency, and bulk.  This allows
+   traffic to the same destination to follow different paths without
+   maintaining a separate topology database for each class.
+
+   At a domain boundary, routers exchange prefix routes and ordered
+   domain paths.  Each border router applies import and export policy
+   according to its relationship with the adjacent domain.  It
+   advertises selected external routes inside its own domain so that
+   other routers can compute paths to the appropriate exit.
+
+   PRP uses a common packet header for neighbor discovery, topology
+   distribution, and external routing.  Packet version 2 carries each
+   message in one datagram.  Packet version 3 adds segmentation for
+   large link-state advertisements and external route updates.  Both
+   ends of a link use the same packet version.
+
+   PRP does not interoperate with OSPF, IS-IS, or BGP.  It is intended
+   for laboratory and contained experimental networks.  The abbreviation
+   PRP is also used for the Parallel Redundancy Protocol of IEC 62439-3,
+   which is unrelated.  Capacity reservation across path changes is a
+   separate, optional mechanism [I-D.kapiyoldas-prp-capacity]; nothing
+   in this document depends on it.
+
+2.  Relationship to Existing Work
+
+   PRP uses link-state flooding within a domain, as in OSPF [RFC2328]
+   and IS-IS, and exchanges domain paths between domains, following the
+   path-vector model used by BGP [RFC4271].  PRP defines its own packet
+   formats and neighbor procedures.
+
+   OSPF [RFC7471] and IS-IS [RFC8570] can advertise delay, loss, and
+   bandwidth.  Flexible Algorithm [RFC9350] supports additional path
+   computations based on shared definitions.  Babel [RFC8966] can
+   account for packet loss in its link costs.  BFD [RFC5880] provides
+   failure detection for other protocols.  Experimental OSPF extensions
+   [RFC2154] describe signed link-state advertisements.  BGP roles
+   [RFC9234] describe the customer, peer, and provider relationships
+   used in PRP.
+
+
+
+
+
+
+
+Kapiyoldas                 Expires 4 July 2027                  [Page 3]
+
+Internet-Draft          Peaceful Routing Protocol          December 2026
+
+
+   PRP combines origin authentication, class-specific route computation,
+   and local repair in one protocol.  The evaluation criteria in
+   Section 17 address the stability and computational cost of these
+   mechanisms.
+
+3.  Terminology
+
+   The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
+   "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and
+   "OPTIONAL" in this document are to be interpreted as described in BCP
+   14 [RFC2119] [RFC8174] when, and only when, they appear in all
+   capitals, as shown here.
+
+   Domain:  Routers under one administration that share a link-state
+      database, identified by a non-zero 32-bit number.
+
+   Router ID:  A non-zero 32-bit number, unique among all routers that
+      can exchange packets, often written in dotted form.  It is an
+      identifier, not an address.
+
+   Internal / border interface:  An interface to a neighbor in the same
+      domain / in another domain.
+
+   LSP:  A link-state advertisement originated by one router.
+
+   Directory:  Operator-provisioned data giving, for each router of a
+      domain, its public keys, the prefixes it may originate, and
+      whether it is a border router.
+
+   Boot number:  A 32-bit number that strictly increases at each start
+      of a router.
+
+4.  Protocol Packet Formats
+
+   PRP messages are carried in UDP [RFC8085] over IPv4 to the group
+   239.21.3.89 with TTL 1, on point-to-point links with one neighbor per
+   interface.  The destination port is configured; the reference
+   implementation uses 5879.  No port is assigned by this document.  All
+   integers are unsigned and in network byte order.  The IPv4 source
+   address of a neighbor's packets on an interface is the next-hop
+   address for routes through that neighbor.  The domain field is the
+   sender's domain.
+
+   A packet larger than the link MTU is carried by IP fragmentation,
+   with the weaknesses described in [RFC8900].  Implementations need to
+   be able to reassemble the largest permitted packet.
+
+
+
+
+
+Kapiyoldas                 Expires 4 July 2027                  [Page 4]
+
+Internet-Draft          Peaceful Routing Protocol          December 2026
+
+
+    0      4    5    6        8        12       16            24
+    +------+----+----+--------+--------+--------+-------------+
+    |"PRPc"|Ver |Type|Body len|RouterID|Domain  |Packet number|
+    +------+----+----+--------+--------+--------+-------------+
+    | Body (Body len octets)                                  |
+    +---------------------------------------------------------+
+    | Tag (16 octets)                                         |
+    +---------------------------------------------------------+
+
+   Both ends of a link use the same packet version.  A router configured
+   for version 2 discards version 3 packets and vice versa.  Version 3
+   supports segmentation as described in Section 5.  Type is 1 (HELLO),
+   2 (LSP), 3 (ACK), 4 (ROUTES), 5 (ROUTES_ACK), or, in version 3, 6
+   (SEGMENT).  A body MUST NOT exceed 65000 octets.  The tag is the
+   first 16 octets of HMAC-SHA-256 [RFC2104] over header and body with
+   the link key, which is at least 32 octets.
+
+   The packet number is the boot number multiplied by 2^32 plus a
+   counter incremented for each packet sent on the interface.
+
+   A receiver MUST verify the tag before parsing the body.  It MUST
+   silently discard the packet and increment a discard counter if any of
+   the following conditions holds.
+
+   *  Tag verification fails.
+
+   *  The magic value, version, or length is invalid.
+
+   *  The sender's Router ID matches the receiver's Router ID.
+
+   *  The packet number is less than or equal to the last number
+      accepted from this Router ID on this interface.
+
+   *  The sender's domain matches the local domain on a border interface
+      or differs from it on an internal interface.
+
+   *  The packet is not a HELLO and the sender is not a neighbor in the
+      FULL state.
+
+   A discarded packet MUST NOT change protocol state.
+
+   LSP and ACK are processed only on internal interfaces, ROUTES and
+   ROUTES_ACK only on border interfaces.  A body that does not have
+   exactly the format of its type is discarded.
+
+
+
+
+
+
+
+Kapiyoldas                 Expires 4 July 2027                  [Page 5]
+
+Internet-Draft          Peaceful Routing Protocol          December 2026
+
+
+5.  Segmentation (Version 3)
+
+   In version 3 an LSP or ROUTES body longer than 1100 octets MUST be
+   sent as SEGMENT packets, and no other type is segmented.  A receiver
+   discards an unsegmented body longer than 1100 octets.  A complete
+   message is at most 524288 octets.  Each SEGMENT is a packet with its
+   own packet number and tag, and its body is:
+
+    +=========+========+=============================================+
+    | Field   | Octets | Meaning                                     |
+    +=========+========+=============================================+
+    | Message | 1      | 2 (LSP) or 4 (ROUTES)                       |
+    | type    |        |                                             |
+    +---------+--------+---------------------------------------------+
+    | Total   | 4      | octets of the whole message                 |
+    | length  |        |                                             |
+    +---------+--------+---------------------------------------------+
+    | Index   | 2      | 0 for the first segment                     |
+    +---------+--------+---------------------------------------------+
+    | Digest  | 32     | SHA-256 [RFC6234] of the whole message; for |
+    |         |        | an LSP, with the lifetime field set to zero |
+    +---------+--------+---------------------------------------------+
+    | Data    | 1 to   | octets from index times 1100; only the last |
+    |         | 1100   | is shorter than 1100                        |
+    +---------+--------+---------------------------------------------+
+
+                                 Table 1
+
+   SEGMENT is accepted only from a FULL neighbor.  The message type has
+   to be LSP on an internal interface and ROUTES on a border interface.
+   A receiver collects segments by message type, total length, and
+   digest, holds at most 8 incomplete messages per interface, and
+   discards one 5 seconds after its last new segment or 30 seconds after
+   its first.  It discards one that receives a different copy of a
+   segment, except that a later first segment of an LSP may differ in
+   the lifetime field and then replaces the earlier one.  A complete
+   message whose digest matches is processed as if received unsegmented;
+   an LSP lifetime is first reduced by the whole seconds since its first
+   segment was received.  Nothing changes and nothing is acknowledged
+   before that.  The sender retransmits the whole message.  Because
+   packet numbers have to increase, a segment that arrives after a later
+   one is discarded; reordering on a link therefore delays a message
+   until a retransmission.
+
+   The digest detects assembly errors.  Authentication comes from the
+   tag of each packet and, for an LSP, from the origin signature over
+   the reassembled body.
+
+
+
+
+Kapiyoldas                 Expires 4 July 2027                  [Page 6]
+
+Internet-Draft          Peaceful Routing Protocol          December 2026
+
+
+6.  Neighbor Discovery and Adjacency
+
+6.1.  HELLO Body
+
+   +================+========+========================================+
+   | Field          | Octets | Meaning                                |
+   +================+========+========================================+
+   | Metric profile | 4      | 1 for the profile in Section 8         |
+   +----------------+--------+----------------------------------------+
+   | Send time      | 8      | sender's monotonic clock, microseconds |
+   +----------------+--------+----------------------------------------+
+   | Echoed time    | 8      | last send time received, or 0          |
+   +----------------+--------+----------------------------------------+
+   | Hold           | 4      | microseconds between receiving and     |
+   |                |        | echoing it                             |
+   +----------------+--------+----------------------------------------+
+   | Session        | 8      | sender's current session value         |
+   +----------------+--------+----------------------------------------+
+   | Echoed session | 8      | neighbor's last session value, or 0    |
+   +----------------+--------+----------------------------------------+
+   | Hello number   | 4      | incremented for each HELLO on the      |
+   |                |        | interface                              |
+   +----------------+--------+----------------------------------------+
+   | Count          | 2      | number of neighbor IDs that follow     |
+   +----------------+--------+----------------------------------------+
+   | Neighbor IDs   | 4 each | Router IDs heard on the interface      |
+   +----------------+--------+----------------------------------------+
+
+                                 Table 2
+
+6.2.  Neighbor State Transitions
+
+   A session value is a non-zero random 64-bit number chosen per
+   interface at start and replaced whenever the router itself ends an
+   adjacency (dead interval expiry or loss of the link).  It MUST be
+   unpredictable.
+
+   A neighbor is DOWN, INIT, or FULL.  On an accepted HELLO the state
+   becomes FULL if the neighbor list contains the local Router ID and
+   the echoed session equals the local session value; otherwise it
+   becomes INIT.  The echoed session shows that the HELLO was built
+   after the local session began, so recorded packets cannot create an
+   adjacency after a restart.
+
+
+
+
+
+
+
+
+Kapiyoldas                 Expires 4 July 2027                  [Page 7]
+
+Internet-Draft          Peaceful Routing Protocol          December 2026
+
+
+   A HELLO with a different metric profile MUST be discarded.  While
+   FULL, a HELLO from a different Router ID MUST be discarded.  If a
+   FULL neighbor presents a new session value, the adjacency MUST be
+   torn down and re-established.  When the state changes, a router sends
+   a HELLO at once.
+
+   HELLOs are sent every hello interval, each interval shortened by a
+   random amount of up to one quarter.  A neighbor not heard for the
+   dead interval is DOWN.  Loss of carrier ends the adjacency
+   immediately.  The dead interval MUST be at least twice the hello
+   interval.
+
+   When an adjacency reaches FULL, the router originates a new LSP and,
+   on an internal interface, sends every LSP in its database.  When it
+   leaves FULL, the router first repairs forwarding (Section 9.1),
+   discards pending retransmissions and routes learned on that
+   interface, and originates a new LSP.
+
+7.  Link-State Advertisements
+
+7.1.  Format
+
+   An LSP body consists of: origin Router ID (4), sequence (8),
+   remaining lifetime in seconds (2), link count (2), prefix count (2),
+   the links, the prefixes, and a 64-octet signature.
+
+   A link is: neighbor Router ID (4), delay in microseconds (4), loss in
+   parts per million (4), bandwidth in kbit/s (4), load level (1).
+
+   A prefix is: IPv4 network (4), length (1, at most 32), metric (4),
+   origin class (1: 0 local, 1 customer, 2 peer, 3 provider), path
+   length (1), and that many domain numbers (4 each).
+
+7.2.  Origin Authentication
+
+   The signature is Ed25519 [RFC8032] by the origin over the octets
+   "PRP-LSP-2", one zero octet, the 4-octet domain number, and the LSP
+   body up to the signature with the lifetime field set to zero.
+
+   Before storing or acting on an LSP that is newer than the copy held,
+   a router MUST verify that: the origin is in the directory; the
+   signature verifies with one of the origin's keys; every prefix of
+   class local with an empty path lies within a prefix the directory
+   allows that origin; and any other prefix comes from an origin marked
+   as a border router.  A router MUST apply the same check to a received
+   copy of its own LSP before raising its sequence number.  An LSP that
+   fails MUST NOT be stored, forwarded, or acknowledged.
+
+
+
+
+Kapiyoldas                 Expires 4 July 2027                  [Page 8]
+
+Internet-Draft          Peaceful Routing Protocol          December 2026
+
+
+   The directory MUST be identical on all routers of a domain.  How it
+   is distributed is outside this document.  A directory MAY list two
+   keys for a router to permit a key change.
+
+7.3.  Origination and Flooding
+
+   A router MUST limit how often it originates: this version allows 10
+   LSPs at once and then one per second.  A change that has to wait is
+   included in the next LSP, so the latest state is always sent.
+   Forwarding repair (Section 9.1) does not wait.
+
+   A router's LSP lists each FULL neighbor on an internal interface;
+   each local prefix with metric 0, class 0, and an empty path; and, if
+   it is a border router, the best route to each prefix learned from its
+   border neighbors, with metric 0, the class of the relationship, and
+   the path as received.  The order of links and prefixes has no
+   meaning.  The remaining lifetime sent is rounded up to whole seconds.
+
+   The sequence starts at the boot number multiplied by 2^32 and
+   increases for each new LSP.  A router originates a new LSP when its
+   adjacencies, advertised metrics, or prefixes change, and in any case
+   after one third of the 60-second lifetime, shortened by a random
+   amount of up to one quarter.
+
+   On receiving an LSP a router compares sequence numbers.  If newer, it
+   stores it for no longer than the carried lifetime or 60 seconds,
+   acknowledges it, sends it to all other internal FULL neighbors, and
+   schedules route computation if links or prefixes differ.  If equal,
+   it acknowledges it and stops retransmitting it to that neighbor.  If
+   older, it sends back the stored copy.  An unknown LSP with lifetime
+   zero is acknowledged and not stored.  A router receiving its own LSP
+   with a higher sequence than it has originated acknowledges it, adopts
+   the sequence, and originates again.
+
+   An ACK body is origin (4) and sequence (8).  An unacknowledged LSP is
+   retransmitted after 100 ms, and then after intervals that double up
+   to 1 second, the first shortened by a random amount of up to one
+   quarter, until a sequence at least as high as the stored one is
+   acknowledged or the adjacency ends.  A forwarded LSP carries its
+   remaining lifetime; the signature is unaffected.  An LSP other than
+   the router's own is removed when its lifetime expires.
+
+8.  Routing Metrics and Cost Computation
+
+
+
+
+
+
+
+
+Kapiyoldas                 Expires 4 July 2027                  [Page 9]
+
+Internet-Draft          Peaceful Routing Protocol          December 2026
+
+
+8.1.  Measurement
+
+   Delay is the configured value or, if none, half the round-trip time,
+   or 100 microseconds before any measurement.  The round-trip time is
+   (receive time - echoed time - hold), accepted if between 0 and 10
+   seconds, smoothed as 0.9 old + 0.1 new.
+
+   Loss is estimated from gaps in the neighbor's hello numbers over the
+   last 200 samples, counting at most 100 missing per gap.  It is
+   reported as 0 until 20 samples exist.  Loss is measured in the
+   receive direction and advertised by the receiver for its link to the
+   neighbor; operators should note that this assumes similar loss in
+   both directions.
+
+   The load level ranges from 0 to 3.  The load metric MUST be disabled
+   unless explicitly configured.  When the metric is disabled, a router
+   advertises a load level of 0.  When enabled, the router samples link
+   utilization every 5 seconds by dividing the transmit rate by the link
+   bandwidth.  The level indicated by a sample rises when utilization
+   reaches 0.50, 0.70, or 0.90, and falls when it drops below 0.40,
+   0.60, or 0.80.
+
+   Because cost moves traffic and traffic changes load, the level is
+   damped.  It rises at once.  It falls by one only after every sample
+   for a hold time has indicated a lower level.  The hold time starts at
+   30 seconds, doubles (up to 1920 seconds) when the level rises less
+   than two hold times after it fell, and returns to 30 seconds when a
+   rise comes more than four hold times after the previous one.
+
+   Damping slows oscillation but does not remove it.  In a simulation
+   with two paths and one flow that cannot be divided between them, the
+   route changed at every sample without damping (120 changes in 600
+   seconds) and 10 times in 600 seconds with it, at growing intervals.
+
+8.2.  Advertised Values
+
+   With m the largest power of two not above the measured delay d, let
+   step = max(100, m / 4) and advertise max(1, floor((d + step / 2) /
+   step) * step).  Loss below 5000 ppm is advertised as 0, otherwise
+   floor((loss + 5000) / 10000) * 10000, at most 1000000.  All divisions
+   are integer divisions.
+
+   A router replaces the advertised attributes of a link only if, for
+   some class, the cost would change by more than the larger of 100 and
+   one fifth of the current cost, and at least 5 seconds have passed
+   since the last replacement.
+
+
+
+
+
+Kapiyoldas                 Expires 4 July 2027                 [Page 10]
+
+Internet-Draft          Peaceful Routing Protocol          December 2026
+
+
+8.3.  Cost
+
+   base = max(1, w * delay + floor(R / bandwidth)
+                           + floor(loss * L / 1000))
+   cost = min(2^31, base * (1 + P[load]))     P = {0, 0, 2, 8}
+
+          +==========+===+=======+======+======================+
+          | Class    | w | R     | L    | Selected by IPv4 TOS |
+          +==========+===+=======+======+======================+
+          | balanced | 1 | 10^9  | 500  | any other            |
+          +----------+---+-------+------+----------------------+
+          | latency  | 1 | 10^7  | 1000 | 0x10                 |
+          +----------+---+-------+------+----------------------+
+          | bulk     | 0 | 10^11 | 2000 | 0x08                 |
+          +----------+---+-------+------+----------------------+
+
+                                 Table 3
+
+   A router MUST compute cost only from advertised attributes and this
+   table, using integer arithmetic.  The values in the table are those
+   of the former TOS octet; they correspond to DSCP 4 and DSCP 2.  These
+   code points are not assigned for this purpose [RFC2474], so the
+   choice is local to a PRP experiment, and traffic entering the domain
+   needs to be remarked.  All routers on a path classify a packet the
+   same way.  A configuration that rewrites the TOS field inside a
+   domain can cause forwarding loops.
+
+9.  Route Computation
+
+   For each class a router builds a directed graph from the database.  A
+   link is used only if both routers report each other; its cost in each
+   direction comes from the sender's report.  Of parallel links the
+   lowest cost is used.  Shortest paths are computed with Dijkstra's
+   algorithm, and all equal-cost first hops are kept.
+
+   For each prefix, candidates come from LSPs of reachable routers whose
+   domain path does not contain the local domain.  The preferred
+   candidate has the lowest origin class, then the shortest domain path,
+   then the lowest sum of distance to the originator and prefix metric,
+   then the lowest originator Router ID.  If the originator is the local
+   router and the prefix was learned from a border neighbor, that
+   neighbor is the next hop.  Locally attached prefixes are not
+   installed by PRP.
+
+   Computation runs at once if none ran in the previous second.
+   Otherwise it is delayed by a hold time that starts at 10 ms and
+   doubles to at most 500 ms.
+
+
+
+
+Kapiyoldas                 Expires 4 July 2027                 [Page 11]
+
+Internet-Draft          Peaceful Routing Protocol          December 2026
+
+
+9.1.  Fast Reroute and Loop-Free Alternates
+
+   For each destination a router selects at most one loop-free alternate
+   as in [RFC5286]: a neighbor N, not a primary next hop, with
+   distance(N, D) < distance(N, S) + distance(S, D).  Node-protecting
+   alternates are preferred, then lower total cost, then lower Router
+   ID.
+
+   When an adjacency is lost, the router removes next hops over that
+   interface from every installed route.  If a route has no next hop
+   left and has a usable alternate, the alternate is installed.  This
+   happens before the new computation.  PRP does not prevent transient
+   micro-loops while routers hold different databases.
+
+10.  Inter-Domain Routing Procedures
+
+   Each border interface is configured with the neighbor's relationship:
+   customer, peer, or provider.  A ROUTES body is entry count (4),
+   version (8), and that many prefix entries in the LSP prefix format.
+   It carries the sender's complete table and replaces what was
+   previously received.  A ROUTES_ACK body is four zero octets and the
+   version (8).  ROUTES is retransmitted like an LSP (100 ms, doubling
+   to 1 second) until acknowledged.  A receiver ignores a version lower
+   than one already processed in the adjacency.
+
+   A router sends ROUTES when the table it would export to a border
+   neighbor differs from the one it last sent in the adjacency, with a
+   version higher than any it used before on that interface since it
+   started.  A router exports its selected balanced-class routes.  To a
+   customer it sends all of them; to a peer or provider only local
+   routes and routes learned from customers.  It MUST NOT send a route
+   whose path contains the neighbor's domain, and it prepends its own
+   domain.  These rules follow the model analyzed in [GaoRexford]; see
+   also [RFC9234].
+
+   A receiver MUST ignore an entry whose path is empty, contains the
+   local domain, or does not begin with the neighbor's domain.  It
+   assigns the origin class from its own configuration of the interface
+   and ignores the class and metric in the entry.  Among border
+   neighbors offering the same prefix it prefers the lower class, then
+   the shorter path, then the numerically lower path.
+
+   A receiver MUST also ignore an entry whose path has more than 32
+   domains or whose prefix has host bits set.
+
+
+
+
+
+
+
+Kapiyoldas                 Expires 4 July 2027                 [Page 12]
+
+Internet-Draft          Peaceful Routing Protocol          December 2026
+
+
+10.1.  Route Origin Validation
+
+   The directory MAY list route origins, each a prefix, a maximum
+   length, and a domain number.  A received entry whose prefix is equal
+   to or inside a listed prefix is accepted only if some such item names
+   the last domain of the entry's path and the entry's length is not
+   above that item's maximum length.  Entries not covered by any item
+   are accepted.  The states follow [RFC6811].  This checks the
+   originating domain only, not the rest of the path.
+
+10.2.  Size Limits
+
+   A router MUST limit the number of entries it accepts from each border
+   neighbor (default 1000).  If a ROUTES message has more, the router
+   acknowledges it and ignores all routes from that neighbor.  The LSP
+   and the ROUTES message each have to fit in 65000 octets in version 2
+   and 524288 octets in version 3; a router that has more entries MUST
+   leave out the excess, keeping its local prefixes, and SHOULD report
+   this.  This limits a router to a few thousand prefixes in version 2
+   and a few tens of thousands in version 3, which is not a substitute
+   for BGP at Internet scale.
+
+11.  Protocol Constants and Configuration
+
+    +===============================================+=================+
+    | Item                                          | Value           |
+    +===============================================+=================+
+    | Hello interval (configurable)                 | 50 ms           |
+    +-----------------------------------------------+-----------------+
+    | Dead interval (configurable)                  | 200 ms          |
+    +-----------------------------------------------+-----------------+
+    | Minimum metric change interval (configurable) | 5 s             |
+    +-----------------------------------------------+-----------------+
+    | LSP and ROUTES retransmission                 | 100 ms,         |
+    |                                               | doubling to 1 s |
+    +-----------------------------------------------+-----------------+
+    | Own LSP origination                           | 10 at once,     |
+    |                                               | then 1 per s    |
+    +-----------------------------------------------+-----------------+
+    | Load hold time (if load is used)              | 30 s to 1920 s  |
+    +-----------------------------------------------+-----------------+
+    | LSP lifetime                                  | 60 s            |
+    +-----------------------------------------------+-----------------+
+
+                                  Table 4
+
+
+
+
+
+
+Kapiyoldas                 Expires 4 July 2027                 [Page 13]
+
+Internet-Draft          Peaceful Routing Protocol          December 2026
+
+
+   Per router: Router ID, domain, signing key, directory, local
+   prefixes, and a file or equivalent for the boot number.  The boot
+   number MUST be made durable before any packet is sent with it.  Per
+   interface: link key, optionally additional accepted link keys,
+   bandwidth, relationship if it is a border interface, and optionally
+   delay.
+
+   To change a link key, both ends first accept the new key, then each
+   starts sending with it, then both stop accepting the old key.
+
+12.  Manageability Considerations
+
+   An implementation SHOULD report neighbor states, the database with
+   sequence and remaining lifetime, per-class routes and alternates, and
+   counters of discarded packets by reason.  Short timers cause false
+   failures on loaded routers; operators SHOULD start with longer dead
+   intervals and reduce them after observation.
+
+13.  Security Considerations
+
+   The threats described in [RFC3552] apply.  Link keys authenticate
+   neighbors.  Signatures limit a compromised or malicious neighbor: it
+   cannot create or alter another router's LSP or claim a prefix the
+   directory does not give the origin.
+
+   The following remain.  A compromised router can lie about its own
+   links and metrics within what the two-way check allows, and can drop
+   traffic.  Route origin validation (Section 10.1) covers only listed
+   prefixes and does not protect the path: a border router can still
+   announce unlisted prefixes or forge a path that ends in the permitted
+   domain.  Any neighbor can withhold, delay, or re-send LSPs; it can
+   shorten the lifetime field, which is not signed, or inject an old
+   signed LSP that others have already expired.  The two-way check keeps
+   such an LSP from restoring a link the other router no longer reports.
+   ROUTES is protected only by the link key.
+
+   PRP does not encrypt; topology is visible to an observer on a link.
+   Replay state is kept in memory; the echoed session value prevents
+   replayed packets from forming an adjacency after a restart.  An
+   implementation SHOULD limit the rate of signature verifications per
+   neighbor and bound the database to the directory's routers.  An LSP
+   dropped by the limit is not acknowledged, so the neighbor sends it
+   again.  The reference implementation allows 500 verifications per
+   second with bursts of 1000 on each interface.  In version 3 a
+   neighbor holding the link key can make a receiver buffer up to 8
+   messages of 524288 octets per interface.
+
+
+
+
+
+Kapiyoldas                 Expires 4 July 2027                 [Page 14]
+
+Internet-Draft          Peaceful Routing Protocol          December 2026
+
+
+14.  Congestion Considerations
+
+   PRP messages travel one hop ([RFC8085]).  HELLO traffic is fixed by
+   the hello interval.  LSP and ROUTES are retransmitted with
+   exponential backoff to 1 second until acknowledged.  There is no
+   window or pacing: a database or a segmented message is sent as a
+   burst, which can overflow queues on a slow link or a small socket
+   buffer.  PRP traffic SHOULD be given priority over data traffic, and
+   this version SHOULD be used only where the database is small compared
+   with link capacity.
+
+15.  IANA Considerations
+
+   This document requests no IANA action.  Wider experimentation would
+   need an assigned port and multicast address.
+
+16.  Implementation Status
+
+   Note to the RFC Editor: remove this section before publication.  See
+   [RFC7942].
+
+   The PRP reference implementation (https://github.com/bariskapiyoldas/
+   peaceful-routing-protocol) includes a Python routing daemon for Linux
+   and a simulator.  No independent implementation has been reported.
+
+   The following measurements used a single two-core host.  Linux
+   network namespaces represented individual routers.
+
+   *  In a four-router topology with a 150 ms dead interval, the median
+      longest interval of packet loss over eight trials per failure was
+      5 ms after loss of carrier and 116 ms after silent packet loss.
+      In an earlier run on the same setup, FRR OSPF with BFD (50 ms
+      interval, multiplier 3) yielded 20 ms and 142 ms, respectively.
+
+   *  In a 50-router topology with a 1 second dead interval, all routes
+      were correct 2.5 seconds after startup.  Across five link
+      failures, the time to restore correct routes ranged from 0.4 to
+      3.3 seconds.
+
+   In a separate simulation with 100 routers and 2 percent packet loss,
+   all ordered pairs were reachable at the final check.  These
+   observations do not establish comparative performance or exclude
+   transient forwarding loops.
+
+
+
+
+
+
+
+
+Kapiyoldas                 Expires 4 July 2027                 [Page 15]
+
+Internet-Draft          Peaceful Routing Protocol          December 2026
+
+
+17.  Experimental Objectives and Evaluation Criteria
+
+   The experiment evaluates whether measured link attributes can guide
+   route selection without persistent oscillation and quantifies the
+   cost of signing and verifying link-state advertisements.  The
+   evaluation should report route changes over time, reachability after
+   failures, and processing costs with the topology, traffic demand, and
+   timer settings used in each trial.
+
+   Success requires interoperability between two independent
+   implementations, no persistent loops after injected failures, bounded
+   route change rates under varying load, and results on real topologies
+   of at least 100 routers.  Results should be reviewed within two
+   years.  The load-sensitive configuration still exhibits oscillation
+   in the two-path experiment described in Section 8.
+
+   This specification covers IPv4 on point-to-point links.  IPv6,
+   hierarchical areas, route summarization, microloop prevention,
+   shared-medium links, flow control for large databases, and Internet-
+   scale inter-domain routing remain outside its scope.
+
+18.  Changes from -07
+
+   Note to the RFC Editor: remove this section before publication.
+
+   This revision clarifies the protocol architecture, terminology,
+   implementation status, and experimental evaluation criteria.  Packet
+   formats, procedures, and test vectors are unchanged from revision 07.
+
+19.  Test Vectors
+
+   Line breaks are not part of the values.  Link key: octets 00 through
+   1f.  A HELLO from Router ID 21.3.19.89 (0x15031359), domain 65000,
+   packet number 2^32+1, profile 1, send time 1000000, session
+   0x1111111111111111, listing neighbor 2:
+
+   5052506302010032150313590000fde800000001000000010000000100000000
+   000f424000000000000000000000000011111111111111110000000000000000
+   00000000000100000002f0af381c24d3f32ea07239184dad62fc
+
+   Signing seed: 32 octets of 01.  Public key:
+
+   8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c
+
+   LSP body with signature: origin 21.3.19.89, domain 65000, sequence
+   2^32+1, lifetime 60, one link (neighbor 2, delay 1000, loss 0,
+   bandwidth 1000000, load 0), one local prefix 10.0.1.0/24 with metric
+   0:
+
+
+
+Kapiyoldas                 Expires 4 July 2027                 [Page 16]
+
+Internet-Draft          Peaceful Routing Protocol          December 2026
+
+
+   150313590000000100000001003c0001000100000002000003e800000000000f
+   4240000a000100180000000000004bdcdcb326057afad86e25ab2cf601791623
+   1e60710865df54d6fafefad1d246a288c33308b2073ae9e00c6e436a28021b4a
+   e77357f72023c510a610481a1903
+
+20.  Normative References
+
+   [RFC2104]  Krawczyk, H., Bellare, M., and R. Canetti, "HMAC: Keyed-
+              Hashing for Message Authentication", RFC 2104, February
+              1997, <https://www.rfc-editor.org/info/rfc2104>.
+
+   [RFC2119]  Bradner, S., "Key words for use in RFCs to Indicate
+              Requirement Levels", RFC 2119, March 1997,
+              <https://www.rfc-editor.org/info/rfc2119>.
+
+   [RFC6234]  Eastlake, D. and T. Hansen, "US Secure Hash Algorithms
+              (SHA and SHA-based HMAC and HKDF)", RFC 6234, May 2011,
+              <https://www.rfc-editor.org/info/rfc6234>.
+
+   [RFC8032]  Josefsson, S. and I. Liusvaara, "Edwards-Curve Digital
+              Signature Algorithm (EdDSA)", RFC 8032, January 2017,
+              <https://www.rfc-editor.org/info/rfc8032>.
+
+   [RFC8174]  Leiba, B., "Ambiguity of Uppercase vs Lowercase in RFC
+              2119 Key Words", RFC 8174, May 2017,
+              <https://www.rfc-editor.org/info/rfc8174>.
+
+21.  Informative References
+
+   [RFC2154]  Murphy, S., Badger, M., and B. Wellington, "OSPF with
+              Digital Signatures", RFC 2154, June 1997,
+              <https://www.rfc-editor.org/info/rfc2154>.
+
+   [RFC2474]  Nichols, K., Blake, S., Baker, F., and D. Black,
+              "Definition of the Differentiated Services Field (DS
+              Field) in the IPv4 and IPv6 Headers", RFC 2474, December
+              1998, <https://www.rfc-editor.org/info/rfc2474>.
+
+   [RFC5880]  Katz, D. and D. Ward, "Bidirectional Forwarding Detection
+              (BFD)", RFC 5880, June 2010,
+              <https://www.rfc-editor.org/info/rfc5880>.
+
+   [RFC7471]  Giacalone, S., Ward, D., Drake, J., Atlas, A., and S.
+              Previdi, "OSPF Traffic Engineering (TE) Metric
+              Extensions", RFC 7471, March 2015,
+              <https://www.rfc-editor.org/info/rfc7471>.
+
+
+
+
+
+Kapiyoldas                 Expires 4 July 2027                 [Page 17]
+
+Internet-Draft          Peaceful Routing Protocol          December 2026
+
+
+   [RFC8570]  Ginsberg, L., Previdi, S., Giacalone, S., Ward, D., Drake,
+              J., and Q. Wu, "IS-IS Traffic Engineering (TE) Metric
+              Extensions", RFC 8570, March 2019,
+              <https://www.rfc-editor.org/info/rfc8570>.
+
+   [RFC8900]  Bonica, R., Baker, F., Huston, G., Hinden, R., Troan, O.,
+              and F. Gont, "IP Fragmentation Considered Fragile",
+              RFC 8900, September 2020,
+              <https://www.rfc-editor.org/info/rfc8900>.
+
+   [RFC8966]  Chroboczek, J. and D. Schinazi, "The Babel Routing
+              Protocol", RFC 8966, January 2021,
+              <https://www.rfc-editor.org/info/rfc8966>.
+
+   [RFC9350]  Psenak, P., Hegde, S., Filsfils, C., Talaulikar, K., and
+              A. Gulko, "IGP Flexible Algorithm", RFC 9350, February
+              2023, <https://www.rfc-editor.org/info/rfc9350>.
+
+   [RFC2328]  Moy, J., "OSPF Version 2", RFC 2328, April 1998,
+              <https://www.rfc-editor.org/info/rfc2328>.
+
+   [RFC3552]  Rescorla, E. and B. Korver, "Guidelines for Writing RFC
+              Text on Security Considerations", RFC 3552, July 2003,
+              <https://www.rfc-editor.org/info/rfc3552>.
+
+   [RFC4271]  Rekhter, Y., Li, T., and S. Hares, "A Border Gateway
+              Protocol 4 (BGP-4)", RFC 4271, January 2006,
+              <https://www.rfc-editor.org/info/rfc4271>.
+
+   [RFC5286]  Atlas, A. and A. Zinin, "Basic Specification for IP Fast
+              Reroute: Loop-Free Alternates", RFC 5286, September 2008,
+              <https://www.rfc-editor.org/info/rfc5286>.
+
+   [RFC6811]  Mohapatra, P., Scudder, J., Ward, D., Bush, R., and R.
+              Austein, "BGP Prefix Origin Validation", RFC 6811, January
+              2013, <https://www.rfc-editor.org/info/rfc6811>.
+
+   [RFC7942]  Sheffer, Y. and A. Farrel, "Improving Awareness of Running
+              Code: The Implementation Status Section", RFC 7942, July
+              2016, <https://www.rfc-editor.org/info/rfc7942>.
+
+   [RFC8085]  Eggert, L., Fairhurst, G., and G. Shepherd, "UDP Usage
+              Guidelines", RFC 8085, March 2017,
+              <https://www.rfc-editor.org/info/rfc8085>.
+
+
+
+
+
+
+
+Kapiyoldas                 Expires 4 July 2027                 [Page 18]
+
+Internet-Draft          Peaceful Routing Protocol          December 2026
+
+
+   [RFC9234]  Azimov, A., Bogomazov, E., Bush, R., Patel, K., and K.
+              Sriram, "Route Leak Prevention and Detection Using Roles
+              in UPDATE and OPEN Messages", RFC 9234, May 2022,
+              <https://www.rfc-editor.org/info/rfc9234>.
+
+   [GaoRexford]
+              Gao, L. and J. Rexford, "Stable Internet Routing Without
+              Global Coordination", IEEE/ACM Transactions on Networking
+              9(6), December 2001.
+
+   [I-D.kapiyoldas-prp-capacity]
+              Kapıyoldaş, B., "PRP Capacity-Safe Path Transition and
+              Recovery", Work in Progress, Internet-Draft, draft-
+              kapiyoldas-prp-capacity-00, December 2026,
+              <https://datatracker.ietf.org/doc/html/draft-kapiyoldas-
+              prp-capacity-00>.
+
+Acknowledgments
+
+   Barış Kapıyoldaş is the designer of the Peaceful Routing Protocol,
+   the owner of the PRP project, and the author of this specification.
+   Claude (Anthropic) assisted with the text and reference
+   implementation.  ChatGPT (OpenAI) assisted with editing,
+   implementation, and testing.  The author is responsible for the
+   content.
+
+Author's Address
+
+   Barış Kapıyoldaş
+   Independent
+   Email: kapiyoldas.baris@gmail.com
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Kapiyoldas                 Expires 4 July 2027                 [Page 19]

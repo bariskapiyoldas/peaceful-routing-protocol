@@ -251,10 +251,13 @@ class Draft(unittest.TestCase):
         import runpy
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         hello, public, lsp = runpy.run_path(os.path.join(root, "draft", "vectors.py"))["vectors"]()
-        with open(os.path.join(root, "draft", "draft-kapiyoldas-prp-07.xml"), encoding="utf-8") as f:
-            text = f.read().replace("\n", "")
-        for value in (hello, public, lsp):
-            self.assertIn(value, text)
+        for revision in ("07", "08"):
+            with self.subTest(revision=revision):
+                path = os.path.join(root, "draft", f"draft-kapiyoldas-prp-{revision}.xml")
+                with open(path, encoding="utf-8") as f:
+                    text = f.read().replace("\n", "")
+                for value in (hello, public, lsp):
+                    self.assertIn(value, text)
 
 
 class Limits(unittest.TestCase):

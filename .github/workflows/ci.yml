@@ -36,10 +36,16 @@ jobs:
       - name: Install Internet-Draft lint tool
         run: |
           npm install -g @ietf-tools/idnits
-      - name: Check the generated -07 source is current
+      - name: Verify the generated PRP -07 and -08 drafts
         run: |
-          python draft/make_core.py
-          git diff --exit-code draft/draft-kapiyoldas-prp-07.xml
+          python draft/make_core.py --revision 07
+          python draft/make_core.py --revision 08
+          git diff --exit-code draft/draft-kapiyoldas-prp-{07,08}.xml
+      - name: Render and lint the -08 working draft offline
+        run: |
+          mkdir -p /tmp/prp
+          xml2rfc --text --no-network --out /tmp/prp/prp-08.txt draft/draft-kapiyoldas-prp-08.xml
+          idnits --offline --fail-on errors --no-progress --no-color -o simple draft/draft-kapiyoldas-prp-08.xml
       - name: Render and check the PRP -07 and capacity -00 drafts
         run: |
           set -eo pipefail

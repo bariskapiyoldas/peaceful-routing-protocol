@@ -4,6 +4,12 @@
 
 The original laboratory working name was UTSR. The repository uses Peaceful Routing Protocol (PRP) throughout. Earlier results refer to the same experiments. The topology has 21 directed links, correcting the count of 18 in early notes.
 
+## draft-08 (working copy), 2026-12-31
+
+- Identify Barış Kapıyoldaş as protocol designer, project owner, and specification author.
+- Clarify the abstract, routing architecture, implementation results, and evaluation criteria.
+- Retain revision 07 packet formats and test vectors.
+
 ## draft-07 (not submitted), 2026-12-31
 
 - Packet version 3: segmented LSP and ROUTES transfer; reassembly survives LSP lifetime changes.

@@ -2,15 +2,23 @@
 
     python3 draft/make_core.py
 """
+import argparse
 import importlib.util
 import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--revision", choices=("07", "08"), default="08")
+revision = parser.parse_args().revision
+stem = "draft-kapiyoldas-prp-" + revision
+
+
 def rfc(number, title, authors, month, year):
+    directory = "rfc" if revision == "07" else "info"
     people = "".join(f'<author initials="{i}" surname="{s}"/>' for i, s in authors)
-    return (f'<reference anchor="RFC{number}" target="https://www.rfc-editor.org/rfc/rfc{number}">'
+    return (f'<reference anchor="RFC{number}" target="https://www.rfc-editor.org/{directory}/rfc{number}">'
             f'<front><title>{title}</title>{people}<date month="{month}" year="{year}"/></front>'
             f'<seriesInfo name="RFC" value="{number}"/></reference>')
 
@@ -49,10 +57,10 @@ informative = [
     rfc(8085, "UDP Usage Guidelines", [("L.", "Eggert"), ("G.", "Fairhurst"), ("G.", "Shepherd")], "March", 2017),
     rfc(9234, "Route Leak Prevention and Detection Using Roles in UPDATE and OPEN Messages", [("A.", "Azimov"), ("E.", "Bogomazov"), ("R.", "Bush"), ("K.", "Patel"), ("K.", "Sriram")], "May", 2022),
 ]
-with open(os.path.join(HERE, "draft-kapiyoldas-prp-07.src"), encoding="utf-8") as f:
+with open(os.path.join(HERE, stem + ".src"), encoding="utf-8") as f:
     text = f.read()
 for key, value in (("@HELLO@", wrap(hello)), ("@PUBLIC@", wrap(public)), ("@LSP@", wrap(lsp)),
                    ("@NORMATIVE@", "\n".join(normative)), ("@INFORMATIVE@", "\n".join(informative))):
     text = text.replace(key, value)
-with open(os.path.join(HERE, "draft-kapiyoldas-prp-07.xml"), "w", encoding="utf-8") as f:
+with open(os.path.join(HERE, stem + ".xml"), "w", encoding="utf-8") as f:
     f.write(text)

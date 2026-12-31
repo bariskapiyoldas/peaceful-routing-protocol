@@ -1,7 +1,7 @@
 # Peaceful Routing Protocol (PRP)
 
 **An experimental, multi-metric IPv4 routing protocol**  
-Designed by **Barış Kapıyoldaş**
+**Barış Kapıyoldaş** · Protocol Designer and Project Owner
 
 [Internet-Draft](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/) · [Reference implementation](prpd/) · [Laboratory guide](docs/prpd-lab.md) · [Test suite](tests/)
 
@@ -55,11 +55,12 @@ Every packet carries a link authentication tag derived from HMAC-SHA-256. An Ed2
 
 PRP is documented in an individual Internet-Draft. It is an experimental protocol for controlled networks and has no IETF endorsement. It does not interoperate with OSPF, IS-IS or BGP.
 
+- [Working draft, revision 08](draft/draft-kapiyoldas-prp-08.txt) · [RFCXML](draft/draft-kapiyoldas-prp-08.xml)
 - [Routing protocol, revision 07](draft/draft-kapiyoldas-prp-07.txt) · [RFCXML](draft/draft-kapiyoldas-prp-07.xml)
 - [Draft history and companion documents](draft/README.md)
 - [Implementation status and open issues](draft/protocol-readiness-matrix.md)
 
-Document revisions and packet versions are independent. Revision 07 describes the default packet version 2 and optional version 3. Both ends of a link must use the same packet version.
+Document revisions and packet versions are independent. Revisions 07 and 08 describe the default packet version 2 and optional version 3. Both ends of a link must use the same packet version.
 
 The current implementation supports IPv4. IPv6, area hierarchy, database transfer pacing, coordinated microloop prevention and independent interoperability testing remain open. The optional [capacity-safe transition procedure](draft/draft-kapiyoldas-prp-capacity-00.xml) is a separate experiment.
 
