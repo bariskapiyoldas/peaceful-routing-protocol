@@ -59,7 +59,13 @@ python3 -m verification.teas_queue
 python3 draft/check_examples.py
 ```
 
-## Requests for technical review
+## TEAS review request
+
+On 31 December 2026, Barış Kapıyoldaş sent a request for technical feedback on revision -02 to the TEAS mailing list. The request asked whether existing PCEP, NETCONF or YANG mechanisms can support the proposed evidence requirements, which failure cases are missing, and whether TEAS is an appropriate venue for an Informational RFC. The author did not request working group adoption.
+
+[TEAS list archive](https://mailarchive.ietf.org/arch/browse/teas/) · [Draft history](https://datatracker.ietf.org/doc/draft-kapiyoldas-teas-recovery-capacity/history/)
+
+## Questions for reviewers
 
 1. Can an implementation identify an installation accepted before a generation change but still pending in hardware? Which report fields distinguish it from a completed operation?
 2. Can an operator identify the same traffic at injection and at the protected entrance across classifier changes, encapsulation and counter discontinuities?
