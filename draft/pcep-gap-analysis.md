@@ -16,6 +16,6 @@
 2. Show why an existing PCEP LSP report, delegation state, and RSVP-TE signaling alone cannot establish the required evidence under the stated assumptions.
 3. If a gap remains, specify only the smallest extension necessary; do not introduce a competing routing protocol by default.
 4. Before any IANA request, document compatibility, unknown-object handling, errors, and downgrade behavior.
-5. Ask PCE/TEAS participants to review this analysis; informal review does not imply adoption.
+5. Request technical review from PCE/TEAS participants, with emphasis on evidence semantics and existing PCEP mechanisms.
 
 **Correction:** RFC 8232 is not the PCE-initiated LSP setup specification; RFC 8281 is. Earlier repository notes conflated these references and must be interpreted accordingly.
