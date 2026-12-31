@@ -10,7 +10,7 @@ HERE = Path(__file__).resolve().parent
 
 class ReviewExamples(unittest.TestCase):
     def test_admission_table(self):
-        for revision in ("00", "01"):
+        for revision in ("00", "01", "02"):
             with self.subTest(revision=revision):
                 self.check_admission_table(revision)
 
@@ -28,7 +28,7 @@ class ReviewExamples(unittest.TestCase):
             self.assertEqual(choice, "Admit" if residual <= capacity - background - incoming else "Defer")
 
     def test_candidate_revision_metadata_and_scope(self):
-        source = HERE / "draft-kapiyoldas-teas-recovery-capacity-01.xml"
+        source = HERE / "draft-kapiyoldas-teas-recovery-capacity-02.xml"
         root = ET.parse(source).getroot()
         self.assertEqual(root.attrib["docName"], source.stem)
         self.assertEqual(root.attrib["category"], "info")
@@ -42,7 +42,7 @@ class ReviewExamples(unittest.TestCase):
         self.assertIn("This document has no IANA actions.", text)
 
     def test_references_and_telemetry(self):
-        doc = ET.parse(HERE / "draft-kapiyoldas-teas-recovery-capacity-01.xml")
+        doc = ET.parse(HERE / "draft-kapiyoldas-teas-recovery-capacity-02.xml")
         anchors = [node.attrib["anchor"] for node in doc.findall(".//*[@anchor]")]
         self.assertEqual(len(anchors), len(set(anchors)))
         targets = {node.attrib["target"] for node in doc.findall(".//xref")}
@@ -54,7 +54,7 @@ class ReviewExamples(unittest.TestCase):
                         {node.attrib["target"] for node in section.findall(".//xref")})
 
     def test_observation_window(self):
-        root = ET.parse(HERE / "draft-kapiyoldas-teas-recovery-capacity-01.xml")
+        root = ET.parse(HERE / "draft-kapiyoldas-teas-recovery-capacity-02.xml")
         section = root.find(".//section[@anchor='window-example']")
         prose = " ".join(section.itertext())
         # Integrate the saturating arrival trace in microseconds. One
@@ -86,7 +86,7 @@ class ReviewExamples(unittest.TestCase):
             self.assertIn(f"{guard} microseconds", prose)
 
     def test_burst_and_start_uncertainty(self):
-        root = ET.parse(HERE / "draft-kapiyoldas-teas-recovery-capacity-01.xml")
+        root = ET.parse(HERE / "draft-kapiyoldas-teas-recovery-capacity-02.xml")
         prose = " ".join(root.find(".//section[@anchor='window-burst']").itertext())
         self.assertIn("min(40*y, 20*y + 1, 20)", prose)
         self.assertIn("431 microseconds", prose)
@@ -129,6 +129,38 @@ class ReviewExamples(unittest.TestCase):
         new = 40*50 + 20*950
         self.assertEqual(57000 + old + new, 101000)
         self.assertEqual(57000 + old + min(new, 20000), 100000)
+
+    def test_byte_controls(self):
+        root = ET.parse(HERE / "draft-kapiyoldas-teas-recovery-capacity-02.xml")
+        rows = root.findall(".//table[@anchor='byte-controls']/tbody/tr")
+        expected = {r[0].text: r[2].text.split()[0].rstrip(".") for r in rows}
+        self.assertEqual(list(expected), [f"E{i}" for i in range(10, 16)])
+        budget = 100_000_000_000 // 8 // 1000
+        background = 57_000_000_000 // 8 // 1000
+
+        def margin(error=100, delay=1025, baseline=True, observed=7_125_100,
+                   reserved=0, request=2_500_000):
+            upper = 9_999_500 + 500
+            lower = observed - error
+            if not baseline or delay - 25 < 1000 or not 0 <= lower <= upper:
+                return None
+            return budget - background - (upper - lower) - reserved - request
+
+        first = margin(request=1_500_000)
+        self.assertEqual(first, 1_000_000)
+        cases = {
+            "E10": margin(),
+            "E11": margin(error=101),
+            "E12": margin(delay=1024),
+            "E13": margin(baseline=False),
+            "E14": min(margin(), margin(observed=7_000_000, error=0)),
+            "E15": margin(reserved=1_500_000, request=1_500_000),
+        }
+        self.assertEqual(list(cases.values()), [0, -1, None, None, -125_000, -500_000])
+        for case, remaining in cases.items():
+            with self.subTest(case=case):
+                admit = remaining is not None and remaining >= 0
+                self.assertEqual(expected[case], "Admit" if admit else "Defer")
 
     def test_stored_negative_controls(self):
         runs = json.loads((HERE.parent / "results/v08-packets.json").read_text())
