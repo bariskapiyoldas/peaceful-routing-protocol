@@ -5,18 +5,23 @@
 
 ## Peaceful Routing Protocol (PRP)
 
-**Current published source:** [PRP -03 RFCXML](draft-kapiyoldas-prp-03.xml) · [Recovery experiment](../docs/prp-recovery-authority.md)
+PRP is a routing protocol under development. The RFCXML documents specify its architecture and bounded protocol mechanisms; full routing exchange interoperability remains a development objective.
+
+
+**Previously submitted source (repository record; verify Datatracker):** [PRP -03 RFCXML](draft-kapiyoldas-prp-03.xml) · [Recovery experiment](../docs/prp-recovery-authority.md)
 
 **Previous revisions:** [PRP -02 RFCXML](draft-kapiyoldas-prp-02.xml) · [historical -01 RFCXML](draft-kapiyoldas-prp-01.xml) · [historical -00 RFCXML](draft-kapiyoldas-prp-00.xml) · [Datatracker record](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/).
 
-The -03 revision extends the unified routing research architecture and a more precise *bounded capacity-coordination* component: reservation admission, PREPARED/ACTIVATED/VERIFIED transitions, independent evidence requirements, bounded retry, epoch fencing, checkpoint restoration and an abstract intent/commit journal. The source does not specify interoperable transport or message encoding, authenticated evidence, durable leader fencing or measured physical convergence. Revision -03 was posted to IETF Datatracker on 31 December 2026 as an individual Internet-Draft.
+The -03 revision extends the unified routing protocol architecture and a more precise *bounded capacity-coordination* component: reservation admission, PREPARED/ACTIVATED/VERIFIED transitions, independent evidence requirements, bounded retry, epoch fencing, checkpoint restoration and an abstract intent/commit journal. The source does not specify interoperable transport or message encoding, authenticated evidence, durable leader fencing or measured physical convergence. Revision -03 was posted to IETF Datatracker on 31 December 2026 as an individual Internet-Draft.
 
-Reproduce from the repository root:
+**Current development revision:** [PRP -04 RFCXML](draft-kapiyoldas-prp-04.xml) · [submission checks](prp-04-submission-checklist.md). This revision is not yet posted to Datatracker.
+
+Reproduce the current development revision from the repository root:
 
 ```sh
 python3 -m unittest discover -s tests -t . -v
-xml2rfc --text --no-network --out /tmp/prp-03.txt draft/draft-kapiyoldas-prp-03.xml
-idnits --mode submission draft/draft-kapiyoldas-prp-03.xml
+xml2rfc --text --no-network --out /tmp/prp-04.txt draft/draft-kapiyoldas-prp-04.xml
+idnits --mode submission draft/draft-kapiyoldas-prp-04.xml
 ```
 
 See [RFC-readiness gates](../docs/prp-rfc-readiness.md), [bounded retry](../docs/prp-bounded-retransmission.md), [checkpoint recovery](../docs/prp-checkpoint-recovery.md), and [journal limitations](../docs/prp-write-ahead-recovery.md). PRP validation run #214 passed on the merged restart/receipt-loss regression baseline.
