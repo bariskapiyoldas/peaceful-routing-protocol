@@ -26,6 +26,19 @@ The [strict release procedure](../src/prp_release.py) accepts the retirement rec
 
 An external authority supplies the current barrier and ensures a stable observation interval from after retirement through release publication. Its number does not imply a synchronized clock or elapsed time. Distinct trusted roles are necessary but cannot by themselves establish that two sensors have independent failure modes. The model cannot derive queue drain from a silent link.
 
+## Ingress reboot and rearming
+
+Run `python3 -m benchmarks.prp_recovery_grid` and `python3 -m unittest tests.test_prp_ingress_recovery -v`. The [driver](../benchmarks/prp_recovery_grid.py) uses only in-memory state. The [tests](../tests/test_prp_ingress_recovery.py) include an unsafe reset-to-zero control that accepts a previously retired permit.
+
+The model records the highest installed or retired generation before returning a slot or receipt. A trigger consumes volatile state. Restart invalidates the old object and clears its armed slot. It preserves the local floor, or isolates the ingress on loss. Provisioning a new object with the same identity and an empty floor is unsafe. A first delivery after reboot can still be valid if no higher floor or fence excludes it. Keep that reservation.
+
+Restoring protection requires a fresh recovery base, a matching fence and an external primary-only observation. The observation must exclude a delayed switch and confirm backup feasibility throughout reinstallation. A fresh bootstrap is insufficient. This deliberately restrictive model cannot restore protection after the base has advanced without further reconciliation.
+
+### Two reproducible checks
+
+- **Admission.** Two private primary paths share a common potential backup. All six directed links have capacity 100. Demand rates independently range from 10 to 100 in steps of 10. Background on the final backup edge ranges from 0 to 80 in steps of 20. Both arrival orders are tested. The oracle adds a rate exactly when the new sum fits. Each attempt is followed by recovery of the authoritative image. Across 1000 cases, 950 requests fit and 1050 were refused. All 2000 recovered totals matched the oracle.
+- **Ordering.** Start with an installed permit, then permute six events. The coordinator recovers before the ingress fence and the first attempt precedes the retry. The other events are ingress reboot and permit replay. Of 180 orders, 108 allow one trigger before both the fence and the reboot. The remaining 72 allow none. All 180 replays and 252 of 360 trigger attempts are rejected. Both reservations remain charged throughout. The 108/180 ratio describes this finite enumeration, not an availability estimate.
+
 ## Cost and boundaries
 
 The trigger performs one lookup in a prebuilt set of primary directed edges, clears the slot and returns an existing tuple. Expected lookup work is constant for bounded-size node identifiers under ordinary hashing. It performs zero graph searches, zero witness accesses and zero coordinator round trips. Failure detection, scheduling, packet restoration and physical convergence time are not measured. Setup and replay are intentionally expensive. Each pair carries a full snapshot and the model hashes the whole journal image.

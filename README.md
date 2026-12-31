@@ -16,6 +16,7 @@
 | Loss, duplicate, replay and retry | [Control channel](src/prp_control_channel.py) · [bounded retry](src/prp_control_retry.py) | No authenticated wire transport |
 | Coordinator restart | [Checkpoint](src/prp_checkpoint.py) · [tests](tests/test_prp_checkpoint.py) | Trustworthy complete snapshot assumed |
 | Release validation | [Observation contract](src/prp_release.py) · [tests](tests/test_prp_release.py) | Trusted identities and stable observation interval assumed |
+| Ingress reboot | [Deterministic grid](benchmarks/prp_recovery_grid.py) · [restart tests](tests/test_prp_ingress_recovery.py) | Local floor survives or ingress isolates. Rearming needs external confirmation. |
 | Recovery authority | [Witness and local slot](src/prp_authority.py) · [tests](tests/test_prp_authority.py) | Trusted witness, one writer and one ingress per flow |
 | Intent/commit recovery | [Journal model](src/prp_wal.py) · [tests](tests/test_prp_wal.py) | No fsync, atomic disk log or durable high-water mark |
 

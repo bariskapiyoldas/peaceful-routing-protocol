@@ -94,4 +94,4 @@ The reference model's VERIFIED phase records two abstract evidence classes; it d
 
 **Unsubmitted -03 candidate.** The [recovery experiment](prp-recovery-authority.md) models a separately retained witness and one-shot protection with an ingress retirement barrier. The journal alone still cannot detect loss of complete pairs. Storage durability, issuer authentication and independent evidence remain assumptions.
 
-**Next review gate.** Seek independent analysis of the recovery assumptions in [issue 5](https://github.com/bariskapiyoldas/peaceful-routing-protocol/issues/5). Specify observation validity and isolation after loss of the ingress generation floor. A successful CI check is not an external protocol review.
+**Next review gate.** Seek independent analysis of the recovery assumptions in [issue 5](https://github.com/bariskapiyoldas/peaceful-routing-protocol/issues/5). The [ingress model](../tests/test_prp_ingress_recovery.py) isolates a lost floor. Establish how observation validity and the protected floor can be provided independently across partitions. A successful CI check is not an external protocol review.
