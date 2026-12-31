@@ -80,18 +80,33 @@ def counter(name, what):
         return 0
 
 
+def parse_interface(config, default_key=""):
+    """Validate the per-link configuration before opening sockets."""
+    name = config["name"]
+    link = Interface(
+        name=name,
+        key=bytes.fromhex(config.get("key", default_key)),
+        bandwidth_kbps=int(config.get("bandwidth_mbps", 1000) * 1000),
+        external=config.get("external", ""),
+        delay_us=config.get("delay_us", 0),
+        accept_keys=tuple(bytes.fromhex(k) for k in config.get("accept_keys", ())),
+    )
+    if any(len(k) < 32 for k in (link.key,) + link.accept_keys):
+        raise SystemExit(f"{name}: each link key must contain at least 32 octets")
+    if "max_prefixes" in config:
+        limit = config["max_prefixes"]
+        if type(limit) is not int or limit < 1:
+            raise SystemExit(f"{name}: max_prefixes must be a positive integer")
+        link.max_prefixes = limit
+    return link
+
+
 def main(path):
     global PORT
     with open(path) as f:
         cfg = json.load(f)
     PORT = cfg.get("port", PORT)
-    interfaces = [Interface(i["name"], bytes.fromhex(i.get("key", cfg.get("key", ""))),
-                            int(i.get("bandwidth_mbps", 1000) * 1000), i.get("external", ""),
-                            i.get("delay_us", 0),
-                            tuple(bytes.fromhex(k) for k in i.get("accept_keys", ())))
-                  for i in cfg["interfaces"]]
-    if any(len(i.key) < 32 for i in interfaces):
-        raise SystemExit("every interface needs a key of at least 32 octets")
+    interfaces = [parse_interface(i, cfg.get("key", "")) for i in cfg["interfaces"]]
     with open(cfg["directory"]) as f:
         data = json.load(f)
         directory = trust.Directory(data["routers"], data.get("route_origins", ()))
