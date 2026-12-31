@@ -5,7 +5,7 @@
 
 ## Experimental -03 working draft (31 December 2026)
 
-[PRP -03 RFCXML](draft/draft-kapiyoldas-prp-03.xml) is an unsubmitted candidate. The [published -02 revision](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/02/) is an individual Internet-Draft. The [recovery experiment](docs/prp-recovery-authority.md) compares rollback of complete journal records with recovery using an independent reference. A prearmed ingress can trigger without a coordinator round trip. A retirement receipt and two forwarding observations gate capacity release.
+[PRP -03 RFCXML](draft/draft-kapiyoldas-prp-03.xml) is an unsubmitted candidate. The [published -02 revision](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/02/) is an individual Internet-Draft. The [recovery experiment](docs/prp-recovery-authority.md) compares rollback of complete journal records with recovery using an independent reference. A prearmed ingress can trigger without a coordinator round trip. A retirement receipt and two forwarding observations gate capacity release. The [bounded authenticated collector](docs/prp-recovery-delivery.md) tests record loss, replay and stale references without network I/O.
 
 **Validated research:** [CI run #193](https://github.com/bariskapiyoldas/peaceful-routing-protocol/actions/runs/52835754216) passed the repository tests and PRP -02 rendering/idnits check. The tests establish only properties of the specified simulation assumptions. They do not establish independent forwarding evidence, authenticated wire interoperability, durable disk recovery, leader fencing, or measured physical convergence.
 
@@ -16,6 +16,7 @@
 | Loss, duplicate, replay and retry | [Control channel](src/prp_control_channel.py) · [bounded retry](src/prp_control_retry.py) | No authenticated wire transport |
 | Coordinator restart | [Checkpoint](src/prp_checkpoint.py) · [tests](tests/test_prp_checkpoint.py) | Trustworthy complete snapshot assumed |
 | Recovery records | [Wire profile and fixtures](docs/prp-recovery-wire.md) · [Python codec](src/prp_recovery_wire.py) | Partial protocol, two compatible codecs, external trust and transport required |
+| Authenticated recovery delivery | [Collector](src/prp_recovery_delivery.py) · [192 schedules](benchmarks/prp_recovery_delivery.py) | No transport or durable barrier allocator; external forwarding observations required |
 | Release validation | [Observation contract](src/prp_release.py) · [tests](tests/test_prp_release.py) | Trusted identities and stable observation interval assumed |
 | Partition and competing demand | [840 event orders](benchmarks/prp_partition.py) · [controls](tests/test_prp_partition.py) | One transient indication, one competing request, trusted observations after healing |
 | Ingress reboot | [Deterministic grid](benchmarks/prp_recovery_grid.py) · [restart tests](tests/test_prp_ingress_recovery.py) | Local floor survives or ingress isolates. Rearming needs external confirmation. |
