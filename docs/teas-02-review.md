@@ -1,8 +1,8 @@
 # Capacity reuse after coordinator handover
 
-[Published individual Internet-Draft -02](https://datatracker.ietf.org/doc/draft-kapiyoldas-teas-recovery-capacity/02/) · [RFCXML](../draft/draft-kapiyoldas-teas-recovery-capacity-02.xml) · [Reservation experiment](../draft/README.md#recovery-capacity-review)
+**Internet Engineering Task Force** (IETF) · [Datatracker, revision 02](https://datatracker.ietf.org/doc/draft-kapiyoldas-teas-recovery-capacity/02/) · [RFCXML](../draft/draft-kapiyoldas-teas-recovery-capacity-02.xml) · [Reservation experiment](../draft/README.md#recovery-capacity-review)
 
-**Author of the Internet-Draft** — Barış Kapıyoldaş  
+**Author of the individual Internet-Draft** — Barış Kapıyoldaş  
 **Intended category in the document** — Informational
 
 This page records implementation experiments conducted after revision 02. The experiments ask what a successor needs to know before it can reduce a capacity claim. The test messages are private to the lab. The draft defines no new wire protocol.
