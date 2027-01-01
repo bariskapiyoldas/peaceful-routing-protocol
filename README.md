@@ -11,7 +11,7 @@ The Peaceful Routing Protocol (PRP) is an experimental IPv4 routing protocol. Wi
 
 Two questions guide the experiments. How often does a route change when its cost depends on the traffic it carries? How often do transient loops occur when routers install new routes at different times?
 
-The [architectural review and comparison](docs/prp-architecture.md) examines whether existing routing mechanisms can address the same problem. In the first two-path simulation, the optional load metric showed no consistent advantage over a simple steering rule. Revision 08 remains the fixed experimental baseline.
+The [architectural review response](docs/prp-architecture-response.md) explains the application, the alternatives using existing protocols and the limits of the evidence. PRP-08 remains a fixed experimental baseline. No need to replace existing routing protocols has been established.
 
 ## Notation and Definitions
 
@@ -84,6 +84,8 @@ Optional origin rules check covered external prefixes against the last domain in
 When a flow moves to a less heavily loaded path, that path’s measured utilization rises. The former path may then appear cheaper, causing the flow to move back.
 
 In a [600-second experiment](docs/prpd-lab.md) with two paths and an 800 Mbit/s demand, the preferred route changed ten times with load damping enabled. It remained stable throughout the run with the load metric disabled. PRP therefore excludes measured utilization from the default cost calculation.
+
+The [two-path comparison](docs/prp-architecture.md#pilot-study) covers 15 traffic conditions and six policies. Relative to the default, explicit load feedback reduced excess offered traffic in four conditions and increased it in one. Against a simple saturation rule it tied in ten conditions and produced more excess in five. These are simulated offered volumes. The comparison does not measure packet loss or compare running OSPF and IS-IS implementations.
 
 ### 4.2. Transient loops
 

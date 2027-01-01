@@ -1,14 +1,14 @@
 # PRP experimental publication review
 
 **Author and protocol designer** — Barış Kapıyoldaş
-**Proposed category** — Experimental, Independent Stream  
+**Possible publication route, on hold** — Experimental, Independent Stream  
 **Scope** — [Repository text](../draft/draft-kapiyoldas-prp-08.txt) · [RFCXML](../draft/draft-kapiyoldas-prp-08.xml) · [Datatracker](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/)
 
 The [archive verification run](https://github.com/bariskapiyoldas/peaceful-routing-protocol/actions/runs/53021769518) confirmed that the IETF archive and [repository XML](https://github.com/bariskapiyoldas/peaceful-routing-protocol/blob/baf66028504681148655892bfdc9067d8549ea1e/draft/draft-kapiyoldas-prp-08.xml) match byte for byte. SHA-256 `0d65027c0e42e6580e2de1607028a6f59b8ebcccea14aa92dc6354299b46ee56`.
 
 ## Publication decision on hold
 
-The [architectural review](prp-architecture.md) takes priority over the publication checklist below. The current experiment does not establish a need for a separate routing architecture. Reassess the draft cover email only after the comparative work and external review.
+The [response to review section 2.1](prp-architecture-response.md) records the current position. No PRP-specific architectural advantage has been demonstrated. An Independent Stream submission is on hold. The [comparison plan](prp-architecture.md) sets out what would change that decision.
 
 ## Why study this experiment?
 
@@ -41,14 +41,22 @@ The [LSP benchmark](../benchmarks/prpd_lsp_cost.py) uses one link, one authorize
 
 These are median process CPU times on one Linux x86-64 host. The last column includes verification. [Raw results](../results/prpd-lsp-cost.txt) include the 95th percentile and software versions. Prefix authorization dominated the large-message check. Repeat with representative directory sizes before estimating router capacity.
 
-## Reviewer exercise
+## Review priorities
+
+1. **Section 1, application.** Can a conventional IGP and an ingress steering policy address the indivisible-flow problem under the same information and timing constraints? Identify a concrete operational requirement if they cannot.
+2. **Section 2, alternatives.** Specify an existing implementation and configuration for a matched trial. Separate the benefits of a policy from the effects of its transport, failure detector and forwarding hardware.
+3. **Section 18, evaluation.** Identify a trace on which a preselected alternative fails. Report the traffic class, excess volume, route changes, worst loop duration and reachability. Include negative results and the exact conditions needed to reproduce them.
+
+An external architectural review has raised these questions. Independent replication of the experiments and independent protocol interoperability remain outstanding. A later revision is optional. Keep revision 08 unchanged while evaluating these questions.
+
+## Additional implementation exercises
 
 1. Reproduce the XML examples without importing the Python codec. Check field order, lifetime normalization, domain binding and the envelope tag.
 2. Using a separately developed peer, establish a two-way adjacency for each packet version. Record whether mixed versions stay down. Exchange a signed LSP, drop an acknowledgment and verify eventual database agreement.
 3. Exercise a version 3 segmented snapshot with loss. Record any forwarding change before complete reassembly. Withdraw the snapshot and check that both peers remove it.
 4. Report precise draft sections that required assumptions, the implementation revision, link conditions and observed packet traces. Redact operational keys and personal data.
 
-Run from the repository root with the Python dependencies in prpd/requirements.txt and Go installed.
+Run from the repository root with Python 3.12, the cryptography package and Go installed.
 
 ```sh
 go run verification/prp_vectors.go draft/draft-kapiyoldas-prp-08.xml
@@ -64,31 +72,8 @@ Use the [ISE checklist](https://www.rfc-editor.org/authors/ise/ise-checklist/) a
 
 The experiment's success criteria describe goals for evaluation. Publishing an Internet-Draft does not satisfy those criteria or initiate Independent Stream review.
 
-### Suggested cover email for the author
+### Publication record
 
-Before sending, add a public archive link to the RTGWG request if available. Summarize any replies, chair guidance or IESG discussion and explain how the author addressed substantive comments. Complete the bracketed items and personally confirm the rights statement before sending. If a review is already open, update that correspondence instead.
+The author requested technical feedback from RTGWG on revision 08 without requesting working group adoption. The architectural review challenged the need for a new protocol, the value of coupling internal and external routing, and the distinction between a laboratory experiment and a deployment proposal. The [response](prp-architecture-response.md) and [matched experiments](prp-architecture.md#pilot-study) document the current answers. No reviewer endorsement is implied.
 
-> **To** rfc-ise@rfc-editor.org  
-> **Subject** Request for Independent Stream review of draft-kapiyoldas-prp-08 (Experimental)
->
-> Dear Independent Submissions Editor,
->
-> Please consider draft-kapiyoldas-prp-08, “The Peaceful Routing Protocol (PRP)”, for publication as an Experimental RFC in the Independent Stream.
->
-> The specification gives routing implementers and laboratory operators a common way to evaluate signed link-state distribution, class-specific forwarding and inter-domain policy within a single IPv4 protocol. In particular, the experiment asks when a measured link cost produces unstable route choices. The reference implementation reproduces that behavior with an indivisible flow and leaves load-sensitive routing disabled by default. Independent interoperability and evaluation on a real topology of at least 100 routers remain open.
->
-> The document requests no IANA action and requires no allocation subject to IETF Review or Standards Action.
->
-> I asked the Routing Area Working Group (RTGWG) chairs for scope guidance on revision -02. For revision -08, I sent a technical review request to the RTGWG mailing list. I asked about forwarding loops during local repair with per-class routing, stability under measured link metrics, and origin authentication and replay protection, including the segment receive window. I made clear that I am pursuing Experimental publication in the Independent Stream and did not request working group adoption.
->
-> At the time of that request, PRP had one implementation, tested in simulation and in Linux network namespaces on a single host. No independent review had taken place. The draft acknowledges AI assistance with the text and implementation.
->
-> [Confirm or adapt before sending] I acknowledge the applicable IPR provisions of RFC 4846 and RFC 5744, including the default permission to create derivative works in whole or in part.
->
-> Potential independent reviewers — [names, relevant experience and contact details].
->
-> Draft — https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/08/  
-> Experimental evidence — https://github.com/bariskapiyoldas/peaceful-routing-protocol/blob/main/docs/prp-rfc-review.md
->
-> Kind regards,  
-> Barış Kapıyoldaş
+Before reconsidering submission, record the public discussion where available, the unresolved objections, the strongest existing-protocol alternative and the evidence supporting a publication decision. Prepare any future cover letter against that record and the exact revision under consideration.

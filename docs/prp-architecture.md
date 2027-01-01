@@ -2,6 +2,8 @@
 
 **Research decision** · Keep [PRP-08](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/08/) fixed as an experimental vehicle. No new packet format, Internet-Draft revision or publication request follows from this study.
 
+The [response to architectural review section 2.1](prp-architecture-response.md) covers the application, prior work, IGP and EGP separation, coexistence and the conditions for revisiting this decision.
+
 ## Application and problem
 
 Consider an operator with two paths across one administrative domain and a large flow that must stay on a single path. A change in background traffic can make the preferred path too small. Moving the flow changes the next measurement and can reverse the decision. The operator needs to know when a move prevents overload and how often that choice will be reversed.
@@ -61,6 +63,19 @@ When B alone carries background traffic, the default route already fits. The loa
 
 These are deterministic scenarios. The controls assume direct steering and omit protocol overhead. Offered excess does not measure packet loss, queueing or delivered throughput. Five-second snapshots can miss transient switches. The simulation clock is too coarse for millisecond convergence claims. No OSPF, IS-IS, BGP or controller implementation ran in this study.
 
+### Joint comparison of excess volume and path changes
+
+A control dominates the load option on a trace if it has no greater excess volume and no more path changes, with a strict improvement on at least one measure. The default or saturation control dominates on 11 of 15 traces. On the other four, both controls match the load option on both measures. The choice of comparator varies by trace. This retrospective check does not establish a single deployable policy that always wins.
+
+| Controls dominating the load option | Matched traces |
+| --- | ---: |
+| Both default and saturation | 5 |
+| Default alone | 2 |
+| Saturation alone | 4 |
+| Neither, both tied | 4 |
+
+The next comparison should select one policy before seeing fresh traffic traces. Include demand exactly at the saturation threshold, background traffic on both paths, unequal capacities, delayed observations and times when neither path can accommodate the flow. These cases separate the two reactive rules that agree in this pilot.
+
 ## Reproduction
 
 Use Python 3.12 and the repository's cryptography dependency at the repository root.
@@ -69,4 +84,29 @@ Use Python 3.12 and the repository's cryptography dependency at the repository r
 python3 -m benchmarks.prp_architecture > /tmp/prp-architecture.csv
 diff -u results/prp-architecture.csv /tmp/prp-architecture.csv
 python3 -m unittest discover -s tests -p 'test_prp_architecture.py' -v
+```
+
+To reproduce the joint comparison from the archived CSV, run the following from the repository root.
+
+```sh
+python3 - <<'PY'
+import csv
+from collections import Counter, defaultdict
+
+traces = defaultdict(dict)
+with open("results/prp-architecture.csv", newline="") as stream:
+    for row in csv.DictReader(stream):
+        key = row["pattern"], row["demand_mbps"]
+        traces[key][row["policy"]] = int(row["excess_mbit"]), int(row["changes"])
+
+counts = Counter()
+for policies in traces.values():
+    load = policies["prp_load"]
+    controls = tuple(policies[k] for k in ("prp_default", "saturation"))
+    dominates = tuple(c != load and c[0] <= load[0] and c[1] <= load[1] for c in controls)
+    if not any(dominates):
+        assert all(c == load for c in controls)
+    counts[dominates] += 1
+print(counts)
+PY
 ```
