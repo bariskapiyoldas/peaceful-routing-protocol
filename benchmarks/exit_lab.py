@@ -11,6 +11,7 @@ import tempfile
 import time
 
 from benchmarks.prpd_netns import keys
+from benchmarks.exit_withdrawal import bgp_session
 
 NODES = range(1, 6)
 EDGES = [(1, 2), (1, 3), (2, 3), (2, 4), (3, 5), (4, 5)]
@@ -20,6 +21,8 @@ ROLES = {(2, 4): "peer", (4, 2): "peer", (3, 5): "provider", (5, 3): "customer",
 DEST = "10.255.0.4"
 # Which failure is injected, and the interface that should deliver afterwards.
 EVENTS = {"exit-link": "to5", "internal-link": "to2", "silent-exit": "to5"}
+LIVE = {"withdraw", "internal-first", "withdraw-first"}
+EVENTS.update(dict.fromkeys(LIVE, "to5"))
 EVENT = os.environ.get("LAB_EVENT", "exit-link")
 BFD = EVENT == "silent-exit"  # 50 ms x 4, the same 200 ms as PRP's dead interval.
 PYTHON = [sys.executable, "-m", "benchmarks.exit_lab"]
@@ -180,6 +183,34 @@ def run(out, mode, rep, root):
             "Paths: (2 available" in paths(3)
             and f"Paths: ({2 if addpath else 1} available" in paths(2))
 
+    def cli(*commands):
+        args = ["vtysh", "--vty_socket", str(root / "4"), "-d", "bgpd"]
+        for line in commands:
+            args.extend(["-c", line])
+        return sp.run(command(4, *args), check=True, text=True, stdout=sp.PIPE).stdout
+
+    def session(label):
+        if mode == "prp":
+            output = (root / "4/session").read_text()
+            states = [json.loads(line) for line in output.splitlines()]
+            record = states[-1]
+            if record[2] != "FULL" or (label == "after" and record[0] != "withdraw"):
+                raise RuntimeError("PRP withdrawal session invalid")
+            token = record[1]
+        else:
+            output = cli("show bgp neighbors 10.24.0.1")
+            token = bgp_session(output)
+        (out / ("session-" + label)).write_text(output)
+        return token
+
+    def withdraw():
+        if mode == "prp":
+            (root / "4/withdraw").touch()
+        else:
+            cli("configure terminal", "router bgp 65004", "address-family ipv4 unicast",
+                "neighbor 10.24.0.1 route-map BLOCK out", "end",
+                "clear bgp ipv4 unicast 10.24.0.1 soft out")
+
     def route(n):
         return sp.run(command(n, "ip", "route", "get", DEST), text=True,
                       capture_output=True).stdout.split()
@@ -213,7 +244,8 @@ def run(out, mode, rep, root):
                                dict(name=f"to{p}", delay_us=1000, external=ROLES.get((n, p), ""))
                                for p in peers(n)])
                 (d / "cfg").write_text(json.dumps(cfg))
-                launch(n, f"{n}-prp", [sys.executable, "-m", "prpd.daemon", str(d / "cfg")])
+                module = "benchmarks.exit_withdrawal" if n == 4 and EVENT in LIVE else "prpd.daemon"
+                launch(n, f"{n}-prp", [sys.executable, "-m", module, str(d / "cfg")])
             else:
                 import shutil
                 shutil.chown(d, user="frr", group="frr")
@@ -240,8 +272,24 @@ def run(out, mode, rep, root):
             (out / "paths").write_text(paths(2))
             if not ready():
                 raise RuntimeError("unexpected backup state")
+        if EVENT in LIVE:
+            initial = session("before")
         wall, cut = time.time(), time.monotonic_ns()
-        if EVENT == "exit-link":
+        if EVENT in LIVE:
+            def internal():
+                sp.run(command(1, "ip", "link", "set", "to2", "down"), check=True)
+
+            actions = {"withdraw": [withdraw], "internal-first": [internal, withdraw],
+                       "withdraw-first": [withdraw, internal]}[EVENT]
+            timing = {}
+            for index, action in enumerate(actions):
+                if index:
+                    time.sleep(max(0, (cut + 75000000 - time.monotonic_ns()) / 1e9))
+                start = time.monotonic_ns()
+                action()
+                timing[action.__name__] = [start, time.monotonic_ns()]
+            (out / "requests.json").write_text(json.dumps(timing))
+        elif EVENT == "exit-link":
             sp.run(command(2, "ip", "link", "set", "to4", "down"), check=True)
         elif EVENT == "internal-link":
             sp.run(command(1, "ip", "link", "set", "to2", "down"), check=True)
@@ -257,12 +305,24 @@ def run(out, mode, rep, root):
         procs[-1].terminate()  # Stop the sender, then let the last packets arrive.
         procs[-1].wait(timeout=3)
         time.sleep(0.5)
+        if EVENT in LIVE:
+            if initial != session("after") or "to4" in route(2) or "to4" not in route(5):
+                raise RuntimeError("session changed or unexpected exit after withdrawal")
+            if any(p.poll() is not None for p in procs[:-1]):
+                raise RuntimeError("lab process stopped")
         moved = ("to3" in route(1) if EVENT == "internal-link"
                  else "to3" in route(1) and "to5" in route(3))
         if not moved:
             raise RuntimeError("alternate missing")
         recovery, lost, sent, local_errors = summarize(
             (out / "tx").read_text(), (out / "rx").read_text(), cut, EVENTS[EVENT])
+        if EVENT in LIVE:
+            withdraw_at = timing["withdraw"][0]
+            internal_at = timing.get("internal", [0])[0]
+            gap = round((internal_at - withdraw_at) / 1e6, 3) if internal_at else ""
+            print("WITHDRAW_RESULT", EVENT, mode, rep, recovery, lost, sent, local_errors,
+                  gap, round((timing["withdraw"][1] - withdraw_at) / 1e6, 3),
+                  sep=",", flush=True)
         changed = [route_change(out / f"{n}-mon", wall) for n in (1, 2, 3)]
         print("EXIT_RESULT", mode, rep, recovery, lost, sent,
               round((done-cut)/1e6, 3), *changed, local_errors,

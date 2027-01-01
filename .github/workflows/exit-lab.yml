@@ -6,12 +6,17 @@ on:
     paths:
       - '.github/workflows/exit-lab.yml'
       - 'benchmarks/exit_lab.py'
+      - 'benchmarks/exit_withdrawal.py'
 permissions:
   contents: read
 jobs:
   compare:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        event: [withdraw, internal-first, withdraw-first]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -25,10 +30,10 @@ jobs:
       - name: Exercise isolated namespaces
         run: |
           mkdir -p traces
-          sudo /usr/bin/python3 -m benchmarks.exit_lab traces
+          sudo env LAB_EVENT=${{ matrix.event }} /usr/bin/python3 -m benchmarks.exit_lab traces 3 prp,ospfd-addpath,isisd-addpath
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: exit-traces
+          name: exit-traces-${{ matrix.event }}
           path: traces/
           retention-days: 30
