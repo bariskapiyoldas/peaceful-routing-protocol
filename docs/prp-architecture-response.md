@@ -58,7 +58,9 @@ The [matched traces](../results/prp-architecture.csv) show why the choice of con
 
 The existing results establish no new convergence mechanism. In the [recorded simulation](../results/prpd-microloops.txt), a 300 ms local delay reduced looping pair-samples from 2,003 to 994. Unreachable pair-samples remained at 2,120. The [harness](../benchmarks/prpd_microloops.py) follows one usable next hop in the balanced class. These counts cannot establish loop freedom for every class or equal-cost path.
 
-A more specific question is whether different classes select different repair paths during the same failure, leaving one class exposed to longer loops even when the aggregate count improves. Replay identical link failures and installation delays with one and three classes. Vary repair and convergence delay independently. Report each class, all eligible next hops, maximum consecutive loop duration, unreachable time and delivered delay. Reject a general safety benefit if one class regresses.
+The [all-branch experiment](prp-class-repair.md) tests whether a balanced-class check can miss a problem in another class. For seed 1, failure of 2–3, alternates enabled and 300 ms of local delay, the latency class produced 22 looping pair-samples while balanced and bulk produced none. Across the eight failures with alternates enabled, adding delay reduced latency-class loop observations from 149 to 61 but left its longest sampled streak at 55 ms. These findings support monitoring every class and reporting the worst case alongside totals.
+
+All three forwarding tables were active. The remaining comparison needs a separate single-table control and actual packet measurements. This experiment cannot attribute any benefit to a new packet format.
 
 ## 7. Why combine routing within and between domains?
 
@@ -80,7 +82,9 @@ If a future study establishes a need, begin with offline replay and then shadow 
 
 ## 10. What would justify further protocol work?
 
-The [decision criteria](prp-architecture.md#decision-criteria-and-work-plan) separate a useful steering policy from a requirement for a new protocol. The pilot rejects a uniform advantage for the optional load term. Comparisons with actual routing stacks, class-specific failure tests and independent replication remain open.
+**Decision as of this review.** The case for replacing existing protocols remains unproven. The next comparison uses the same traffic and failure schedules with an existing IGP. [Test design and rejection criteria](prp-comparison-plan.md).
+
+The [decision criteria](prp-architecture.md#decision-criteria-and-work-plan) separate a useful steering policy from a requirement for a new protocol. The pilot rejects a uniform advantage for the optional load term. The class-specific simulation now supplies a counterexample. Comparisons with actual routing stacks, packet-level failure tests and independent replication remain open.
 
 Section 18 also calls for independent interoperability, bounded route changes, absence of persistent loops after failures and real topologies of at least 100 routers. A finite run, a second codec and a simulated topology cannot establish these conditions. Meeting the implementation objectives would still leave the architectural question to be answered.
 

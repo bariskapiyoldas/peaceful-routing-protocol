@@ -1,5 +1,7 @@
 # Bounded topology and metric freshness
 
+> This model studies the age of measurements. Its scope differs from the [two-path study](prp-architecture.md), which holds delays and loss fixed.
+
 The [reference model](../src/prp_freshness.py) is a new experimental profile,
 separate from the historical synchronous HELLO and link-state simulations.
 It specifies two independent time mechanisms. Neither changes the reservation

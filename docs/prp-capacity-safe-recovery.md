@@ -1,5 +1,7 @@
 # PRP evidence-gated capacity-safe fast recovery
 
+> The requirements below apply to the candidate capacity model. PRP-08 route selection does not reserve link capacity. See the [scope of the routing study](prp-architecture.md).
+
 ## Normative candidate transition machine
 
 This document proposes protocol requirements; the Python implementation is

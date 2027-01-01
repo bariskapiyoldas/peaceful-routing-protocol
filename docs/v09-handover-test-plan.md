@@ -1,5 +1,7 @@
 # PRP v0.9 — Coordinator handover and restart verification
 
+> The 0.9 label belongs to a historical coordinator test series. It does not denote Internet-Draft revision 09. See the [handover evidence](teas-02-review.md).
+
 Status: **partial verification implemented and executed**; the full H01–H10 multi-coordinator, multi-device acceptance campaign is **not complete**. Model, persistent-ingress, subprocess crash, journal and concurrent-command precursor tests are maintained in the repository. The individual -00 Internet-Draft was posted on 29 December 2026; this plan is not a submitted IETF document.
 
 ## Hypothesis

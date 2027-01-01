@@ -2,6 +2,8 @@
 
 Status: findings answered below by the implementation's author side on 2026-12-31; independent review still open (not a claim of implementation correctness). Revision remains `-08`. The published `-07` is untouched.
 
+This historical checklist covers transport and replay. The [architectural review response](../docs/prp-architecture-response.md) addresses the separate question of protocol necessity. Neither record establishes independent implementation agreement.
+
 ## Source inspected
 
 - `draft/draft-kapiyoldas-prp-08.src`, sections “Protocol Packet Formats”, “Segmentation (Version 3)” and “Neighbor Discovery and Adjacency”.

@@ -1,5 +1,7 @@
 # PRP localhost UDP recovery experiment
 
+> This early recovery experiment uses its own datagrams. See the [current router lab](prpd-lab.md) for PRP packet exchange.
+
 This is the first **real UDP packet I/O** experiment in the PRP repository.
 It uses two localhost UDP receiver sockets and a sequenced sender. The sender
 stops sending to the simulated failed primary and selects a prearmed backup

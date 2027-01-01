@@ -57,6 +57,17 @@ Run `python3 -m benchmarks.prpd_sync` to reproduce the following virtual-time ex
 
 Packet versions 2 and 3 produced identical results for these small messages. This measures replication on one simulated link. It does not measure physical link throughput or convergence of a 100-router network.
 
+## Architectural controls
+
+Run these read-only simulations before any namespace experiments. The [capacity and steering study](prp-architecture.md) tests the optional load term. The [class and repair study](prp-class-repair.md) checks every equal-cost branch after a failure. The two studies use different workloads and observation intervals.
+
+```sh
+python3 -m benchmarks.prp_architecture > /tmp/prp-architecture.csv
+diff -u results/prp-architecture.csv /tmp/prp-architecture.csv
+python3 -m benchmarks.prpd_class_repair > /tmp/prpd-class-repair.csv
+diff -u results/prpd-class-repair.csv /tmp/prpd-class-repair.csv
+```
+
 ## Laboratory results
 
 These measurements describe the tested configurations. The namespace runs used a single two-core host.
@@ -81,7 +92,7 @@ In a 600-second two-path experiment with an 800 Mbit/s demand and 1,300 µs dela
 
 ## Acknowledgments
 
-Parts of the code and documents were written with the help of Claude by Anthropic.
+[Author and contributor acknowledgments in PRP-08](https://github.com/bariskapiyoldas/peaceful-routing-protocol/blob/8b0204dfa0f0ab26748a4f79f8b082a952eb023f/draft/draft-kapiyoldas-prp-08.xml#L263-L265)
 
 ## Pacing and local convergence delay
 

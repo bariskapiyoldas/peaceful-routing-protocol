@@ -1,5 +1,7 @@
 # PRP recovery authority and local repair
 
+> This proposal belongs to the earlier recovery work. Current [class-specific local repair](prp-class-repair.md) does not establish a reservation guarantee.
+
 [Experimental -03 candidate](../draft/draft-kapiyoldas-prp-03.xml) · [Model](../src/prp_authority.py) · [Tests](../tests/test_prp_authority.py)
 
 **Question.** If an ingress can switch without a round trip, when can another writer safely spend the same capacity?

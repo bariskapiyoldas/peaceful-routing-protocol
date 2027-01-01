@@ -13,6 +13,8 @@ Two questions guide the experiments. How often does a route change when its cost
 
 The [architectural review response](docs/prp-architecture-response.md) explains the application, the alternatives using existing protocols and the limits of the evidence. PRP-08 remains a fixed experimental baseline. No need to replace existing routing protocols has been established.
 
+The [documentation index](docs/README.md) separates the routing implementation from earlier design proposals and capacity experiments. The [review response](docs/prp-architecture-response.md) maps the open questions to tests and publication decisions.
+
 ## Notation and Definitions
 
 | Term | Meaning in PRP |
@@ -97,6 +99,10 @@ The [convergence simulation](benchmarks/prpd_microloops.py) followed every order
 | 300 ms | 994 | 2,120 |
 
 A loop affecting one pair for three consecutive samples contributes three observations. The [recorded counts](results/prpd-microloops.txt) therefore measure how often the simulation encountered a loop across pairs and time. They do not give the number of distinct failures or the outage duration for a particular flow.
+
+### 4.3. Forwarding exposure by traffic class
+
+The [all-path observer](prpd/diagnostics.py) checks every equal-cost forwarding branch in a snapshot. In one matched failure, the balanced and bulk classes showed no loop exposure while the latency class showed 22 looping pair-samples. A clean balanced table cannot establish safety for all classes. The [study](docs/prp-class-repair.md) includes all 32 trials and explains why these counts cannot be interpreted as packet loss.
 
 ## 5. Specification and implementation
 

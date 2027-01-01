@@ -1,5 +1,7 @@
 # PRP profile 1 experiments
 
+> This PRP-00 voting experiment predates the [routing daemon](prpd-lab.md). The historical profile number does not identify the three-class packet metric profile.
+
 The [working specification](../draft/draft-kapiyoldas-prp-00.txt) describes selection and a small authenticated exchange. The older router laboratory uses a different planner. Neither experiment changes operating system routes.
 
 Run these commands from the repository root on Linux or macOS with Python 3.12.

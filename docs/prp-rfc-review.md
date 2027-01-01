@@ -23,6 +23,7 @@ The intended readers are routing implementers and operators of isolated test net
 | Can another codec reproduce the examples? | The [Go checker](../verification/prp_vectors.go) encodes HELLO, calculates its tag and reproduces the public key and signed LSP using the XML examples and standard libraries. | Same project. No peer adjacency or independent implementation claim. |
 | Does the local delay remove transient loops? | [12-seed simulation](../results/prpd-microloops.txt) sampled ordered pairs every 5 ms. Looping pair-samples fell from 2,003 to 994 at 300 ms delay. Unreachable pair-samples remained at 2,120. | A pair-sample is one ordered pair at one observation. Counts are neither distinct failures nor outage times. |
 | Does load damping stabilize the tested flow? | [Laboratory guide](prpd-lab.md) records 10 changes with damping and zero with load disabled in 600 seconds. | Oscillation remains possible. |
+| Does a clean balanced table imply loop freedom for other classes? | [Matched failure study](prp-class-repair.md) found 22 latency-class looping pair-samples in a case with zero in the other classes. | Snapshot exposure on eight simulated routers. No packet-loss inference. |
 | What scale was exercised? | [50 Linux namespaces](../results/prpd-netns-scale.txt) on one host and [100 simulated routers](../results/prpd-sim-scale.txt). | No evidence of a physical 100-router deployment. |
 | How does the sender handle bursts? | Initial synchronization limits unacknowledged origins. Packet version 3 paces segments per interface. | No receiver-advertised window or adaptive congestion control. |
 
@@ -42,6 +43,8 @@ The [LSP benchmark](../benchmarks/prpd_lsp_cost.py) uses one link, one authorize
 These are median process CPU times on one Linux x86-64 host. The last column includes verification. [Raw results](../results/prpd-lsp-cost.txt) include the 95th percentile and software versions. Prefix authorization dominated the large-message check. Repeat with representative directory sizes before estimating router capacity.
 
 ## Review priorities
+
+Use the [matched comparison plan](prp-comparison-plan.md) to separate the effects of the algorithm, measurement source, repair and protocol implementation.
 
 1. **Section 1, application.** Can a conventional IGP and an ingress steering policy address the indivisible-flow problem under the same information and timing constraints? Identify a concrete operational requirement if they cannot.
 2. **Section 2, alternatives.** Specify an existing implementation and configuration for a matched trial. Separate the benefits of a policy from the effects of its transport, failure detector and forwarding hardware.

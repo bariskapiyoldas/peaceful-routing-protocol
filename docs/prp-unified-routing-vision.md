@@ -1,13 +1,10 @@
-# PRP unified routing vision
+# Historical unified routing proposal
 
-**Publication update (31 December 2026):** [PRP -03](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/) was posted as an individual Internet-Draft. Submission validation completed.
+The original proposal explored using one control plane for internal routes, overlays and external policy. The [current architectural assessment](prp-architecture-response.md) finds no demonstrated requirement for that combination. The [implementation](../prpd/) supports controlled IPv4 routing experiments. It offers no general guarantee of capacity feasibility or stable adaptive routing.
 
+## Original design objectives
 
-Status: architectural direction and research requirements; not a claim of a working production routing protocol.
-
-## Mission
-
-Peaceful Routing Protocol (PRP) is intended to combine useful properties of OSPF, IS-IS and BGP while computing policy-compliant, capacity-feasible, stable best paths using multiple network metrics. PRP is **not merely a BGP replacement** or a two-router coordination mechanism. It targets intra-domain underlay, overlay/tenant traffic and inter-domain reachability, with appropriate separation of trust and scalability domains.
+The sections below preserve earlier research requirements and milestone records. They describe candidate capabilities. Use the [documentation index](README.md) for the current status and [separate recovery studies](teas-02-review.md) for admission accounting.
 
 ## Sources of design inspiration (not protocol compatibility claims)
 

@@ -1,5 +1,7 @@
 # PRP -02 — External technical review packet
 
+> This packet concerns revision 02 and capacity coordination. Consult the [current response](prp-architecture-response.md) for the architectural questions about revision 08.
+
 **Status:** [draft-kapiyoldas-prp-02](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/) was posted on 30 December 2026 as an individual Internet-Draft.
 
 ## Review objective

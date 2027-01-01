@@ -1,5 +1,7 @@
 # Experimental recovery record, version 1
 
+> These recovery records belong to a separate capacity experiment. The [routing daemon](prpd-lab.md) does not use them as its routing packet format.
+
 The [RFCXML candidate](../draft/draft-kapiyoldas-prp-03.xml) defines the byte format for the bounded recovery profile. [Python reference](../src/prp_recovery_wire.py) · [Independent JavaScript codec](../verification/prp_recovery_codec.mjs) · [Tests](../tests/test_prp_recovery_wire.py).
 
 Run these commands from the repository root:

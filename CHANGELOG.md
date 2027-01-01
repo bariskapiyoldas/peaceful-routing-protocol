@@ -4,6 +4,12 @@ See [Datatracker](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/) for th
 
 The original laboratory working name was UTSR. The repository uses Peaceful Routing Protocol (PRP) throughout. Earlier results refer to the same experiments. The topology has 21 directed links, correcting the count of 18 in early notes.
 
+## Architectural review and laboratory diagnostics · 1 January 2027
+
+- Recorded the [architectural response](docs/prp-architecture-response.md) and [two-path controls](docs/prp-architecture.md). The case for a new routing architecture remains open.
+- Added a read-only forwarding diagnostic and [paired repair tests](docs/prp-class-repair.md) for all three traffic classes.
+- Separated earlier proposals and capacity experiments in the [documentation index](docs/README.md). PRP-08 remains unchanged.
+
 ## draft-08 (published individual Internet-Draft), 2026-12-31
 
 - Licensed the code under Apache License 2.0.

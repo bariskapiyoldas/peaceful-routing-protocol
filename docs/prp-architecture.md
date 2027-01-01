@@ -36,6 +36,10 @@ These are exploratory criteria, formulated alongside the first study. Use fresh 
 
 **Publication decision.** Resolve the problem statement and comparison with reviewers before expanding the implementation. Document negative results and remaining limitations. A future revision is optional even after these checks. Reconsider it only after external review, a reproducible contribution and an explicit scope decision. The independent implementation and real-topology objectives of Section 18 remain unmet.
 
+### Progress on class interaction and repair
+
+The [paired failure study](prp-class-repair.md) completes the all-branch exposure check for the simulator. It rejects the use of balanced-class reachability as a proxy for all classes. The end-to-end delay and single-table comparisons remain open. The [existing-protocol comparison plan](prp-comparison-plan.md) fixes the controls before collecting new results.
+
 ## Pilot study
 
 The [benchmark](../benchmarks/prp_architecture.py) runs a four-router diamond with two 1 Gbit/s paths. Path A has two 1 ms links and B two 1.3 ms links. Each 600-second trace uses a single balanced-class flow of 400, 600 or 800 Mbit/s. Background demand is zero, 500 Mbit/s on A or B, or 500 Mbit/s switching paths once at 300 seconds or every 10 seconds starting on A. The background is pinned independently of the test flow.

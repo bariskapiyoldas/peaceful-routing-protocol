@@ -1,5 +1,7 @@
 # PRP Fast Recovery: event-driven design and measurement boundaries
 
+> This reservation experiment assumes an allocated backup. The [routing repair study](prp-class-repair.md) instead checks unreserved forwarding choices.
+
 The **fast path** uses an already reserved and (externally) preinstalled
 edge-disjoint backup. A local failure signal triggers an O(1) cached decision,
 without waiting for LSDB flooding, global convergence or a new path search.

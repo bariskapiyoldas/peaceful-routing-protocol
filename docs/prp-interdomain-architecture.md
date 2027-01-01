@@ -1,12 +1,12 @@
-# PRP inter-domain routing component (working design)
+# Inter-domain routing component and its boundaries
 
-**Parent vision:** [Unified PRP routing](prp-unified-routing-vision.md). This document specifies one inter-domain component, not the full protocol. PRP also targets OSPF/IS-IS-like intra-domain topology dissemination and a [multi-metric path engine](prp-metric-profiles.md).
-
-Status: **research design, not implemented Internet-scale routing, not an IETF standard**. This document proposes a direction for PRP after the published `draft-kapiyoldas-prp-00`. That published revision remains immutable.
+[PRP-08 Section 11](https://datatracker.ietf.org/doc/html/draft-kapiyoldas-prp-08#section-11) specifies the current experimental behaviour. The earlier design below records policy ideas from the first multi-domain model. The implementation does not establish BGP sessions or provide a migration mechanism.
 
 ## Objective and boundaries
 
-PRP aims to become a stand-alone inter-domain routing control plane capable of exchanging IP-prefix reachability across autonomous systems without requiring BGP for the PRP-to-PRP portion. The first milestone is a small, explicitly configured, multi-AS lab; Internet-scale deployment and BGP replacement are not claimed.
+The test question is whether a common implementation improves exit selection under concurrent failure and withdrawal. Keep authority, trust, route disclosure and commercial policy separate. The [comparison plan](prp-comparison-plan.md) treats forbidden exports as a failure regardless of convergence time. Until a measured advantage survives that comparison, the preferred operational design keeps the IGP and BGP separate.
+
+## Earlier model
 
 The initial PRP-00 snapshot-wide capacity coordinator is **not** the global routing mechanism. Global consensus over all prefixes, demand measurements, and ASes would not scale or survive normal partitions. PRP inter-domain reachability uses **local, asynchronous path-vector updates**. Optional capacity-aware coordination remains scoped to a single administrative domain or small consented group, and cannot veto basic reachability or withdrawals.
 

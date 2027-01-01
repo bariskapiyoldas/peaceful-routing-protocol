@@ -1,5 +1,7 @@
 # Exact multi-metric selection with a bounded work budget
 
+> The search procedure below is an alternative research model. The [current routing implementation](../prpd/spf.py) uses shortest paths and loop-free alternates.
+
 The [reference selector](../src/prp_exact_selection.py) implements the same
 local objective and feasibility tests as [Profile 0](prp-metric-profiles.md).
 It replaces exhaustive candidate enumeration in the bounded topology-freshness

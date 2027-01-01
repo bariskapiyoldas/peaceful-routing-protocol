@@ -1,10 +1,10 @@
-# PRP unified routing development roadmap
+# Inter-domain routing decisions
 
-**Scope correction:** PRP aims at unified intra-domain, overlay and inter-domain multi-metric routing, drawing from OSPF, IS-IS and BGP. The inter-domain model below is one early component, not the full protocol. See [unified vision](prp-unified-routing-vision.md).
+The [current plan](prp-comparison-plan.md) prioritises existing protocols. No benefit from combining IGP and EGP has yet been measured. The inter-domain component remains available for isolated tests. Further expansion depends on a use case that requires it.
 
-Additional acceptance gates: topology discovery, metric semantics (bandwidth, delay, loss, MTU, utilization, stability), per-traffic-class policy, coordinated safe transitions, overlay/underlay capacity accounting, and comparative evaluation.
+## Earlier milestones
 
-This roadmap supersedes the **product direction**, not the historical content, of PRP-00. The published Internet-Draft remains an accurate record of the earlier single-domain experiment.
+The following table records the original M1–M5 plan for the prototype preceding the current routing daemon. Status entries refer to that prototype. See the [current evaluation matrix](../draft/protocol-readiness-matrix.md) for the implementation and remaining gaps.
 
 | Gate | Deliverable | Acceptance | Status |
 | --- | --- | --- | --- |

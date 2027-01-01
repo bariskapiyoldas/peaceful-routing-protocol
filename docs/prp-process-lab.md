@@ -1,5 +1,7 @@
 # PRP independent-process UDP fast-recovery milestone
 
+> Independent operating-system processes here run project code. They do not satisfy the requirement for independently developed PRP implementations. See the [publication review](prp-rfc-review.md).
+
 `benchmarks/prp_process_lab.py` creates **three independent OS processes**:
 a UDP sender, a primary UDP receiver and a prebound backup UDP receiver.
 A parent controller injects a synthetic failure, then signals the sender
