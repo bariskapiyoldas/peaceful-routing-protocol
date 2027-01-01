@@ -3,6 +3,7 @@ import json
 import multiprocessing as mp
 import socket
 import sqlite3
+import time
 from contextlib import closing
 from itertools import permutations
 from pathlib import Path
@@ -146,11 +147,27 @@ class Lab:
 
 def exchange(sock, address, sequence, command, lose_reply=False):
     sock.sendto(json.dumps([sequence, command]).encode(), address)
-    data, source = sock.recvfrom(2048)
-    request_id, report = json.loads(data)
-    if source != address or request_id != sequence:
-        raise RuntimeError("unmatched reply")
-    return None if lose_reply else report
+    # The lab uses one outstanding request per socket and increasing integer IDs.
+    # A previous round can finish after its caller has timed out.
+    timeout = sock.gettimeout()
+    deadline = time.monotonic() + timeout if timeout else None
+    try:
+        while True:
+            if deadline is not None:
+                left = deadline - time.monotonic()
+                if left <= 0:
+                    raise TimeoutError("no matching reply")
+                sock.settimeout(left)
+            data, source = sock.recvfrom(2048)
+            request_id, report = json.loads(data)
+            if type(request_id) is int and type(sequence) is int and request_id < sequence:
+                continue
+            if (source != address or type(request_id) is not type(sequence)
+                    or request_id != sequence):
+                raise RuntimeError("unmatched reply")
+            return None if lose_reply else report
+    finally:
+        sock.settimeout(timeout)
 
 
 def run_writer(sock, address, command, output):

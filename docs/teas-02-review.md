@@ -38,6 +38,25 @@ For example, West promises and its report arrives. East accepts the old command 
 
 The [tests](../tests/test_teas_delay.py) compare each decision with the order of the events. In this workload the successor can admit only after receiving both reports and only if East fenced the old command before it arrived. Losing either report prevents all admissions at the single decision point. The model has no retry, timeout or second decision. These counts describe a safety and availability trade-off within this model. They do not estimate loss probabilities or recovery times. The six-event experiment runs in memory, separately from the four-event UDP experiment.
 
+## Can the successor admit after a report goes missing?
+
+The [bounded retry experiment](../verification/teas_retry.py) extends the six-event model. The successor considers one demand for up to three rounds. After a timeout or missing reply, it discards the partial set and asks both ingresses again. It never combines a West report from one round with an East report from another. A conflicting report stops the attempt for reconciliation. A complete set showing insufficient capacity ends the attempt with a deferral.
+
+The first round follows the event order above. Later rounds begin after all six events, including any late installation. A repeat promise returns the stored state for the same writer and generation. Each round has four delivery patterns, covering neither, either or both reports lost. The 180 orders and 64 patterns per order give 11,520 combinations.
+
+| First decision to admit | Combinations | Overcommit |
+| --- | ---: | ---: |
+| Round 1 | 416 | 0 |
+| Round 2 | 1,816 | 0 |
+| Round 3 | 1,362 | 0 |
+| Still deferred | 7,926 | 0 |
+
+The 416 first-round admissions are the 26 original admissions repeated across 16 possible continuations. Retries allowed 3,178 additional admissions. Of the 7,926 deferrals, 3,840 had a prior installation and 4,086 lacked a complete timely report set despite sufficient capacity. The enumeration includes unused continuations after a terminal decision. Counts describe event combinations and cannot predict operational success rates.
+
+The [loopback tests](../tests/test_teas_retry.py) isolate East from the successor for one round. After connectivity returns, the successor admits on the second round if East accepted no old installation. If the predecessor installed during isolation, the successor defers. A separate experiment restarts East after losing its reply. The persisted state leads to the same two outcomes. Late replies with older request identifiers are discarded within the original socket deadline.
+
+These results assume fixed membership, one decision, one outstanding request per socket, and a stable writer throughout the decision. A visible change of writer requires reconciliation. A change after the last report still requires fencing at commit time. The experiment makes no reservation on a live router and specifies no production retry timer or protocol extension.
+
 ## Faults outside the enumeration
 
 - **Selective loss.** East discards successor datagrams while continuing to handle the prior writer. The successor times out and defers. When communication resumes, East reports the accepted command and rejects later commands from the predecessor.
@@ -71,6 +90,7 @@ Run from the repository root with Python 3.12 on Linux. These experiments use th
 python3 -m unittest discover -s tests -p 'test_teas*.py' -v
 python3 -m verification.teas_cut
 python3 -m verification.teas_delay
+python3 -m verification.teas_retry
 python3 -m verification.teas_queue
 python3 draft/check_examples.py
 ```
