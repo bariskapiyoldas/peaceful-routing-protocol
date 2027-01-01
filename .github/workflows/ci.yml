@@ -110,6 +110,7 @@ jobs:
             xml2rfc --text --no-network --out /tmp/prp/$d.txt draft/draft-kapiyoldas-$d.xml
             idnits --mode submission --fail-on errors --no-progress --no-color -o simple draft/draft-kapiyoldas-$d.xml 2>&1 | tee /tmp/prp/$d-idnits.log
           done
+          diff -u draft/draft-kapiyoldas-prp-09.txt /tmp/prp/prp-09.txt || echo "::warning::Review PRP-09 rendering differences"
           sha256sum draft/draft-kapiyoldas-prp-09.xml | tee /tmp/prp/prp-09.sha256
       - name: Archive PRP rendering and lint results
         if: always()

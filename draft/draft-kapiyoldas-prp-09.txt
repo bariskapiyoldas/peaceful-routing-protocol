@@ -236,23 +236,23 @@ Internet-Draft          Peaceful Routing Protocol           January 2027
    | route changes than a  |                     | 3, more in 7, and  |
    | simple reactive rule. |                     | the same in 2.     |
    +-----------------------+---------------------+--------------------+
-   | H2: Such a gain needs | A selector outside  | Rejected for the   |
-   | information           | the routing         | cases tried: the   |
-   | distributed by PRP.   | protocol makes the  | same decisions at  |
-   |                       | same decisions from | all 1440 sampled   |
-   |                       | the same paths and  | points.            |
+   | H2: Reproducing PRP   | A selector outside  | Rejected for the   |
+   | path decisions        | the routing         | cases tried.  All  |
+   | requires a PRP        | protocol makes the  | 1440 sampled       |
+   | router.               | same decisions from | decisions matched. |
+   |                       | the same paths and  |                    |
    |                       | measurements.       |                    |
    +-----------------------+---------------------+--------------------+
-   | H3: The local         | An existing method  | Rejected.  Ordered |
-   | measures of PRP limit | gives fewer loops   | forwarding updates |
-   | transient loops as    | on the same         | in the manner of   |
-   | well as existing      | topologies and      | [RFC6976] gave     |
-   | ordering methods.     | failures.           | none.              |
+   | H3: Local delay       | Ordering yields     | Rejected.  The     |
+   | limits loops as well  | fewer loop samples  | [RFC6976] model    |
+   | as ordered updates.   | on the same         | gave zero versus   |
+   |                       | topologies and      | 994 with delay.    |
+   |                       | failures.           |                    |
    +-----------------------+---------------------+--------------------+
-   | H4: Combining routing | Separate protocols  | Not tested.        |
-   | within and between    | with the same       |                    |
-   | domains gives an      | policy do as well.  |                    |
-   | operational benefit.  |                     |                    |
+   | H4: Integration       | Separate protocols  | Not tested.        |
+   | shortens recovery     | recover as fast     |                    |
+   | after exit loss.      | with the same       |                    |
+   |                       | policy.             |                    |
    +-----------------------+---------------------+--------------------+
 
                                  Table 1
@@ -874,17 +874,17 @@ Internet-Draft          Peaceful Routing Protocol           January 2027
    forwarding programming time, a 300 ms delay halved the sampled
    looping pairs and did not change the sampled unreachable pairs.
 
-   The same simulation was repeated with forwarding updates ordered by
-   distance from the failed link, following the ordering rule of
-   [RFC6976] without its signaling.  No looping pairs were sampled.
-   When the link kept forwarding until every router had updated, as in
-   planned maintenance, no unreachable pairs were sampled either,
-   compared with 21 without ordering.  When the link stopped at once,
-   ordering increased the unreachable samples about fivefold, because
-   the alternates did not protect every destination; ordering presumes a
-   repair that does.  PRP does not implement ordering.  An operator who
-   needs loop-free planned changes is better served by an ordering
-   method than by the local delay.
+   The model of [RFC6976] used a global view to rank routers and omitted
+   signaling.  Each trial sampled one next hop per router for each
+   source and destination in the balanced class every 5 ms.  Ordered
+   updates yielded zero sampled loops.  During maintenance the link
+   continued forwarding and unreachable samples fell from 21 to zero.
+   On sudden failure, unreachable samples rose from 2120 to 10098
+   because some destinations lacked a repair.  The model provides no
+   guarantee for other equal-cost branches or traffic classes.  PRP does
+   not implement ordered updates.
+
+
 
 
 
