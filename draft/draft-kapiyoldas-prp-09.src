@@ -218,7 +218,7 @@ cost = min(2^31, base * (1 + P[load]))     P = {0, 0, 2, 8}
 <section><name>Implementation Status</name>
 <t>Note to the RFC Editor: remove this section before publication. See <xref target="RFC7942"/>.</t>
 <t>The <eref target="https://github.com/bariskapiyoldas/peaceful-routing-protocol">PRP reference implementation</eref> includes a Python routing daemon for Linux and a simulator. No independent implementation has been reported.</t>
-<t>The following measurements used a single two-core host. Linux network namespaces represented individual routers.</t>
+<t>The following measurements used a single two-core host. Linux network namespaces represented individual routers. The four-router results were obtained with the implementation of revision 07 and have not been repeated; the 50-router results were obtained with that of revision 08.</t>
 <ul>
 <li>In a four-router topology with a 150 ms dead interval, the median longest interval of packet loss over eight trials per failure was 5 ms after loss of carrier and 116 ms after silent packet loss. In an earlier run on the same setup, FRR OSPF with BFD (50 ms interval, multiplier 3) yielded 20 ms and 142 ms, respectively.</li>
 <li>In three runs of a 50-router topology with a 1 second dead interval, all routes were correct 3.4 to 3.8 seconds after startup. With five link failures in each run, the time to restore correct routes ranged from 0.6 to 4.5 seconds. The routers used about 1.5 of the two cores while idle, so these times largely reflect processing limits of the host.</li>

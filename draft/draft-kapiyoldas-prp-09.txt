@@ -98,11 +98,11 @@ Table of Contents
    19. Deployment and Coexistence  . . . . . . . . . . . . . . . . .  20
    20. Implementation Status . . . . . . . . . . . . . . . . . . . .  20
    21. Experimental Objectives and Evaluation Criteria . . . . . . .  21
-   22. Changes from -08  . . . . . . . . . . . . . . . . . . . . . .  21
+   22. Changes from -08  . . . . . . . . . . . . . . . . . . . . . .  22
    23. References  . . . . . . . . . . . . . . . . . . . . . . . . .  22
      23.1.  Normative References . . . . . . . . . . . . . . . . . .  22
      23.2.  Informative References . . . . . . . . . . . . . . . . .  22
-   Acknowledgments . . . . . . . . . . . . . . . . . . . . . . . . .  24
+   Acknowledgments . . . . . . . . . . . . . . . . . . . . . . . . .  25
    Author's Address  . . . . . . . . . . . . . . . . . . . . . . . .  25
 
 
@@ -1107,13 +1107,13 @@ Internet-Draft          Peaceful Routing Protocol           January 2027
    and a simulator.  No independent implementation has been reported.
 
    The following measurements used a single two-core host.  Linux
-   network namespaces represented individual routers.
+   network namespaces represented individual routers.  The four-router
+   results were obtained with the implementation of revision 07 and have
+   not been repeated; the 50-router results were obtained with that of
+   revision 08.
 
-   *  In a four-router topology with a 150 ms dead interval, the median
-      longest interval of packet loss over eight trials per failure was
-      5 ms after loss of carrier and 116 ms after silent packet loss.
-      In an earlier run on the same setup, FRR OSPF with BFD (50 ms
-      interval, multiplier 3) yielded 20 ms and 142 ms, respectively.
+
+
 
 
 
@@ -1121,6 +1121,12 @@ Kapiyoldas                 Expires 5 July 2027                 [Page 20]
 
 Internet-Draft          Peaceful Routing Protocol           January 2027
 
+
+   *  In a four-router topology with a 150 ms dead interval, the median
+      longest interval of packet loss over eight trials per failure was
+      5 ms after loss of carrier and 116 ms after silent packet loss.
+      In an earlier run on the same setup, FRR OSPF with BFD (50 ms
+      interval, multiplier 3) yielded 20 ms and 142 ms, respectively.
 
    *  In three runs of a 50-router topology with a 1 second dead
       interval, all routes were correct 3.4 to 3.8 seconds after
@@ -1164,12 +1170,6 @@ Internet-Draft          Peaceful Routing Protocol           January 2027
    advertised flow control, and Internet-scale inter-domain routing
    remain outside its scope.
 
-22.  Changes from -08
-
-   Note to the RFC Editor: remove this section before publication.
-
-
-
 
 
 
@@ -1177,6 +1177,10 @@ Kapiyoldas                 Expires 5 July 2027                 [Page 21]
 
 Internet-Draft          Peaceful Routing Protocol           January 2027
 
+
+22.  Changes from -08
+
+   Note to the RFC Editor: remove this section before publication.
 
    Following review of the architectural justification, this revision
    adds a problem statement with scope, testable hypotheses with their
@@ -1222,10 +1226,6 @@ Internet-Draft          Peaceful Routing Protocol           January 2027
               Field) in the IPv4 and IPv6 Headers", RFC 2474, December
               1998, <https://www.rfc-editor.org/info/rfc2474>.
 
-   [RFC5715]  Shand, M. and S. Bryant, "A Framework for Loop-Free
-              Convergence", RFC 5715, January 2010,
-              <https://www.rfc-editor.org/info/rfc5715>.
-
 
 
 
@@ -1233,6 +1233,10 @@ Kapiyoldas                 Expires 5 July 2027                 [Page 22]
 
 Internet-Draft          Peaceful Routing Protocol           January 2027
 
+
+   [RFC5715]  Shand, M. and S. Bryant, "A Framework for Loop-Free
+              Convergence", RFC 5715, January 2010,
+              <https://www.rfc-editor.org/info/rfc5715>.
 
    [RFC8333]  Litkowski, S., Decraene, B., Filsfils, C., and P.
               Francois, "Micro-loop Prevention by Introducing a Local
@@ -1279,16 +1283,16 @@ Internet-Draft          Peaceful Routing Protocol           January 2027
    [RFC2328]  Moy, J., "OSPF Version 2", RFC 2328, April 1998,
               <https://www.rfc-editor.org/info/rfc2328>.
 
-   [RFC3552]  Rescorla, E. and B. Korver, "Guidelines for Writing RFC
-              Text on Security Considerations", RFC 3552, July 2003,
-              <https://www.rfc-editor.org/info/rfc3552>.
-
 
 
 Kapiyoldas                 Expires 5 July 2027                 [Page 23]
 
 Internet-Draft          Peaceful Routing Protocol           January 2027
 
+
+   [RFC3552]  Rescorla, E. and B. Korver, "Guidelines for Writing RFC
+              Text on Security Considerations", RFC 3552, July 2003,
+              <https://www.rfc-editor.org/info/rfc3552>.
 
    [RFC4271]  Rekhter, Y., Li, T., and S. Hares, "A Border Gateway
               Protocol 4 (BGP-4)", RFC 4271, January 2006,
@@ -1328,14 +1332,10 @@ Internet-Draft          Peaceful Routing Protocol           January 2027
               "Walking the Tightrope: Responsive Yet Stable Traffic
               Engineering", ACM SIGCOMM 2005, August 2005.
 
-Acknowledgments
 
-   Baris Kapiyoldas is the designer of the Peaceful Routing Protocol,
-   the owner of the PRP project, and the author of this specification.
-   Claude (Anthropic) assisted with the text and reference
-   implementation.  ChatGPT (OpenAI) assisted with editing,
-   implementation, and testing.  The author is responsible for the
-   content.
+
+
+
 
 
 
@@ -1346,20 +1346,20 @@ Kapiyoldas                 Expires 5 July 2027                 [Page 24]
 Internet-Draft          Peaceful Routing Protocol           January 2027
 
 
+Acknowledgments
+
+   Baris Kapiyoldas is the designer of the Peaceful Routing Protocol,
+   the owner of the PRP project, and the author of this specification.
+   Claude (Anthropic) assisted with the text and reference
+   implementation.  ChatGPT (OpenAI) assisted with editing,
+   implementation, and testing.  The author is responsible for the
+   content.
+
 Author's Address
 
    Baris Kapiyoldas
    Independent
    Email: kapiyoldas.baris@gmail.com
-
-
-
-
-
-
-
-
-
 
 
 
