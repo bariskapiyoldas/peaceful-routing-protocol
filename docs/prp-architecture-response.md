@@ -60,6 +60,8 @@ The existing results establish no new convergence mechanism. In the [recorded si
 
 The [all-branch experiment](prp-class-repair.md) tests whether a balanced-class check can miss a problem in another class. For seed 1, failure of 2–3, alternates enabled and 300 ms of local delay, the latency class produced 22 looping pair-samples while balanced and bulk produced none. Across the eight failures with alternates enabled, adding delay reduced latency-class loop observations from 149 to 61 but left its longest sampled streak at 55 ms. These findings support monitoring every class and reporting the worst case alongside totals.
 
+An [ordered update comparison](prp-ordered-fib.md) then applied the ordering rule of [RFC 6976](https://www.rfc-editor.org/rfc/rfc6976.html) to the same topologies. It left no sampled loops, and in planned maintenance no unreachable samples. Under sudden failure it lengthened unreachability where alternates gave no protection. PRP offers nothing better, and PRP-09 says so.
+
 All three forwarding tables were active. The remaining comparison needs a separate single-table control and actual packet measurements. This experiment cannot attribute any benefit to a new packet format.
 
 ## 7. Why combine routing within and between domains?
@@ -85,6 +87,8 @@ Wider deployment is outside the present scope. PRP-08 cannot establish native ad
 If a future study establishes a need, begin with offline replay and then shadow computations without forwarding changes. Restrict any forwarding trial to an isolated routing instance and explicit test prefixes. Keep the incumbent control plane available for rollback. Before crossing a boundary, define route provenance, import and export filters, loop prevention, ownership of each prefix and withdrawal behaviour. Test rollback under partition and restart. Do not enable unrestricted mutual redistribution. These are proposed prerequisites, not implemented capabilities.
 
 ## 10. What would justify further protocol work?
+
+The unsubmitted [PRP-09 source](../draft/draft-kapiyoldas-prp-09.txt) adds the requested problem statement and hypotheses with rejection rules, and states that no replacement architecture is proposed.
 
 **Decision as of this review.** The case for replacing existing protocols remains unproven. The next comparison uses the same traffic and failure schedules with an existing IGP. [Test design and rejection criteria](prp-comparison-plan.md).
 

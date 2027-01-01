@@ -11,7 +11,7 @@ The Peaceful Routing Protocol (PRP) is an experimental IPv4 routing protocol. Wi
 
 Two questions guide the experiments. How often does a route change when its cost depends on the traffic it carries? How often do transient loops occur when routers install new routes at different times?
 
-The [architectural review response](docs/prp-architecture-response.md) explains the application, the alternatives using existing protocols and the limits of the evidence. PRP-08 remains a fixed experimental baseline. No need to replace existing routing protocols has been established.
+The [architectural review response](docs/prp-architecture-response.md) explains the application, the alternatives using existing protocols and the limits of the evidence. PRP-08 is the version on Datatracker; an unsubmitted [PRP-09 draft](draft/draft-kapiyoldas-prp-09.txt) adds the problem statement and hypotheses requested in review. PRP is an experimental vehicle, and no need to replace existing routing protocols has been established. In a [simulator comparison](docs/prp-ordered-fib.md), the ordered updates of RFC 6976 removed the sampled loops that PRP's local delay only reduced.
 
 The [documentation index](docs/README.md) separates the routing implementation from earlier design proposals and capacity experiments. The [review response](docs/prp-architecture-response.md) maps the open questions to tests and publication decisions.
 

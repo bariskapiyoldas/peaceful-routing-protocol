@@ -10,7 +10,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("--revision", choices=("07", "08"), default="08")
+parser.add_argument("--revision", choices=("07", "08", "09"), default="08")
 revision = parser.parse_args().revision
 stem = "draft-kapiyoldas-prp-" + revision
 
@@ -42,7 +42,8 @@ normative = [
 informative = [
     rfc(2154, "OSPF with Digital Signatures", [("S.", "Murphy"), ("M.", "Badger"), ("B.", "Wellington")], "June", 1997),
     rfc(2474, "Definition of the Differentiated Services Field (DS Field) in the IPv4 and IPv6 Headers", [("K.", "Nichols"), ("S.", "Blake"), ("F.", "Baker"), ("D.", "Black")], "December", 1998),
-    *([rfc(5715, "A Framework for Loop-Free Convergence", [("M.", "Shand"), ("S.", "Bryant")], "January", 2010), rfc(8333, "Micro-loop Prevention by Introducing a Local Convergence Delay", [("S.", "Litkowski"), ("B.", "Decraene"), ("C.", "Filsfils"), ("P.", "Francois")], "March", 2018)] if revision == "08" else []),
+    *([rfc(5715, "A Framework for Loop-Free Convergence", [("M.", "Shand"), ("S.", "Bryant")], "January", 2010), rfc(8333, "Micro-loop Prevention by Introducing a Local Convergence Delay", [("S.", "Litkowski"), ("B.", "Decraene"), ("C.", "Filsfils"), ("P.", "Francois")], "March", 2018)] if revision != "07" else []),
+    *([rfc(4655, "A Path Computation Element (PCE)-Based Architecture", [("A.", "Farrel"), ("J.-P.", "Vasseur"), ("J.", "Ash")], "August", 2006), rfc(6976, "Framework for Loop-Free Convergence Using the Ordered Forwarding Information Base (oFIB) Approach", [("M.", "Shand"), ("S.", "Bryant"), ("S.", "Previdi"), ("C.", "Filsfils"), ("P.", "Francois"), ("O.", "Bonaventure")], "July", 2013)] if revision == "09" else []),
     rfc(5880, "Bidirectional Forwarding Detection (BFD)", [("D.", "Katz"), ("D.", "Ward")], "June", 2010),
     rfc(7471, "OSPF Traffic Engineering (TE) Metric Extensions", [("S.", "Giacalone"), ("D.", "Ward"), ("J.", "Drake"), ("A.", "Atlas"), ("S.", "Previdi")], "March", 2015),
     rfc(8570, "IS-IS Traffic Engineering (TE) Metric Extensions", [("L.", "Ginsberg"), ("S.", "Previdi"), ("S.", "Giacalone"), ("D.", "Ward"), ("J.", "Drake"), ("Q.", "Wu")], "March", 2019),

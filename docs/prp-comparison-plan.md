@@ -27,6 +27,8 @@ Use the same topology, cut and repair schedule for all candidates. First inject 
 
 Vary alternates and local convergence delay separately. Keep installation traces paired. Record per-class delivered delay, time without a viable next hop, any branch that loops, longest consecutive loop interval, drops, control traffic and CPU. Report packet observations separately from snapshot exposure. The [eight-router experiment](prp-class-repair.md) supplies a counterexample to replay, not the result of this comparison.
 
+A simulator study of [ordered forwarding updates](prp-ordered-fib.md) adds RFC 6976 ordering as a control. Any proposed loop-prevention change has to improve on it for the same topologies and failures.
+
 ## C. Internal and external policy
 
 The [PRP simulation](prp-boundary.md) covers adjacency failures and unrelated prefix changes. Preserve its 75 ms case as a paired control. The targeted live-session withdrawal at 75 ms also reproduced a loop. The [scheduling study](prp-spf-timing.md) covers twelve offsets and two link delays. Include the [relay and parallel paths](prp-spf-stress.md) where the standby rule failed to reduce loop exposure. Match transmitted update rates as well as local input changes. Compare both failure modes against a separate stack with normal and prioritized exit processing. Record the FIB installation order at routers 2 and 3.

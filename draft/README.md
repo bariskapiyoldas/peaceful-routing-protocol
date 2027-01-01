@@ -7,6 +7,7 @@
 | [draft-kapiyoldas-prp-06.xml](draft-kapiyoldas-prp-06.xml) | The PRP routing protocol | Published individual Internet-Draft (historical revision) |
 | [draft-kapiyoldas-prp-07.xml](draft-kapiyoldas-prp-07.xml) | Routing protocol with optional segmentation | Published individual Internet-Draft (historical revision) |
 | [draft-kapiyoldas-prp-08.xml](draft-kapiyoldas-prp-08.xml) | Synchronization, segment pacing, reordering and local convergence delay | Published individual Internet-Draft · [Datatracker](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/08/) |
+| [draft-kapiyoldas-prp-09.xml](draft-kapiyoldas-prp-09.xml) · [Text](draft-kapiyoldas-prp-09.txt) | Problem statement, hypotheses and comparison with ordered updates, after architectural review | Not submitted |
 | [draft-kapiyoldas-prp-capacity-00.xml](draft-kapiyoldas-prp-capacity-00.xml) | Capacity-safe path transition (optional) | Not submitted |
 | [Recovery capacity -01](https://datatracker.ietf.org/doc/draft-kapiyoldas-teas-recovery-capacity/01/) | Capacity reuse after coordinator change | Published individual Internet-Draft. The repository's earlier -01 working copy differs from the archive. |
 | [Recovery capacity -02](draft-kapiyoldas-teas-recovery-capacity-02.xml) · [Text](draft-kapiyoldas-teas-recovery-capacity-02.txt) | Byte counts, telemetry and admission controls E10–E15 | Published individual Internet-Draft · [Datatracker](https://datatracker.ietf.org/doc/draft-kapiyoldas-teas-recovery-capacity/02/) |
