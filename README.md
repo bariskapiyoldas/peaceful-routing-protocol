@@ -3,7 +3,7 @@
 **[Barış Kapıyoldaş](https://github.com/bariskapiyoldas)** · Protocol Designer and Project Owner  
 Independent Researcher, Türkiye · [ORCID 0009-0007-5217-6138](https://orcid.org/0009-0007-5217-6138)
 
-[Internet-Draft](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/) · [Reference implementation](prpd/) · [Laboratory guide](docs/prpd-lab.md) · [Test suite](tests/) · [RFC review notes](docs/prp-rfc-review.md)
+**Internet Engineering Task Force** (IETF) · [Datatracker](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/) · [Reference implementation](prpd/) · [Laboratory guide](docs/prpd-lab.md) · [Test suite](tests/) · [RFC review notes](docs/prp-rfc-review.md)
 
 ## Abstract
 
