@@ -76,13 +76,13 @@ def withdraw(network):
     origin._export(network.now)
 
 
-def run(case, boot=1, burst=False, trace=None, live=False):
+def run(case, boot=1, burst=False, trace=None, live=False, setup=None, delay_us=1000):
     network = Monitor(seed=1)
     for rid in range(1, 8):
         network.router(rid, domain=1 if rid <= 3 else rid)
     network.link(1, 2)
     network.link(1, 3)
-    network.link(2, 3)
+    network.link(2, 3, delay_us=delay_us)
     network.link(2, 4, relation="peer")
     network.link(3, 5, relation="provider")
     network.link(5, 4, relation="customer")
@@ -96,6 +96,8 @@ def run(case, boot=1, burst=False, trace=None, live=False):
     if not all(network.counts[p] for _, p in BORDERS):
         raise AssertionError("missing initial export")
     network.counts.clear()
+    if setup is not None:
+        setup(network)
     if live:
         peer = network.routers[2].interfaces["to4"]
         original_session = (peer.session, peer.peer_session)

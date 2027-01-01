@@ -21,7 +21,7 @@ After two seconds of warm-up, both endpoints detect the loss of link 1–2 at ti
 | 76–155 | 3 | 3 | 2 | 1 → 3 → 2 → 3 |
 | 156–999 | 3 | 3 | 5 | 1 → 3 → 5 → 4 |
 
-Without background updates router 3 switches to 5 at 76 ms. With updates, the two routers install their new next hops at different times. The test records this ordering. Isolating the contribution of SPF scheduling requires a separate intervention.
+Without background updates router 3 switches to 5 at 76 ms. With updates, the two routers install their new next hops at different times. The test records this ordering. A [follow-up experiment](prp-spf-timing.md) changes the schedule at each exit separately.
 
 ## Paired trials
 
@@ -63,4 +63,4 @@ The [experiment](../benchmarks/prp_boundary.py) uses packet version 3, 1 ms link
 
 Each millisecond from 0 through 999, after local events and before the next simulator step, the observer follows the first installed next hop from 1 to 4. Peer, provider, unreachable and loop counts sum to 1,000 per row. The final_from_ms field gives the first sample of the uninterrupted final path through the end of the window. Table counts and outbound ROUTES bytes exclude warm-up and repeat across class rows. Count them once per simulation. The [regression test](../tests/test_prp_boundary.py) preserves the observed failure for comparison with future repairs.
 
-These are virtual forwarding snapshots. They cannot establish packet loss, loop frequency in operational networks or a speed advantage. Physical adjacency loss here differs from receiving a withdrawal over a live session. Next controls include a wider live-withdrawal sweep, an identical separate-stack trial, packet probes, CPU and memory measurements and independent replication.
+These are virtual forwarding snapshots. They cannot establish packet loss, loop frequency in operational networks or a speed advantage. Physical adjacency loss here differs from receiving a withdrawal over a live session. Next controls include an identical separate-stack trial, packet probes, CPU and memory measurements and independent replication.
