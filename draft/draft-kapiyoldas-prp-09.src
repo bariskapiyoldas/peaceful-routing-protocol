@@ -3,7 +3,7 @@
 <front>
 <title abbrev="Peaceful Routing Protocol">The Peaceful Routing Protocol (PRP)</title>
 <seriesInfo name="Internet-Draft" value="draft-kapiyoldas-prp-09"/>
-<author fullname="Baris Kapiyoldas" initials="B." surname="Kapiyoldas"><organization>Independent</organization><address><email>kapiyoldas.baris@gmail.com</email></address></author>
+<author fullname="Barış Kapıyoldaş" asciiFullname="Baris Kapiyoldas" initials="B." surname="Kapıyoldaş" asciiSurname="Kapiyoldas"><organization>Independent</organization><address><email>kapiyoldas.baris@gmail.com</email></address></author>
 <date year="2027" month="January" day="1"/>
 <abstract><t>This document specifies the Peaceful Routing Protocol (PRP), an experimental multi-metric routing protocol for IPv4. PRP is a vehicle for laboratory study of load-sensitive route selection and of convergence behavior; it is not proposed as a replacement for existing routing protocols. PRP combines link-state routing within a domain with path-vector routing between domains. Routers use signed link-state advertisements to compute separate paths for three traffic classes based on delay, loss, bandwidth, and optional link utilization. They retain equal-cost next hops and precompute loop-free alternates for local repair. Border routers exchange prefix reachability and apply customer, peer, and provider policies. This document defines neighbor discovery, packet formats, authentication, route selection, and the segmentation of large messages in packet version 3.</t></abstract>
 </front>
@@ -15,7 +15,7 @@
 <t>PRP does not interoperate with OSPF, IS-IS, or BGP. It is intended for laboratory and contained experimental networks. The abbreviation PRP is also used for the Parallel Redundancy Protocol of IEC 62439-3, which is unrelated. </t>
 </section>
 <section anchor="problem"><name>Problem Statement and Scope</name>
-<t>Consider one administrative domain with two or more paths to a destination and a large flow that has to stay on one of them to avoid reordering. Moving the flow changes the load that is measured next, which can move it back. The experiment principally investigates adaptive routing: whether route selection that reacts to measured load carries less traffic above capacity than simpler policies without changing paths more often. Convergence is a secondary subject: how much transient looping and loss remains while routers with per-class routes converge. Protocol simplification, security, and a new routing architecture are not subjects of the experiment; the cost of signatures is measured as an overhead.</t>
+<t>Consider one administrative domain with two or more paths to a destination and a large flow that has to stay on one of them to avoid reordering. Moving the flow changes the load that is measured next, which can move it back. The experiment principally investigates adaptive routing: whether route selection that reacts to measured load carries less traffic above capacity than simpler policies without changing paths more often. Convergence is a secondary subject: how much transient looping and loss remains while routers with per-class routes converge. Protocol simplification, security, and a new routing architecture are not subjects of the experiment; the cost of signatures is an overhead to be measured.</t>
 <t>Neither question is new, and no deficiency of the Internet routing architecture that calls for its replacement has been identified. Three proposals need to be kept apart: a new algorithm or convergence mechanism, an experimental protocol used to investigate mechanisms, and a routing architecture for wider deployment. This document makes only the second. It claims no new routing algorithm, and no requirement has been identified that existing protocols together with a controller cannot reasonably meet.</t>
 <t>A separate protocol is used because it allows the metric feedback to be varied while message handling and route computation are held fixed, with forwarding decisions that can be observed and repeated. This is a convenience for experiments and not an argument for deployment.</t>
 <t>PRP carries routing within and between domains in one implementation. This allows an external withdrawal, the choice of exit and the internal forwarding change to be traced in one experiment. It does not merge the administrative authorities, trust anchors, policies or information disclosure of domains. No operational benefit of combining the two functions is claimed.</t>
@@ -232,7 +232,7 @@ cost = min(2^31, base * (1 + P[load]))     P = {0, 0, 2, 8}
 </section>
 <section><name>Changes from -08</name>
 <t>Note to the RFC Editor: remove this section before publication.</t>
-<t>Following review of the architectural justification, this revision adds a problem statement with scope, testable hypotheses with their results, and deployment considerations; states that no new algorithm or replacement architecture is proposed; adds the comparison with ordered forwarding updates; and removes the reference to the separate capacity document. A duplicated sentence in the segmentation rules is removed. Packet formats, procedures, and test vectors are unchanged.</t>
+<t>Following review of the architectural justification, this revision adds a problem statement with scope, testable hypotheses with their results, and deployment considerations; states that no new algorithm or replacement architecture is proposed; adds the comparison with ordered forwarding updates; states which implementation produced the measurements; and removes the reference to the separate capacity document. A duplicated sentence in the segmentation rules is removed. Packet formats, procedures, and test vectors are unchanged.</t>
 </section>
 </middle>
 <back>
@@ -248,7 +248,7 @@ cost = min(2^31, base * (1 + P[load]))     P = {0, 0, 2, 8}
 </references>
 </references>
 <section numbered="false"><name>Acknowledgments</name>
-<t>Baris Kapiyoldas is the designer of the Peaceful Routing Protocol, the owner of the PRP project, and the author of this specification. Claude (Anthropic) assisted with the text and reference implementation. ChatGPT (OpenAI) assisted with editing, implementation, and testing. The author is responsible for the content.</t>
+<t>Barış Kapıyoldaş is the designer of the Peaceful Routing Protocol, the owner of the PRP project, and the author of this specification. Claude (Anthropic) assisted with the text and reference implementation. ChatGPT (OpenAI) assisted with editing, implementation, and testing. The author is responsible for the content.</t>
 </section>
 </back>
 </rfc>

@@ -2,7 +2,7 @@
 
 
 
-Network Working Group                                      B. Kapiyoldas
+Network Working Group                                      B. Kapıyoldaş
 Internet-Draft                                               Independent
 Intended status: Experimental                             1 January 2027
 Expires: 5 July 2027
@@ -153,7 +153,7 @@ Internet-Draft          Peaceful Routing Protocol           January 2027
    subject: how much transient looping and loss remains while routers
    with per-class routes converge.  Protocol simplification, security,
    and a new routing architecture are not subjects of the experiment;
-   the cost of signatures is measured as an overhead.
+   the cost of signatures is an overhead to be measured.
 
 
 
@@ -1186,10 +1186,10 @@ Internet-Draft          Peaceful Routing Protocol           January 2027
    adds a problem statement with scope, testable hypotheses with their
    results, and deployment considerations; states that no new algorithm
    or replacement architecture is proposed; adds the comparison with
-   ordered forwarding updates; and removes the reference to the separate
-   capacity document.  A duplicated sentence in the segmentation rules
-   is removed.  Packet formats, procedures, and test vectors are
-   unchanged.
+   ordered forwarding updates; states which implementation produced the
+   measurements; and removes the reference to the separate capacity
+   document.  A duplicated sentence in the segmentation rules is
+   removed.  Packet formats, procedures, and test vectors are unchanged.
 
 23.  References
 
@@ -1348,7 +1348,7 @@ Internet-Draft          Peaceful Routing Protocol           January 2027
 
 Acknowledgments
 
-   Baris Kapiyoldas is the designer of the Peaceful Routing Protocol,
+   Barış Kapıyoldaş is the designer of the Peaceful Routing Protocol,
    the owner of the PRP project, and the author of this specification.
    Claude (Anthropic) assisted with the text and reference
    implementation.  ChatGPT (OpenAI) assisted with editing,
@@ -1357,7 +1357,7 @@ Acknowledgments
 
 Author's Address
 
-   Baris Kapiyoldas
+   Barış Kapıyoldaş
    Independent
    Email: kapiyoldas.baris@gmail.com
 
