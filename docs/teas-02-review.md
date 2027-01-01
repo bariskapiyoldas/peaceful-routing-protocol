@@ -23,6 +23,21 @@ These are counts of event orders, with no probability distribution. Overcommit m
 
 **Counterexample.** West promises first. The successor tries to admit before receiving East's report. East then accepts the old installation and finally promises the new generation. Treating silence as a zero claim permits both allocations. Waiting for East exposes the pending installation.
 
+## Delayed and missing reports
+
+A local promise can take effect before the successor learns about it. The [second model](../verification/teas_delay.py) separates each promise from its report delivery. Six events have 720 permutations. Requiring each delivery to follow its own promise leaves 180 orders. Each loss experiment suppresses the designated delivery at its original position. Several orders can therefore produce the same observations.
+
+| Suppressed reports | Admissions with both checks | Overcommit with both checks | Overcommit if silence counts as zero | Overcommit if pending work is ignored |
+| --- | ---: | ---: | ---: | ---: |
+| None | 26 | 0 | 45 | 10 |
+| West | 0 | 0 | 45 | 0 |
+| East | 0 | 0 | 60 | 0 |
+| Both | 0 | 0 | 60 | 0 |
+
+For example, West promises and its report arrives. East accepts the old command and then promises. Its report arrives after the decision. Both promises are already effective, but the successor cannot see the accepted work at East. Acting on West’s report alone would exceed the budget.
+
+The [tests](../tests/test_teas_delay.py) compare each decision with the order of the events. In this workload the successor can admit only after receiving both reports and only if East fenced the old command before it arrived. Losing either report prevents all admissions at the single decision point. The model has no retry, timeout or second decision. These counts describe a safety and availability trade-off within this model. They do not estimate loss probabilities or recovery times. The six-event experiment runs in memory, separately from the four-event UDP experiment.
+
 ## Faults outside the enumeration
 
 - **Selective loss.** East discards successor datagrams while continuing to handle the prior writer. The successor times out and defers. When communication resumes, East reports the accepted command and rejects later commands from the predecessor.
@@ -55,6 +70,7 @@ Run from the repository root with Python 3.12 on Linux. These experiments use th
 ```sh
 python3 -m unittest discover -s tests -p 'test_teas*.py' -v
 python3 -m verification.teas_cut
+python3 -m verification.teas_delay
 python3 -m verification.teas_queue
 python3 draft/check_examples.py
 ```
