@@ -1,0 +1,27 @@
+Changes to FRR 8.4.4 (GPL-2.0-or-later) used only to diagnose benchmarks/exit_lab.py.
+diff --git a/bgpd/bgp_route.c b/bgpd/bgp_route.c
+index a57a6b4..6f8224a 100644
+--- a/bgpd/bgp_route.c
++++ b/bgpd/bgp_route.c
+@@ -3399,7 +3399,8 @@ void bgp_process_queue_init(struct bgp *bgp)
+ 	bgp->process_queue->spec.workfunc = &bgp_process_wq;
+ 	bgp->process_queue->spec.del_item_data = &bgp_processq_del;
+ 	bgp->process_queue->spec.max_retries = 0;
+-	bgp->process_queue->spec.hold = 50;
++	bgp->process_queue->spec.hold =
++		getenv("LAB_BGP_HOLD_MS") ? atoi(getenv("LAB_BGP_HOLD_MS")) : 50;
+ 	/* Use a higher yield value of 50ms for main queue processing */
+ 	bgp->process_queue->spec.yield = 50 * 1000L;
+ }
+diff --git a/lib/clippy.c b/lib/clippy.c
+index 7ca99c9..37e9132 100644
+--- a/lib/clippy.c
++++ b/lib/clippy.c
+@@ -49,7 +49,6 @@ int main(int argc, char **argv)
+ 	pychar **wargv;
+ 
+ #if PY_VERSION_HEX >= 0x03040000 /* 3.4 */
+-	Py_SetStandardStreamEncoding("UTF-8", NULL);
+ #endif
+ 	wchar_t *name = wconv(argv[0]);
+ 	Py_SetProgramName(name);

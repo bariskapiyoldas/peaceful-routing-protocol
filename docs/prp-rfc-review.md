@@ -17,7 +17,7 @@ Revision 09 is an unsubmitted response to architectural review. It preserves the
 | H1. Does the load metric consistently improve on simple steering? | [Twelve comparisons](prp-policy-transfer.md) yielded less excess volume in three cases, more in seven and equal volume in two. |
 | H2. Does the decision require a PRP router? | A separate selector matched all 1,440 observations given the same paths and measurements. The cost of acquiring those inputs remains open. |
 | H3. Does local delay match ordered updates on loop exposure? | [The ordering model](prp-ordered-fib.md) reduced 994 looping samples to zero. On sudden failure the unreachable count rose from 2,120 to 10,098. These are balanced-class snapshots with one branch selected. |
-| H4. Does integration shorten recovery after exit loss? | Open. In [one dual-exit laboratory](prp-exit-lab.md) PRP recovered in 12 ms and FRR with ADD-PATH in about 126 ms (medians). The difference is not yet attributed. |
+| H4. Does integration shorten recovery after exit loss? | Not supported. [Recovery tests](prp-exit-lab.md): PRP was faster than packaged FRR, but not after removing two FRR internal waits (carrier loss), and only marginally after silent loss. |
 
 The [candidate validation run](https://github.com/bariskapiyoldas/peaceful-routing-protocol/actions/runs/53150723581) passed 513 unit tests, regenerated the XML, verified the examples with the Go codec and rendered the same text as the reading copy. Submission lint reported one comment for the Turkish characters in the author's name. Candidate XML SHA-256 `4f286eb27178c7478e9b3ddf19d70610088383141d7da7064598c727daf49f60`.
 

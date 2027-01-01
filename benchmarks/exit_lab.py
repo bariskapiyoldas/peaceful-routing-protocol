@@ -18,7 +18,12 @@ AS = {1: 65001, 2: 65001, 3: 65001, 4: 65004, 5: 65005}
 ROLES = {(2, 4): "peer", (4, 2): "peer", (3, 5): "provider", (5, 3): "customer",
          (5, 4): "customer", (4, 5): "provider"}
 DEST = "10.255.0.4"
+# Which failure is injected, and the interface that should deliver afterwards.
+EVENTS = {"exit-link": "to5", "internal-link": "to2", "silent-exit": "to5"}
+EVENT = os.environ.get("LAB_EVENT", "exit-link")
+BFD = EVENT == "silent-exit"  # 50 ms x 4, the same 200 ms as PRP's dead interval.
 PYTHON = [sys.executable, "-m", "benchmarks.exit_lab"]
+FRR = os.environ.get("FRR_DIR", "/usr/lib/frr")  # another build, for diagnosis
 
 
 def addr(n, peer):
@@ -33,6 +38,8 @@ def peers(n):
 def config(n, daemon, addpath=False):
     rid = f"10.255.0.{n}"
     lines = ["log stdout"]
+    if daemon == "zebra" and os.environ.get("LAB_ZEBRA_WQ_MS"):
+        lines += ["zebra work-queue " + os.environ["LAB_ZEBRA_WQ_MS"]]
     if daemon == "bgpd":
         lines += [f"router bgp {AS[n]}", f" bgp router-id {rid}", " no bgp ebgp-requires-policy",
                   " no bgp default ipv4-unicast"]
@@ -49,6 +56,9 @@ def config(n, daemon, addpath=False):
             lines += [f"  network {DEST}/32"]
         for ip, p, internal in neighbors:
             lines += [f"  neighbor {ip} activate"]
+            if BFD and not internal:
+                lines.insert(lines.index(" address-family ipv4 unicast"),
+                             f" neighbor {ip} bfd 4 50 50")
             if internal:
                 lines += [f"  neighbor {ip} next-hop-self"]
                 if addpath:  # RFC 7911: the alternate exit is known before the loss.
@@ -179,12 +189,14 @@ def run(out, mode, rep, root):
             else:
                 import shutil
                 shutil.chown(d, user="frr", group="frr")
-                for name in ["zebra"] + ([igp] if n <= 3 else []) + ["bgpd"]:
+                for name in (["zebra"] + (["bfdd"] if BFD else []) +
+                             ([igp] if n <= 3 else []) + ["bgpd"]):
                     cfg = d / (name + ".conf")
                     cfg.write_text(config(n, name, addpath))
-                    launch(n, f"{n}-{name}", ["/usr/lib/frr/" + name, "-f", str(cfg),
+                    extra = (["--bfdctl", str(d / "bfdd.sock")] if name == "bfdd" else [])
+                    launch(n, f"{n}-{name}", [f"{FRR}/{name}", "-f", str(cfg),
                            "-i", str(d / (name + ".pid")), "-z", str(d / "zserv.api"),
-                           "--vty_socket", str(d)])
+                           "--vty_socket", str(d), *extra])
                     time.sleep(0.15)
         wait(lambda: "to2" in route(1) and "to4" in route(2) and "to4" in route(5) and ready(), 100)
         for n in (1, 2, 3):  # Kernel route changes, stamped in wall-clock time.
@@ -192,7 +204,7 @@ def run(out, mode, rep, root):
         launch(4, "rx", PYTHON + ["rx"])
         time.sleep(0.3)
         launch(1, "tx", PYTHON + ["tx"])
-        time.sleep(3)
+        time.sleep(35 if EVENT == "internal-link" else 3)  # let IGP rate limits expire
         before = (out / "rx").read_text().splitlines()
         if len(before) < 200 or any(not line.endswith(" to2") for line in before[-200:]):
             raise RuntimeError("unstable primary")
@@ -201,7 +213,16 @@ def run(out, mode, rep, root):
             if not ready():
                 raise RuntimeError("unexpected backup state")
         wall, cut = time.time(), time.monotonic_ns()
-        sp.run(command(2, "ip", "link", "set", "to4", "down"), check=True)
+        if EVENT == "exit-link":
+            sp.run(command(2, "ip", "link", "set", "to4", "down"), check=True)
+        elif EVENT == "internal-link":
+            sp.run(command(1, "ip", "link", "set", "to2", "down"), check=True)
+        else:  # Packets vanish in both directions while the carrier stays up.
+            for n, dev in ((2, "to4"), (4, "to2")):
+                for chain, way in (("INPUT", "-i"), ("FORWARD", "-i"),
+                                   ("FORWARD", "-o"), ("OUTPUT", "-o")):
+                    sp.run(command(n, "iptables", "-I", chain, way, dev, "-j", "DROP"),
+                           check=True)
         done = time.monotonic_ns()
         (out / "event").write_text(f"{cut} {done}\n")
         time.sleep(12)
@@ -210,12 +231,14 @@ def run(out, mode, rep, root):
         time.sleep(0.5)
         rows = [line.split() for line in (out / "rx").read_text().splitlines()]
         post = [(int(seq), int(t), dev) for seq, t, _, dev in rows if int(t) >= cut]
-        if "to3" not in route(1) or "to5" not in route(3) or len(post) < 200:
+        moved = ("to3" in route(1) if EVENT == "internal-link"
+                 else "to3" in route(1) and "to5" in route(3))
+        if not moved or len(post) < 200:
             raise RuntimeError("alternate missing")
         end = int((out / "tx").read_text().splitlines()[-2].split()[0])
         received = {i: (t, dev) for i, t, dev in post if i <= end}
         start = end
-        while start in received and received[start][1] == "to5":
+        while start in received and received[start][1] == EVENTS[EVENT]:
             start -= 1
         if end - start < 200:
             raise RuntimeError("alternate not stable")
@@ -250,7 +273,8 @@ if __name__ == "__main__":
         probe(sys.argv[1] == "rx")
     else:
         print("EXIT_RESULT,mode,rep,recovery_ms,lost,sent,cut_ms,route1_ms,route2_ms,route3_ms")
-        modes = ["prp", "ospfd", "isisd", "ospfd-addpath", "isisd-addpath"]
+        modes = (sys.argv[3].split(",") if len(sys.argv) > 3
+                 else ["prp", "ospfd", "isisd", "ospfd-addpath", "isisd-addpath"])
         reps = int(sys.argv[2]) if len(sys.argv) > 2 else 3
         for rep in range(reps):
             first = rep % len(modes)

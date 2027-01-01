@@ -12,7 +12,7 @@ Start with the [architectural answers](prp-architecture-response.md) and the [co
 - [Peaceful Routing Protocol history](../CHANGELOG.md)
 - [Architectural justification for PRP](prp-architecture-response.md)
 - [Ordered forwarding updates compared with the local delay](prp-ordered-fib.md)
-- [Exit loss: PRP and FRR on Linux](prp-exit-lab.md)
+- [Failure recovery: PRP and FRR on Linux](prp-exit-lab.md)
 - [Does the experiment require a new routing protocol?](prp-architecture.md)
 - [PRP experimental publication review](prp-rfc-review.md)
 - [PRP reference implementation and laboratory guide](prpd-lab.md)

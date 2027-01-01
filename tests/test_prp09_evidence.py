@@ -29,9 +29,9 @@ class Revision09Tests(unittest.TestCase):
         self.assertEqual(len(anchors), len(set(anchors)))
         for link in new.iter("xref"):
             self.assertIn(link.get("target"), anchors)
-        outcomes = new.findall(".//section[@anchor='hypotheses']/table/tbody/tr")
+        outcomes = new.findall(".//section[@anchor='hypotheses']/table[1]/tbody/tr")
         self.assertEqual(len(outcomes), 4)
-        self.assertTrue(outcomes[-1].findall("td")[-1].text.startswith("Open."))
+        self.assertTrue(outcomes[-1].findall("td")[-1].text.startswith("Not supported."))
 
     def test_policy_evidence(self):
         rows = records("prp-policy-transfer.csv")
@@ -56,6 +56,24 @@ class Revision09Tests(unittest.TestCase):
         self.assertEqual(round(medians["prp"]), 12)
         self.assertEqual({round(medians[m]) for m in ("ospfd", "isisd")}, {177})
         self.assertTrue(all(125.5 <= medians[m] < 127 for m in modes[3:]))
+
+    def test_exit_timer_and_event_evidence(self):
+        timers = records("prp-exit-timers.csv")
+        events = records("prp-exit-events.csv")
+
+        def middle(rows, **wanted):
+            return median(float(r["recovery_ms"]) for r in rows
+                          if all(r[k] == v for k, v in wanted.items()))
+
+        fast = "bgp-and-zebra-wait-0"
+        for mode in ("ospfd-addpath", "isisd-addpath"):
+            self.assertTrue(6 <= middle(timers, frr=fast, mode=mode) <= 7.5)
+            self.assertTrue(297 <= middle(events, frr="stock", event="silent-exit", mode=mode) < 301)
+            self.assertTrue(182 <= middle(events, frr=fast, event="silent-exit", mode=mode) < 185)
+        self.assertEqual(round(middle(events, event="silent-exit", mode="prp")), 175)
+        self.assertEqual(round(middle(events, frr=fast, event="internal-link", mode="ospfd-addpath")), 4)
+        self.assertEqual(round(middle(events, event="internal-link", mode="prp")), 4)
+        self.assertEqual(round(middle(events, frr=fast, event="internal-link", mode="isisd-addpath")), 124)
 
     def test_ordering_evidence(self):
         rows = records("prp-ordered-fib.csv")
