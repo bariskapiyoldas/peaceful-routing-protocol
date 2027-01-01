@@ -73,6 +73,27 @@ The [Linux run](https://github.com/bariskapiyoldas/peaceful-routing-protocol/act
 
 In the six trials without ADD-PATH, 59 of the 200 missing attempts failed locally at the sender. This distinction cannot be recovered from the older summary rows. In the PRP trials every observed probe arrived. The recovery metric still records time until continuous delivery via the alternate interface. The median differs from the earlier 12 ms observation. The host and measurement conditions differ, and the sampling interval is of similar magnitude to the new median. No protocol speedup follows from this comparison.
 
+## Route withdrawal
+
+The preferred exit stops announcing the prefix while its links and BGP session stay up. It was run alone, 75 ms after an internal link failure, and 75 ms before one. Times are counted from the first of the two actions. [Data](../results/prp-exit-withdrawal.csv): median recovery in milliseconds, FRR as distributed, with ADD-PATH.
+
+| Events | Trials | PRP | OSPF | IS-IS |
+| --- | --- | ---: | ---: | ---: |
+| Withdrawal alone | 5 (PRP 4) | 10 | 242 | 239 |
+| Internal failure, then withdrawal | 3 | 83 | 312 | 313 |
+| Withdrawal, then internal failure | 3 | 12 | 240 | 265 |
+
+With both FRR waits removed, three trials of withdrawal alone took a median of 129 ms with OSPF and with IS-IS. Most of the difference therefore remains, and its cause has not been investigated.
+
+These figures do not compare like with like, and no protocol advantage should be read from them.
+
+- The triggers differ. FRR is changed through vtysh, which took about 28 ms inside the measured interval. PRP is changed through a laboratory hook (`benchmarks/exit_withdrawal.py`) that sends the new table at once, without a configuration path.
+- FRR applies an outbound route map and a soft reconfiguration. The hook only filters one prefix from the export.
+- Where an internal link also failed, most missing probes were local send errors at the sender.
+- The withdrawal-alone run stopped at a time limit after 14 of 15 trials.
+
+The first attempt at the two combined cases waited only 3 s after startup, and failed or took about 900 ms because OSPF and IS-IS were still limiting their own updates. The harness now waits 35 s, as it does for the internal-link event; those attempts are not in the data.
+
 ## Reading
 
 The earlier observation that PRP recovered in 12 ms against 126 ms was real for the packaged software and says little about protocol design. With the waits removed, separate protocols were faster after carrier loss and close behind PRP after silent loss. ADD-PATH mattered with the waits in place and made no difference without them.
@@ -81,7 +102,7 @@ The remaining IS-IS delay after an internal failure has not been investigated. P
 
 ## Limits
 
-One five router topology, one destination prefix, no load. Route withdrawal, restart and combined failures are not covered. Probes and routers share a two core host. The patched build disables a wait that exists to batch work; nothing here measures the cost of removing it with many routes, so it is not a recommendation for operation.
+One five router topology, one destination prefix, no load. Restart, update bursts and combined silent failures are not covered. Probes and routers share a two core host. The patched build disables a wait that exists to batch work; nothing here measures the cost of removing it with many routes, so it is not a recommendation for operation.
 
 ## Reproduction
 
@@ -90,6 +111,7 @@ Run as root on a disposable Linux host with FRR installed.
 ```sh
 mkdir traces traces2 && python3 -m benchmarks.exit_lab traces 10
 LAB_EVENT=silent-exit python3 -m benchmarks.exit_lab traces2 5 prp,ospfd-addpath,isisd-addpath
+mkdir traces3 && LAB_EVENT=withdraw python3 -m benchmarks.exit_lab traces3 5 prp,ospfd-addpath,isisd-addpath
 ```
 
-For the patched build set `FRR_DIR` to its daemon directory, `LAB_BGP_HOLD_MS=0` and `LAB_ZEBRA_WQ_MS=0`. Each output directory has to exist and be empty.
+The other withdrawal events are `internal-first` and `withdraw-first`. For the patched build set `FRR_DIR` to its daemon directory, `LAB_BGP_HOLD_MS=0` and `LAB_ZEBRA_WQ_MS=0`. Each output directory has to exist and be empty.

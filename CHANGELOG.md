@@ -6,6 +6,7 @@ The original laboratory working name was UTSR. The repository uses Peaceful Rout
 
 ## Post-publication experiments
 
+- Measured route withdrawal alone and combined with an internal failure ([results](docs/prp-exit-lab.md#route-withdrawal)); fixed the harness wait before the combined cases.
 - Added a JavaScript border peer, separate local send-error counts, an audit of 200 exit trials and [historical topology checks](docs/prp-post09.md).
 
 ## Revision 09 · 1 January 2027

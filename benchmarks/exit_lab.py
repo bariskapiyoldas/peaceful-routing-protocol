@@ -264,7 +264,8 @@ def run(out, mode, rep, root):
         launch(4, "rx", PYTHON + ["rx"])
         time.sleep(0.3)
         launch(1, "tx", PYTHON + ["tx"])
-        time.sleep(35 if EVENT == "internal-link" else 3)  # let IGP rate limits expire
+        time.sleep(35 if EVENT in ("internal-link", "internal-first", "withdraw-first")
+                   else 3)  # let IGP rate limits expire before an internal change
         before = (out / "rx").read_text().splitlines()
         if len(before) < 200 or any(not line.endswith(" to2") for line in before[-200:]):
             raise RuntimeError("unstable primary")
