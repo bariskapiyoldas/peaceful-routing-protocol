@@ -1,0 +1,34 @@
+name: Dual-exit laboratory
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/exit-lab.yml'
+      - 'benchmarks/exit_lab.py'
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install distribution packages
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y frr python3-cryptography
+          dpkg-query -W frr iproute2 python3-cryptography
+          uname -r
+      - name: Exercise isolated namespaces
+        run: |
+          mkdir -p traces
+          sudo /usr/bin/python3 -m benchmarks.exit_lab traces
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: exit-traces
+          path: traces/
+          retention-days: 30

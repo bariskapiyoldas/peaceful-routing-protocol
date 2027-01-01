@@ -1,0 +1,224 @@
+"""One-way exit-loss pilot. Run as root only on an isolated Linux lab host."""
+import json
+import os
+from pathlib import Path
+import socket
+import struct
+import subprocess as sp
+import sys
+import tempfile
+import time
+
+from benchmarks.prpd_netns import keys
+
+NODES = range(1, 6)
+EDGES = [(1, 2), (1, 3), (2, 3), (2, 4), (3, 5), (4, 5)]
+AS = {1: 65001, 2: 65001, 3: 65001, 4: 65004, 5: 65005}
+ROLES = {(2, 4): "peer", (4, 2): "peer", (3, 5): "provider", (5, 3): "customer",
+         (5, 4): "customer", (4, 5): "provider"}
+DEST = "10.255.0.4"
+PYTHON = [sys.executable, "-m", "benchmarks.exit_lab"]
+
+
+def addr(n, peer):
+    a, b = sorted((n, peer))
+    return f"10.{a}{b}.0.{1 if n == a else 2}"
+
+
+def peers(n):
+    return [a + b - n for a, b in EDGES if n in (a, b)]
+
+
+def config(n, daemon):
+    rid = f"10.255.0.{n}"
+    lines = ["log stdout"]
+    if daemon == "bgpd":
+        lines += [f"router bgp {AS[n]}", f" bgp router-id {rid}", " no bgp ebgp-requires-policy",
+                  " no bgp default ipv4-unicast"]
+        neighbors = []
+        for p in peers(n):
+            internal = AS[n] == AS[p]
+            ip = f"10.255.0.{p}" if internal else addr(p, n)
+            lines += [f" neighbor {ip} remote-as {AS[p]}"]
+            if internal:
+                lines += [f" neighbor {ip} update-source lo"]
+            neighbors.append((ip, p, internal))
+        lines += [" address-family ipv4 unicast"]
+        if n == 4:
+            lines += [f"  network {DEST}/32"]
+        for ip, p, internal in neighbors:
+            lines += [f"  neighbor {ip} activate"]
+            if internal:
+                lines += [f"  neighbor {ip} next-hop-self"]
+            if n in (2, 3) and not internal:
+                lines += [f"  neighbor {ip} route-map BLOCK out"]
+                if n == 2:
+                    lines += [f"  neighbor {ip} route-map PRIMARY in"]
+        lines += [" exit-address-family", "exit", "route-map BLOCK deny 10",
+                  "exit", "route-map PRIMARY permit 10", " set local-preference 200", "exit"]
+    elif daemon in ("ospfd", "isisd"):
+        if daemon == "ospfd":
+            lines += ["router ospf", f" ospf router-id {rid}", "exit"]
+        else:
+            lines += ["router isis LAB", f" net 49.0001.0000.0000.000{n}.00",
+                      " is-type level-2-only", " metric-style wide", "exit"]
+        for dev in ["lo"] + [f"to{p}" for p in peers(n) if p <= 3]:
+            lines += [f"interface {dev}"]
+            if daemon == "ospfd":
+                lines += [" ip ospf area 0"]
+                if dev != "lo":
+                    lines += [" ip ospf network point-to-point", " ip ospf cost 10"]
+            else:
+                lines += [" ip router isis LAB", " isis passive" if dev == "lo"
+                          else " isis network point-to-point"]
+            lines += ["exit"]
+    return "\n".join(lines) + "\n"
+
+
+def probe(receive):
+    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    if receive:
+        sock.setsockopt(socket.IPPROTO_IP, 8, 1)  # Linux IP_PKTINFO
+        sock.bind((DEST, 39600))
+        while True:
+            data, ancillary, _, _ = sock.recvmsg(64, 128)
+            dev = socket.if_indextoname(struct.unpack_from("i", ancillary[0][2])[0])
+            print(*struct.unpack("!QQ", data), time.monotonic_ns(), dev, flush=True)
+    else:
+        seq = 0
+        while True:
+            now = time.monotonic_ns()
+            try:
+                sock.sendto(struct.pack("!QQ", seq, now), (DEST, 39600))
+            except OSError:
+                pass
+            print(seq, now, flush=True)
+            seq += 1
+            time.sleep(0.005)
+
+
+def run(out, mode, rep, root):
+    ns = {n: f"ex{os.getpid()}r{n}" for n in NODES}
+    made, procs = [], []
+
+    def command(n, *args):
+        return ["ip", "netns", "exec", ns[n], *args]
+
+    def launch(n, label, args):
+        with (out / label).open("w") as log:
+            procs.append(sp.Popen(command(n, *args), stdout=log, stderr=sp.STDOUT))
+
+    def wait(check, timeout):
+        end = time.monotonic() + timeout
+        while time.monotonic() < end:
+            if any(p.poll() is not None for p in procs):
+                raise RuntimeError("daemon stopped")
+            if check():
+                return
+            time.sleep(0.1)
+        raise RuntimeError("convergence timeout")
+
+    def route(n):
+        return sp.run(command(n, "ip", "route", "get", DEST), text=True,
+                      capture_output=True).stdout.split()
+
+    try:
+        for n in NODES:
+            sp.run(["ip", "netns", "add", ns[n]], check=True)
+            made.append(n)
+            for args in (["ip", "link", "set", "lo", "up"],
+                         ["ip", "addr", "add", f"10.255.0.{n}/32", "dev", "lo"],
+                         ["sysctl", "-qw", "net.ipv4.ip_forward=1", "net.ipv4.conf.all.rp_filter=0",
+                          "net.ipv4.conf.default.rp_filter=0"]):
+                sp.run(command(n, *args), check=True)
+        for a, b in EDGES:
+            sp.run(["ip", "link", "add", f"to{b}", "netns", ns[a], "type", "veth",
+                    "peer", "name", f"to{a}", "netns", ns[b]], check=True)
+            for n, p in ((a, b), (b, a)):
+                sp.run(command(n, "ip", "addr", "add", addr(n, p) + "/30", "dev", f"to{p}"), check=True)
+                sp.run(command(n, "ip", "link", "set", f"to{p}", "up"), check=True)
+        for n in NODES:
+            d = root / str(n)
+            d.mkdir()
+            if mode == "prp":
+                directory = {p: dict(keys=[keys(p)[1]], border=p != 1,
+                                     prefixes=[DEST + "/32"] if p == 4 else [])
+                             for p in NODES if AS[p] == AS[n]}
+                (d / "dir").write_text(json.dumps(dict(routers=directory)))
+                cfg = dict(id=n, domain=AS[n], packet_version=3, key="5a"*32,
+                           signing_key=keys(n)[0], directory=str(d / "dir"),
+                           prefixes=directory[n]["prefixes"], interfaces=[
+                               dict(name=f"to{p}", delay_us=1000, external=ROLES.get((n, p), ""))
+                               for p in peers(n)])
+                (d / "cfg").write_text(json.dumps(cfg))
+                launch(n, f"{n}-prp", [sys.executable, "-m", "prpd.daemon", str(d / "cfg")])
+            else:
+                import shutil
+                shutil.chown(d, user="frr", group="frr")
+                for name in ["zebra"] + ([mode] if n <= 3 else []) + ["bgpd"]:
+                    cfg = d / (name + ".conf")
+                    cfg.write_text(config(n, name))
+                    launch(n, f"{n}-{name}", ["/usr/lib/frr/" + name, "-f", str(cfg),
+                           "-i", str(d / (name + ".pid")), "-z", str(d / "zserv.api"),
+                           "--vty_socket", str(d)])
+                    time.sleep(0.15)
+        wait(lambda: "to2" in route(1) and "to4" in route(2) and "to4" in route(5), 100)
+        launch(4, "rx", PYTHON + ["rx"])
+        time.sleep(0.3)
+        launch(1, "tx", PYTHON + ["tx"])
+        time.sleep(3)
+        before = (out / "rx").read_text().splitlines()
+        if len(before) < 200 or any(not line.endswith(" to2") for line in before[-200:]):
+            raise RuntimeError("unstable primary")
+        cut = time.monotonic_ns()
+        sp.run(command(2, "ip", "link", "set", "to4", "down"), check=True)
+        done = time.monotonic_ns()
+        (out / "event").write_text(f"{cut} {done}\n")
+        time.sleep(12)
+        rows = [line.split() for line in (out / "rx").read_text().splitlines()]
+        post = [(int(seq), int(t), dev) for seq, t, _, dev in rows if int(t) >= cut]
+        if "to3" not in route(1) or "to5" not in route(3) or len(post) < 200:
+            raise RuntimeError("alternate missing")
+        end = int((out / "tx").read_text().splitlines()[-2].split()[0])
+        received = {i: (t, dev) for i, t, dev in post if i <= end}
+        start = end
+        while start in received and received[start][1] == "to5":
+            start -= 1
+        if end - start < 200:
+            raise RuntimeError("alternate not stable")
+        first = int(next(l.split()[0] for l in (out / "tx").read_text().splitlines()
+                         if int(l.split()[1]) >= cut))
+        print("EXIT_RESULT", mode, rep, round((received[start+1][0]-cut)/1e6, 3),
+              end-first+1-len(received), end-first+1, round((done-cut)/1e6, 3), flush=True)
+    except Exception:
+        for n in made:
+            sp.run(command(n, "ip", "route"))
+        for f in out.iterdir():
+            if "-" in f.name:
+                print(f.name, f.read_text()[-500:], flush=True)
+        raise
+    finally:
+        for p in procs:
+            p.terminate()
+        for p in procs:
+            try:
+                p.wait(timeout=3)
+            except sp.TimeoutExpired:
+                p.kill()
+                p.wait()
+        for n in made:
+            sp.run(["ip", "netns", "del", ns[n]], check=True)
+
+
+if __name__ == "__main__":
+    if sys.argv[1] in ("rx", "tx"):
+        probe(sys.argv[1] == "rx")
+    else:
+        modes = ["prp", "ospfd", "isisd"]
+        for rep in range(3):
+            for mode in modes[rep:] + modes[:rep]:
+                out = Path(sys.argv[1]) / f"{mode}-{rep}"
+                out.mkdir()
+                with tempfile.TemporaryDirectory() as temp:
+                    os.chmod(temp, 0o711)
+                    run(out, mode, rep, Path(temp))
