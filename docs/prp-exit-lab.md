@@ -59,6 +59,20 @@ Recovery starts immediately before issuing the failure command. Its endpoint is 
 
 The historical lost column includes any failed local send attempts. The updated harness records errno in each sender trace and reports local_send_errors separately as a subset of missing attempts. The original files remain unchanged. Subtracting this subset still cannot distinguish a network drop from a receiver-side drop.
 
+### Separate replication with sender diagnostics
+
+The [Linux run](https://github.com/bariskapiyoldas/peaceful-routing-protocol/actions/runs/53181048455) used FRR 8.4.4-1.1ubuntu6.8 and three repetitions per mode. These [15 additional trials](../results/prp-exit-probes.csv) cover carrier loss only. They are excluded from the 200-trial summary.
+
+| Mode | Median recovery (ms) | Missing attempts, total | Local send errors within missing attempts |
+| --- | ---: | ---: | ---: |
+| PRP | 5.247 | 0 | 0 |
+| OSPF + BGP | 175.177 | 101 | 29 |
+| IS-IS + BGP | 174.514 | 99 | 30 |
+| OSPF + BGP with ADD-PATH | 126.143 | 72 | 0 |
+| IS-IS + BGP with ADD-PATH | 124.342 | 71 | 0 |
+
+In the six trials without ADD-PATH, 59 of the 200 missing attempts failed locally at the sender. This distinction cannot be recovered from the older summary rows. In the PRP trials every observed probe arrived. The recovery metric still records time until continuous delivery via the alternate interface. The median differs from the earlier 12 ms observation. The host and measurement conditions differ, and the sampling interval is of similar magnitude to the new median. No protocol speedup follows from this comparison.
+
 ## Reading
 
 The earlier observation that PRP recovered in 12 ms against 126 ms was real for the packaged software and says little about protocol design. With the waits removed, separate protocols were faster after carrier loss and close behind PRP after silent loss. ADD-PATH mattered with the waits in place and made no difference without them.
