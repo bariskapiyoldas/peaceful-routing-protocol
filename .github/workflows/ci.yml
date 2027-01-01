@@ -63,7 +63,7 @@ jobs:
       - name: Cross-check HELLO and signed LSP examples without the Python codec
         run: |
           gofmt -w verification/prp_vectors.go
-          go run verification/prp_vectors.go draft/draft-kapiyoldas-prp-{07,08}.xml
+          go run verification/prp_vectors.go draft/draft-kapiyoldas-prp-{07,08,09}.xml
       - name: Render the working copy and check archived examples offline
         run: |
           mkdir -p /tmp/prp

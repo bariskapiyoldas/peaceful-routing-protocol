@@ -99,12 +99,12 @@ Table of Contents
    20. Implementation Status . . . . . . . . . . . . . . . . . . . .  20
    21. Experimental Objectives and Evaluation Criteria . . . . . . .  21
    22. Changes from -08  . . . . . . . . . . . . . . . . . . . . . .  22
-   23. References  . . . . . . . . . . . . . . . . . . . . . . . . .  22
-     23.1.  Normative References . . . . . . . . . . . . . . . . . .  22
-     23.2.  Informative References . . . . . . . . . . . . . . . . .  22
+   23. Test Vectors  . . . . . . . . . . . . . . . . . . . . . . . .  22
+   24. References  . . . . . . . . . . . . . . . . . . . . . . . . .  22
+     24.1.  Normative References . . . . . . . . . . . . . . . . . .  22
+     24.2.  Informative References . . . . . . . . . . . . . . . . .  23
    Acknowledgments . . . . . . . . . . . . . . . . . . . . . . . . .  25
    Author's Address  . . . . . . . . . . . . . . . . . . . . . . . .  25
-
 
 
 
@@ -1191,13 +1191,48 @@ Internet-Draft          Peaceful Routing Protocol           January 2027
    document.  A duplicated sentence in the segmentation rules is
    removed.  Packet formats, procedures, and test vectors are unchanged.
 
-23.  References
+23.  Test Vectors
 
-23.1.  Normative References
+   Line breaks are not part of the values.  Link key: octets 00 through
+   1f.  A HELLO from Router ID 21.3.19.89 (0x15031359), domain 65000,
+   packet number 2^32+1, profile 1, send time 1000000, session
+   0x1111111111111111, listing neighbor 2:
+
+   5052506302010032150313590000fde800000001000000010000000100000000
+   000f424000000000000000000000000011111111111111110000000000000000
+   00000000000100000002f0af381c24d3f32ea07239184dad62fc
+
+   Signing seed: 32 octets of 01.  Public key:
+
+   8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c
+
+   LSP body with signature: origin 21.3.19.89, domain 65000, sequence
+   2^32+1, lifetime 60, one link (neighbor 2, delay 1000, loss 0,
+   bandwidth 1000000, load 0), one local prefix 10.0.1.0/24 with metric
+   0:
+
+   150313590000000100000001003c0001000100000002000003e800000000000f
+   4240000a000100180000000000004bdcdcb326057afad86e25ab2cf601791623
+   1e60710865df54d6fafefad1d246a288c33308b2073ae9e00c6e436a28021b4a
+   e77357f72023c510a610481a1903
+
+24.  References
+
+24.1.  Normative References
 
    [RFC2104]  Krawczyk, H., Bellare, M., and R. Canetti, "HMAC: Keyed-
               Hashing for Message Authentication", RFC 2104, February
               1997, <https://www.rfc-editor.org/info/rfc2104>.
+
+
+
+
+
+
+Kapiyoldas                 Expires 5 July 2027                 [Page 22]
+
+Internet-Draft          Peaceful Routing Protocol           January 2027
+
 
    [RFC2119]  Bradner, S., "Key words for use in RFCs to Indicate
               Requirement Levels", RFC 2119, March 1997,
@@ -1215,7 +1250,7 @@ Internet-Draft          Peaceful Routing Protocol           January 2027
               2119 Key Words", RFC 8174, May 2017,
               <https://www.rfc-editor.org/info/rfc8174>.
 
-23.2.  Informative References
+24.2.  Informative References
 
    [RFC2154]  Murphy, S., Badger, M., and B. Wellington, "OSPF with
               Digital Signatures", RFC 2154, June 1997,
@@ -1225,14 +1260,6 @@ Internet-Draft          Peaceful Routing Protocol           January 2027
               "Definition of the Differentiated Services Field (DS
               Field) in the IPv4 and IPv6 Headers", RFC 2474, December
               1998, <https://www.rfc-editor.org/info/rfc2474>.
-
-
-
-
-Kapiyoldas                 Expires 5 July 2027                 [Page 22]
-
-Internet-Draft          Peaceful Routing Protocol           January 2027
-
 
    [RFC5715]  Shand, M. and S. Bryant, "A Framework for Loop-Free
               Convergence", RFC 5715, January 2010,
@@ -1252,6 +1279,16 @@ Internet-Draft          Peaceful Routing Protocol           January 2027
               Convergence Using the Ordered Forwarding Information Base
               (oFIB) Approach", RFC 6976, July 2013,
               <https://www.rfc-editor.org/info/rfc6976>.
+
+
+
+
+
+
+Kapiyoldas                 Expires 5 July 2027                 [Page 23]
+
+Internet-Draft          Peaceful Routing Protocol           January 2027
+
 
    [RFC5880]  Katz, D. and D. Ward, "Bidirectional Forwarding Detection
               (BFD)", RFC 5880, June 2010,
@@ -1283,13 +1320,6 @@ Internet-Draft          Peaceful Routing Protocol           January 2027
    [RFC2328]  Moy, J., "OSPF Version 2", RFC 2328, April 1998,
               <https://www.rfc-editor.org/info/rfc2328>.
 
-
-
-Kapiyoldas                 Expires 5 July 2027                 [Page 23]
-
-Internet-Draft          Peaceful Routing Protocol           January 2027
-
-
    [RFC3552]  Rescorla, E. and B. Korver, "Guidelines for Writing RFC
               Text on Security Considerations", RFC 3552, July 2003,
               <https://www.rfc-editor.org/info/rfc3552>.
@@ -1305,6 +1335,16 @@ Internet-Draft          Peaceful Routing Protocol           January 2027
    [RFC6811]  Mohapatra, P., Scudder, J., Ward, D., Bush, R., and R.
               Austein, "BGP Prefix Origin Validation", RFC 6811, January
               2013, <https://www.rfc-editor.org/info/rfc6811>.
+
+
+
+
+
+
+Kapiyoldas                 Expires 5 July 2027                 [Page 24]
+
+Internet-Draft          Peaceful Routing Protocol           January 2027
+
 
    [RFC7942]  Sheffer, Y. and A. Farrel, "Improving Awareness of Running
               Code: The Implementation Status Section", RFC 7942, July
@@ -1332,20 +1372,6 @@ Internet-Draft          Peaceful Routing Protocol           January 2027
               "Walking the Tightrope: Responsive Yet Stable Traffic
               Engineering", ACM SIGCOMM 2005, August 2005.
 
-
-
-
-
-
-
-
-
-
-Kapiyoldas                 Expires 5 July 2027                 [Page 24]
-
-Internet-Draft          Peaceful Routing Protocol           January 2027
-
-
 Acknowledgments
 
    Barış Kapıyoldaş is the designer of the Peaceful Routing Protocol,
@@ -1360,32 +1386,6 @@ Author's Address
    Barış Kapıyoldaş
    Independent
    Email: kapiyoldas.baris@gmail.com
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
