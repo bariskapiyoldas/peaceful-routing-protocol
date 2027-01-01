@@ -1,6 +1,6 @@
 # Does the experiment require a new routing protocol?
 
-**Research decision** · Keep [PRP-08](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/08/) fixed as an experimental vehicle. No new packet format, Internet-Draft revision or publication request follows from this study.
+**Research decision** · Keep PRP as an experimental vehicle. This study called for no new packet format or publication request. It was conducted against [revision 08](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/08/); [revision 09](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/09/) later recorded its findings and kept the same packet formats. Section numbers below refer to revision 08.
 
 The [response to architectural review section 2.1](prp-architecture-response.md) covers the application, prior work, IGP and EGP separation, coexistence and the conditions for revisiting this decision.
 

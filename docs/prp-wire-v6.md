@@ -1,6 +1,6 @@
 # PRP v6 experimental wire profile
 
-> The v6 label belongs to an earlier framing experiment. PRP-08 uses packet versions 2 and 3. See the [laboratory guide](prpd-lab.md).
+> The v6 label belongs to an earlier framing experiment. PRP revisions 07 to 09 use packet versions 2 and 3. See the [laboratory guide](prpd-lab.md).
 
 This is an **internal laboratory framing profile**, not an IANA-registered transport, a completed PRP wire specification, or a claim of interoperability.
 

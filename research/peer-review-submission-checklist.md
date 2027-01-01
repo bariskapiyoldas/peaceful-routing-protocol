@@ -1,5 +1,7 @@
 # Peer-review submission gate — 30 December 2026
 
+> Historical record of 30 December 2026, kept unchanged below. A different, later letter was submitted to *IEEE Networking Letters*; see the [article repository](https://github.com/bariskapiyoldas/evidence-aware-admission).
+
 ## Target venues and deadlines (verify again before submission)
 
 - IFIP Networking 2027: abstract registration 15 Jan; full paper 22 Jan 2027; 9 pages including references/appendices; IEEE format; double-blind; EDAS; in-person author presentation expected. https://networking.ifip.org/2027/index.php/author-info/call-for-papers

@@ -64,9 +64,9 @@ These are median process CPU times on one Linux x86-64 host. The last column inc
 
 Use the [matched comparison plan](prp-comparison-plan.md) to separate the effects of the algorithm, measurement source, repair and protocol implementation.
 
-1. **Revision 08 Section 1, application.** Can a conventional IGP and an ingress steering policy address the indivisible-flow problem under the same information and timing constraints? Identify a concrete operational requirement if they cannot.
-2. **Revision 08 Section 2, alternatives.** Specify an existing implementation and configuration for a matched trial. Separate the benefits of a policy from the effects of its transport, failure detector and forwarding hardware.
-3. **Revision 08 Section 18, evaluation.** Identify a trace on which a preselected alternative fails. Report the traffic class, excess volume, route changes, worst loop duration and reachability. Include negative results and the exact conditions needed to reproduce them.
+1. **Revision 09 Section 2, application.** Can a conventional IGP and an ingress steering policy address the indivisible-flow problem under the same information and timing constraints? Identify a concrete operational requirement if they cannot.
+2. **Revision 09 Section 4, alternatives.** Specify an existing implementation and configuration for a matched trial. Separate the benefits of a policy from the effects of its transport, failure detector and forwarding hardware.
+3. **Revision 09 Section 21, evaluation.** Identify a trace on which a preselected alternative fails. Report the traffic class, excess volume, route changes, worst loop duration and reachability. Include negative results and the exact conditions needed to reproduce them.
 
 An external architectural review has raised these questions. Independent replication of the experiments and independent protocol interoperability remain outstanding. Revision 09 records the review response while the implementation remains fixed.
 

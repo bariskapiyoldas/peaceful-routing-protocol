@@ -70,7 +70,7 @@ diff -u results/prpd-class-repair.csv /tmp/prpd-class-repair.csv
 
 ## Laboratory results
 
-These measurements describe the tested configurations. The namespace runs used a single two-core host.
+These measurements describe the tested configurations. The namespace runs used a single two-core host. The four-router results were obtained with the revision 07 implementation and have not been repeated. For later recovery measurements see [PRP and FRR on Linux](prp-exit-lab.md).
 
 | Experiment | Observation | Results |
 | --- | --- | --- |
@@ -92,7 +92,7 @@ In a 600-second two-path experiment with an 800 Mbit/s demand and 1,300 µs dela
 
 ## Acknowledgments
 
-[Author and contributor acknowledgments in PRP-08](https://github.com/bariskapiyoldas/peaceful-routing-protocol/blob/8b0204dfa0f0ab26748a4f79f8b082a952eb023f/draft/draft-kapiyoldas-prp-08.xml#L263-L265)
+[Author and contributor acknowledgments in PRP-09](https://datatracker.ietf.org/doc/html/draft-kapiyoldas-prp-09#name-acknowledgments)
 
 ## Pacing and local convergence delay
 

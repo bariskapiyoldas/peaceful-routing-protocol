@@ -67,7 +67,7 @@ The original laboratory working name was UTSR. The repository uses Peaceful Rout
 
 ## PRP -02 repository candidate (30 December 2026)
 
-Added [draft-kapiyoldas-prp-02.xml](draft/draft-kapiyoldas-prp-02.xml), defining candidate bounded capacity-safe transition phases, evidence-gated release, prearmed local repair, retry, epoch fencing, and conservative restart/recovery semantics. Updated the [active validation workflow](.github/workflows/ci.yml) to render and lint -02. [CI #193](https://github.com/bariskapiyoldas/peaceful-routing-protocol/actions/runs/52835754216) passed. The revision is a **repository candidate**, a published individual Internet-Draft revision, not an adopted working-group document or RFC.
+Added [draft-kapiyoldas-prp-02.xml](draft/draft-kapiyoldas-prp-02.xml), defining candidate bounded capacity-safe transition phases, evidence-gated release, prearmed local repair, retry, epoch fencing, and conservative restart/recovery semantics. Updated the [active validation workflow](.github/workflows/ci.yml) to render and lint -02. [CI #193](https://github.com/bariskapiyoldas/peaceful-routing-protocol/actions/runs/52835754216) passed. It was later posted as an individual Internet-Draft. It is not an adopted working-group document or an RFC.
 
 Reference modules added: [unreliable control channel](src/prp_control_channel.py), [bounded retransmission](src/prp_control_retry.py), [checkpoint recovery](src/prp_checkpoint.py), and [abstract write-ahead journal](src/prp_wal.py), with regression tests and limitations documented under [docs/](docs/). These models do not provide durable disk logging, authenticated independent forwarding evidence, leader fencing or a deployable interoperable wire protocol.
 

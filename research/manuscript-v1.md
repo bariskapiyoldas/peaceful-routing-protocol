@@ -1,5 +1,7 @@
 # When Is Old-Path Capacity Safe to Reuse? Evidence-Aware Admission During Network Recovery
 
+> Historical record of 30 December 2026, kept unchanged below. A different, later letter was submitted to *IEEE Networking Letters*; see the [article repository](https://github.com/bariskapiyoldas/evidence-aware-admission).
+
 **Barış Kapıyoldaş**  
 Independent Researcher  
 **Manuscript status:** complete first research manuscript; not peer-reviewed, accepted, or submitted.  

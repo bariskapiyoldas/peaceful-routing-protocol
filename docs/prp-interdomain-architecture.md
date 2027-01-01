@@ -1,6 +1,6 @@
 # Inter-domain routing component and its boundaries
 
-[PRP-08 Section 11](https://datatracker.ietf.org/doc/html/draft-kapiyoldas-prp-08#section-11) specifies the current experimental behaviour. The earlier design below records policy ideas from the first multi-domain model. The implementation does not establish BGP sessions or provide a migration mechanism.
+[PRP-09 Section 13](https://datatracker.ietf.org/doc/html/draft-kapiyoldas-prp-09#section-13) specifies the current experimental behaviour. The earlier design below records policy ideas from the first multi-domain model. The implementation does not establish BGP sessions or provide a migration mechanism.
 
 ## Objective and boundaries
 

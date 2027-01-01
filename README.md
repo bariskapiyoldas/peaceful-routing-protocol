@@ -114,7 +114,7 @@ A [scheduling experiment](docs/prp-spf-timing.md) found that the order in which 
 
 ### 4.5. Reproduction after revision 09
 
-The [post-publication study](docs/prp-post09.md) checks every installed next hop on two historical carrier graphs and exercises a JavaScript border peer against the Python engine. The [exit trial summary](results/prp-exit-summary.csv) separates 200 recorded trials by software build, routing configuration and event.
+[Route withdrawal trials](docs/prp-exit-lab.md#route-withdrawal) give first measurements whose two sides are not yet comparable. The [post-publication study](docs/prp-post09.md) checks every installed next hop on two historical carrier graphs and exercises a JavaScript border peer against the Python engine. The [exit trial summary](results/prp-exit-summary.csv) separates 200 recorded trials by software build, routing configuration and event.
 
 ## 5. Specification and implementation
 

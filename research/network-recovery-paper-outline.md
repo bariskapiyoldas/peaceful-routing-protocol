@@ -1,5 +1,7 @@
 # Research manuscript plan — safe old-path capacity reuse
 
+> Historical record of 30 December 2026, kept unchanged below. A different, later letter was submitted to *IEEE Networking Letters*; see the [article repository](https://github.com/bariskapiyoldas/evidence-aware-admission).
+
 **Status:** research design, not a submitted, accepted, or peer-reviewed paper. Do not reuse the Internet-Draft as a paper without substantial new analysis and original experiments.
 
 ## Working title
