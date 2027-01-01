@@ -1,6 +1,6 @@
 # PRP metric profiles and path selection (research specification)
 
-> The experimental selector in this note uses feasibility filters and weights distinct from the [PRP-08 cost implementation](../prpd/metrics.py). Its capacity checks do not run in the routing daemon.
+> The experimental selector in this note uses feasibility filters and weights distinct from the [PRP-09 cost implementation](../prpd/metrics.py). Its capacity checks do not run in the routing daemon.
 
 **Status:** Prototype semantics. Not an IETF-agreed protocol profile. Reference implementation: `src/prp_multimetric.py`.
 

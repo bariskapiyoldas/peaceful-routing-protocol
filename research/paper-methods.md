@@ -1,5 +1,7 @@
 # Methods — initial synthetic timeline comparison
 
+> Historical method note, written before results were generated. Its Results section was not completed here.
+
 ## Study design
 
 This exploratory study compares three admission rules for a **single resource** under a fixed background load. Capacity is 100 Gbit/s, background is 57 Gbit/s, the pending new demand is 20 Gbit/s, and the old contribution is bounded by 38 Gbit/s. A discrete time step represents one second of average offered load. The selected-path rule releases the old claim immediately; binary drain waits for an observed completion; partial-bound uses a trusted per-interval upper bound.

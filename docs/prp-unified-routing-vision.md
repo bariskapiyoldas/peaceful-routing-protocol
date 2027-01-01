@@ -71,4 +71,4 @@ Fast recovery is a first-class requirement, but no measured millisecond converge
 
 **G5:** Implement authenticated transport, real forwarding, restart recovery, adversarial tests and performance comparisons against OSPF/IS-IS/BGP baselines.
 
-**G6:** PRP -02 RFCXML is prepared and [CI #193](https://github.com/bariskapiyoldas/peaceful-routing-protocol/actions/runs/52835754216) passed. External technical review, message-level interoperability semantics, and author-led Datatracker submission is complete; independent technical review remains a separate gate.
+**G6:** PRP -02 RFCXML is prepared and [CI #193](https://github.com/bariskapiyoldas/peaceful-routing-protocol/actions/runs/52835754216) passed. The author then submitted revision -02 to Datatracker. External technical review and message-level interoperability semantics remained open at that stage.
