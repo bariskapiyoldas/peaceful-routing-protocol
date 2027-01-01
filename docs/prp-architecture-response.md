@@ -6,7 +6,7 @@
 
 **Decision.** Retain PRP as a laboratory vehicle. The evidence does not justify replacing any part of Internet routing or adopting a new wire protocol. The preferred engineering approach is to test existing routing and traffic engineering mechanisms first.
 
-This note addresses the architectural questions raised about Sections 1, 2 and 18 of revision 08. The [candidate cross-reference](prp-rfc-review.md#revision-09) maps these questions to revision 09. It supplements the archived text without changing the protocol. An answer that identifies a missing comparison leaves the corresponding research question open.
+This note addresses the architectural questions raised about Sections 1, 2 and 18 of revision 08. The [revision cross-reference](prp-rfc-review.md#revision-09) maps these questions to revision 09. It supplements the archived text without changing the protocol. An answer that identifies a missing comparison leaves the corresponding research question open.
 
 ## 1. What application motivates the work?
 
@@ -90,12 +90,12 @@ If a future study establishes a need, begin with offline replay and then shadow 
 
 ## 10. What would justify further protocol work?
 
-The unsubmitted [PRP-09 reading copy](../draft/draft-kapiyoldas-prp-09.txt) adds the requested problem statement and hypotheses with rejection rules, and states that no replacement architecture is proposed.
+The [published PRP-09 text](../draft/draft-kapiyoldas-prp-09.txt) adds the requested problem statement and hypotheses with rejection rules, and states that no replacement architecture is proposed.
 
-**Decision as of this review.** The case for replacing existing protocols remains unproven. The next comparison uses the same traffic and failure schedules with an existing IGP. [Test design and rejection criteria](prp-comparison-plan.md).
+**Decision as of this review.** The case for replacing existing protocols remains unproven. The [exit experiments](prp-exit-lab.md) address H4. The next comparison concerns steering an indivisible flow with a deployed IGP. [Test design and rejection criteria](prp-comparison-plan.md).
 
-The [decision criteria](prp-architecture.md#decision-criteria-and-work-plan) separate a useful steering policy from a requirement for a new protocol. The pilot rejects a uniform advantage for the optional load term. The class-specific simulation now supplies a counterexample. Comparisons with actual routing stacks, packet-level failure tests and independent replication remain open.
+The [decision criteria](prp-architecture.md#decision-criteria-and-work-plan) separate a useful steering policy from a requirement for a new protocol. The pilot rejects a uniform advantage for the optional load term. The class-specific simulation now supplies a counterexample. The five-router packet trials leave combined failures, independent replication and a matched steering experiment open.
 
-Section 18 of revision 08 (Section 21 of revision 09) also calls for independent interoperability, bounded route changes, absence of persistent loops after failures and real topologies of at least 100 routers. A finite run, a second codec and a simulated topology cannot establish these conditions. Meeting the implementation objectives would still leave the architectural question to be answered.
+Section 18 of revision 08 (Section 21 of revision 09) also calls for independent interoperability, bounded route changes, absence of persistent loops after failures and real topologies of at least 100 routers. The [historical topology runs and test peer](prp-post09.md) extend coverage. Independent interoperability and stability under varied demand remain open. Meeting the implementation objectives would still leave the architectural question to be answered.
 
 If existing mechanisms suffice, publish the comparative findings as research and retain PRP as a reproducible test vehicle. Reconsider a change to the protocol mechanisms only if reviewers can identify the contribution, reproduce it and explain why a smaller extension or composition would be inadequate.

@@ -1,6 +1,6 @@
 # Failure recovery: PRP compared with FRR
 
-How long is traffic interrupted when a link fails? This tests hypothesis H4 of the [PRP-09 candidate](../draft/draft-kapiyoldas-prp-09.txt): that routing within and between domains in one implementation shortens recovery after exit loss.
+How long is traffic interrupted when a link fails? This tests hypothesis H4 of the [published PRP-09 draft](../draft/draft-kapiyoldas-prp-09.txt): that routing within and between domains in one implementation shortens recovery after exit loss.
 
 **H4 is not supported.** PRP recovered faster than FRR as distributed, but most of that difference came from two internal waits in FRR.
 
@@ -27,7 +27,7 @@ Median time in milliseconds to continuous delivery. Exit-link data: [distributio
 | FRR setting | OSPF | IS-IS | OSPF, ADD-PATH | IS-IS, ADD-PATH |
 | --- | ---: | ---: | ---: | ---: |
 | Distribution package | 177 | 177 | 126 | 127 |
-| Source build, 50 ms | 178 | 177 | 128 | 127 |
+| Source build, 50 ms | 177 | 178 | 127 | 126 |
 | BGP wait 0 | 27 | 27 | 28 | 27 |
 | BGP and zebra waits 0 | 7 | 6 | 7 | 7 |
 
@@ -51,6 +51,14 @@ PRP: 175.
 
 PRP: 4. Probes lost were at most one for PRP and OSPF without the waits.
 
+## Measurement audit
+
+The [summary](../results/prp-exit-summary.csv) reports 200 original trials in 28 groups, including a separate PRP control in the timer series. Recompute with `python3 -m benchmarks.exit_summary`. The source-build row above uses medians from the archived rows rounded to the nearest millisecond. The 126–127 ms carrier-loss comparison uses packaged FRR with ADD-PATH enabled. The two corresponding diagnostic medians are 7.019 and 6.551 ms. Across all four diagnostic configurations they span 5.8095–7.019 ms.
+
+Recovery starts immediately before issuing the failure command. Its endpoint is the send timestamp of the first probe in the final uninterrupted sequence observed on the expected interface. The last attempt is excluded to avoid a shutdown race. For internal-link loss the final ingress to router 4 remains unchanged. A probe can still arrive on that interface before the command has completed. Thus a 4 ms observation does not establish a 4 ms control-plane response. Silent loss uses several sequential filter changes. The 5 ms nominal spacing, injection time and run-to-run variation matter when comparing small differences.
+
+The historical lost column includes any failed local send attempts. The updated harness records errno in each sender trace and reports local_send_errors separately as a subset of missing attempts. The original files remain unchanged. Subtracting this subset still cannot distinguish a network drop from a receiver-side drop.
+
 ## Reading
 
 The earlier observation that PRP recovered in 12 ms against 126 ms was real for the packaged software and says little about protocol design. With the waits removed, separate protocols were faster after carrier loss and close behind PRP after silent loss. ADD-PATH mattered with the waits in place and made no difference without them.
@@ -66,7 +74,7 @@ One five router topology, one destination prefix, no load. Route withdrawal, res
 Run as root on a disposable Linux host with FRR installed.
 
 ```sh
-mkdir traces && python3 -m benchmarks.exit_lab traces 10
+mkdir traces traces2 && python3 -m benchmarks.exit_lab traces 10
 LAB_EVENT=silent-exit python3 -m benchmarks.exit_lab traces2 5 prp,ospfd-addpath,isisd-addpath
 ```
 

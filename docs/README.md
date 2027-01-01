@@ -2,11 +2,13 @@
 
 **Barış Kapıyoldaş** · Protocol designer and author
 
-Start with the [architectural answers](prp-architecture-response.md) and the [comparison plan](prp-comparison-plan.md). PRP-08 is the fixed experimental baseline. The laboratory studies do not establish a need to replace deployed routing protocols. An unsubmitted [PRP-09 draft](../draft/draft-kapiyoldas-prp-09.txt) states the problem, hypotheses and scope following architectural review.
+Start with the [architectural answers](prp-architecture-response.md) and the [comparison plan](prp-comparison-plan.md). PRP-09 is the published individual Internet-Draft. The laboratory studies do not establish a need to replace deployed routing protocols. The [revision 09 text](../draft/draft-kapiyoldas-prp-09.txt) states the problem, hypotheses and scope following architectural review.
 
 ## Current routing work
 
-- [Revision 09 evidence and outstanding questions](prp-rfc-review.md#revision-09) · [Candidate RFCXML](../draft/draft-kapiyoldas-prp-09.xml)
+- [Post-publication evidence and research plan](prp-post09.md)
+
+- [Revision 09 evidence and outstanding questions](prp-rfc-review.md#revision-09) · [Published RFCXML](../draft/draft-kapiyoldas-prp-09.xml)
 
 - [Peaceful Routing Protocol (PRP)](../README.md)
 - [Peaceful Routing Protocol history](../CHANGELOG.md)

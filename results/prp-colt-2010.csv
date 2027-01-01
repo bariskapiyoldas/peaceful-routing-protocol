@@ -1,0 +1,10 @@
+phase,traffic,pairs,ecmp_pairs,missing,invalid,mismatched
+initial,balanced,23256,2049,0,0,0
+initial,latency,23256,2049,0,0,0
+initial,bulk,23256,2049,0,0,0
+cut-13-31,balanced,23256,1890,0,0,0
+cut-13-31,latency,23256,1890,0,0,0
+cut-13-31,bulk,23256,1890,0,0,0
+restored,balanced,23256,2049,0,0,0
+restored,latency,23256,2049,0,0,0
+restored,bulk,23256,2049,0,0,0

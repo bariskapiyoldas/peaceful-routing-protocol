@@ -11,7 +11,7 @@ The Peaceful Routing Protocol (PRP) is an experimental IPv4 routing protocol. Wi
 
 Two questions guide the experiments. How often does a route change when its cost depends on the traffic it carries? How often do transient loops occur when routers install new routes at different times?
 
-The [architectural review response](docs/prp-architecture-response.md) explains the application, the alternatives using existing protocols and the limits of the evidence. [PRP-08](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/08/) remains the published revision. The [PRP-09 candidate](draft/draft-kapiyoldas-prp-09.txt) sets out the problem and four hypotheses. A [model of ordered updates](docs/prp-ordered-fib.md) eliminated the observed loops but increased unreachable samples after sudden failure. [Recovery tests](docs/prp-exit-lab.md) found that PRP restored delivery sooner than packaged FRR mainly because of two internal FRR waits, not because of protocol design. The evidence does not establish a need to replace existing protocols.
+The [architectural review response](docs/prp-architecture-response.md) explains the application, the alternatives using existing protocols and the limits of the evidence. [Revision 09](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/09/) sets out the problem and four hypotheses. A [model of ordered updates](docs/prp-ordered-fib.md) eliminated the observed loops but increased unreachable samples after sudden failure. [Recovery tests](docs/prp-exit-lab.md) found that PRP restored delivery sooner than packaged FRR mainly because of two internal FRR waits, not because of protocol design. The evidence does not establish a need to replace existing protocols.
 
 The [documentation index](docs/README.md) separates the routing implementation from earlier design proposals and capacity experiments. The [review response](docs/prp-architecture-response.md) maps the open questions to tests and publication decisions.
 
@@ -112,12 +112,16 @@ In a [dual-exit simulation](docs/prp-boundary.md), two routers forwarded traffic
 
 A [scheduling experiment](docs/prp-spf-timing.md) found that the order in which routers recompute paths affects loop duration. Prioritizing a withdrawal when a local external alternative exists reduced looping in this fixture. Some loops persisted, particularly on the longer link. In [216 further paired trials](docs/prp-spf-stress.md) across three nine-router topologies, loop counts were unchanged. Only the mesh showed fewer snapshots with a missing forwarding branch.
 
+### 4.5. Reproduction after revision 09
+
+The [post-publication study](docs/prp-post09.md) checks every installed next hop on two historical carrier graphs and exercises a JavaScript border peer against the Python engine. The [exit trial summary](results/prp-exit-summary.csv) separates 200 recorded trials by software build, routing configuration and event.
+
 ## 5. Specification and implementation
 
-PRP is an individual Internet-Draft for controlled experiments. It has no IETF endorsement and does not interoperate with OSPF, IS-IS or BGP. Revisions 07, 08 and the proposed revision 09 describe packet version 2 and the optional version 3. Both ends of a link must use the same packet version.
+PRP is an individual Internet-Draft for controlled experiments. It has no IETF endorsement and does not interoperate with OSPF, IS-IS or BGP. Revisions 07, 08 and 09 describe packet version 2 and the optional version 3. Both ends of a link must use the same packet version.
 
-- [Revision 09 for review, unsubmitted](draft/draft-kapiyoldas-prp-09.txt) · [RFCXML](draft/draft-kapiyoldas-prp-09.xml) · [Evidence and open questions](docs/prp-rfc-review.md#revision-09)
-- [Published Internet-Draft, revision 08](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/08/) · [Text](draft/draft-kapiyoldas-prp-08.txt) · [RFCXML](draft/draft-kapiyoldas-prp-08.xml)
+- [Published Internet-Draft, revision 09](draft/draft-kapiyoldas-prp-09.txt) · [RFCXML](draft/draft-kapiyoldas-prp-09.xml) · [Evidence and open questions](docs/prp-rfc-review.md#revision-09)
+- [Previous revision 08](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/08/) · [Text](draft/draft-kapiyoldas-prp-08.txt) · [RFCXML](draft/draft-kapiyoldas-prp-08.xml)
 - [Routing protocol, revision 07](draft/draft-kapiyoldas-prp-07.txt) · [RFCXML](draft/draft-kapiyoldas-prp-07.xml)
 - [Draft history and companion documents](draft/README.md)
 - [Implementation status and open issues](draft/protocol-readiness-matrix.md)
@@ -128,4 +132,4 @@ IPv6, area hierarchy, congestion control, complete microloop prevention and inde
 
 ## License
 
-The source code and other repository files are licensed under the [Apache License 2.0](LICENSE), except for the Internet-Drafts in [draft/](draft/) (the `draft-kapiyoldas-*` files). Those are subject to [BCP 78 and the IETF Trust's Legal Provisions](https://trustee.ietf.org/license-info), as stated in each document.
+The [historical graph data](benchmarks/data/README.md) retain their CC BY 4.0 attribution. The remaining source code and other repository files are licensed under the [Apache License 2.0](LICENSE), except for the Internet-Drafts in [draft/](draft/) (the `draft-kapiyoldas-*` files). Those are subject to [BCP 78 and the IETF Trust's Legal Provisions](https://trustee.ietf.org/license-info), as stated in each document.

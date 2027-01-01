@@ -1,10 +1,10 @@
 # Existing-protocol comparison plan
 
-**Status** · [Decision-rule replay and closed-loop simulation completed](prp-policy-transfer.md). Operational trials with existing routing stacks remain open. [Review questions](prp-architecture-response.md) · [Simulation evidence](prp-architecture.md) · [Class-specific observations](prp-class-repair.md)
+**Status** · [Decision-rule replay and closed-loop simulation completed](prp-policy-transfer.md). The [five-router exit trials](prp-exit-lab.md) tested H4 with Linux namespaces. Matched operational steering trials for H1 and H2 remain open. [Review questions](prp-architecture-response.md) · [Simulation evidence](prp-architecture.md) · [Class-specific observations](prp-class-repair.md)
 
 ## Decision to make
 
-Can an operator meet the same forwarding objective with an existing IGP and an ingress policy? Start with configured costs and add only the components the application needs. Retain separate internal and external routing unless an experiment identifies an unmet requirement. The laboratory daemon remains fixed at the revision 08 baseline.
+Can an operator meet the same forwarding objective with an existing IGP and an ingress policy? Start with configured costs and add only the components the application needs. Retain separate internal and external routing unless an experiment identifies an unmet requirement. Revision 09 retained the revision 08 packet procedures. The [next experiments](prp-post09.md) keep those procedures fixed.
 
 ## A. Indivisible flow
 
