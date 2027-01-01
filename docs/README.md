@@ -13,6 +13,7 @@ Start with the [architectural answers](prp-architecture-response.md) and the [co
 - [PRP experimental publication review](prp-rfc-review.md)
 - [PRP reference implementation and laboratory guide](prpd-lab.md)
 - [Can an ingress policy reproduce the PRP load decision?](prp-policy-transfer.md)
+- [Transient forwarding loops during an exit change](prp-boundary.md)
 - [Existing-protocol comparison plan](prp-comparison-plan.md)
 - [Forwarding exposure by class](prp-class-repair.md)
 - [Internet-Draft sources](../draft/README.md)

@@ -108,6 +108,8 @@ The [all-path observer](prpd/diagnostics.py) checks every equal-cost forwarding 
 
 A [standalone ingress policy](docs/prp-policy-transfer.md) reproduced the load-sensitive path at all 1,440 sampled points across twelve runs, both in replay and with its own feedback. It assumed two available paths and identical access to measurements. The experiment isolates path selection. It leaves the cost of learning, installing and maintaining those paths open.
 
+In a [dual-exit simulation](docs/prp-boundary.md), two routers forwarded traffic back to each other for 80 consecutive 1 ms samples during a peer failure with unrelated route updates. The paired run without those updates showed no loop. Both runs selected the expected provider route by the end of the trial.
+
 ## 5. Specification and implementation
 
 PRP is an individual Internet-Draft for controlled experiments. It has no IETF endorsement and does not interoperate with OSPF, IS-IS or BGP. Revisions 07 and 08 describe packet version 2 and the optional version 3. Both ends of a link must use the same packet version.

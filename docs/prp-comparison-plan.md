@@ -29,6 +29,8 @@ Vary alternates and local convergence delay separately. Keep installation traces
 
 ## C. Internal and external policy
 
+The [PRP simulation](prp-boundary.md) covers adjacency failures and unrelated prefix changes. Preserve its 75 ms case as a paired control. Repeat the test with a route withdrawal over a live session and compare both failure modes against a separate stack. Record the FIB installation order at routers 2 and 3.
+
 Use two exits, a permitted primary route and an alternate learned under a different relationship. Record an explicit allow-list of permitted exports and keep it identical for the separate IGP/BGP and PRP trials. Run withdrawal alone, internal failure alone, both event orders and a simultaneous case. Include external update bursts during internal repair.
 
 Capture selected exits, advertisements at each boundary, internal repair latency, memory and update volume. A single forbidden export or disclosure of private topology fails the policy check. A faster decision cannot compensate for a policy violation. Report any difference in filtering semantics before attributing timing to integration.

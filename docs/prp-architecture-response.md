@@ -68,7 +68,9 @@ The shared implementation makes it possible to trace an external withdrawal, exi
 
 Each domain still controls its own topology, trust anchors, policy and disclosure. A common header does not align those authorities. Shared processing may also allow external update bursts to delay internal repair.
 
-A boundary experiment would compare the same dual-exit topology and import/export rules under two arrangements, a separate IGP with BGP and the combined PRP implementation. Replay the same external withdrawals during an internal failure. Measure time to a usable permitted exit, forbidden exports, internal update latency, CPU and memory. Any policy violation rules out a deployment claim. If separate protocols provide equivalent service, retain the separation.
+The [PRP boundary experiment](prp-boundary.md) found a transient loop when an internal link failed 75 ms before a peering link during unrelated route updates. The export checks passed even while two internal routers disagreed on the next hop. This separates policy compliance from forwarding continuity. The cause of the timing difference remains open.
+
+The next experiment should compare the same dual-exit topology and import/export rules under two arrangements, a separate IGP with BGP and the combined PRP implementation. Replay the same external withdrawals during an internal failure. Measure time to a usable permitted exit, forbidden exports, internal update latency, CPU and memory. Any policy violation rules out a deployment claim. If separate protocols provide equivalent service, retain the separation.
 
 ## 8. Which benefits are specific to PRP?
 
