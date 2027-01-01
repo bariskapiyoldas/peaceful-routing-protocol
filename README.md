@@ -110,7 +110,7 @@ A [standalone ingress policy](docs/prp-policy-transfer.md) reproduced the load-s
 
 In a [dual-exit simulation](docs/prp-boundary.md), two routers forwarded traffic back to each other for 80 consecutive 1 ms samples during a peer failure with unrelated route updates. The paired run without those updates showed no loop. Both runs selected the expected provider route by the end of the trial.
 
-A [scheduling experiment](docs/prp-spf-timing.md) found that the order in which routers recompute paths affects loop duration. Prioritizing a withdrawal when a local external alternative exists reduced looping in this fixture. Some loops persisted, particularly on the longer link.
+A [scheduling experiment](docs/prp-spf-timing.md) found that the order in which routers recompute paths affects loop duration. Prioritizing a withdrawal when a local external alternative exists reduced looping in this fixture. Some loops persisted, particularly on the longer link. In [216 further paired trials](docs/prp-spf-stress.md) across three nine-router topologies, loop counts were unchanged. Only the mesh showed fewer snapshots with a missing forwarding branch.
 
 ## 5. Specification and implementation
 
