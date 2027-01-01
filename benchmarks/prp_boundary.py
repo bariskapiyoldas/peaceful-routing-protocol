@@ -61,7 +61,22 @@ class Monitor(Network):
         super()._send(rid, name, packet)
 
 
-def run(case, boot=1, burst=False, trace=None):
+def withdraw(network):
+    """Fixture policy on router 4 only. Keep the route towards provider 5."""
+    origin = network.routers[4]
+    normal = origin._export_table
+
+    def filtered(itf):
+        table = normal(itf)
+        if itf.name == "to2":
+            return tuple(entry for entry in table if entry[0] != TARGET)
+        return table
+
+    origin._export_table = filtered
+    origin._export(network.now)
+
+
+def run(case, boot=1, burst=False, trace=None, live=False):
     network = Monitor(seed=1)
     for rid in range(1, 8):
         network.router(rid, domain=1 if rid <= 3 else rid)
@@ -81,6 +96,11 @@ def run(case, boot=1, burst=False, trace=None):
     if not all(network.counts[p] for _, p in BORDERS):
         raise AssertionError("missing initial export")
     network.counts.clear()
+    if live:
+        peer = network.routers[2].interfaces["to4"]
+        original_session = (peer.session, peer.peer_session)
+        if TARGET not in peer.learned:
+            raise AssertionError("missing initial peer advertisement")
     provider = network.routers[5]
     own = provider.prefixes[:]
     samples = {cls: Counter() for cls in CLASSES}
@@ -90,6 +110,9 @@ def run(case, boot=1, burst=False, trace=None):
     previous = None
     for ms in range(1000):
         for event in EVENTS[case].get(ms, ""):
+            if live and event == "E":
+                withdraw(network)
+                continue
             edge = (1, 2) if event == "I" else (2, 4)
             network.cut(*edge, detected=True)
         if burst and ms in (0, 10, 20, 30, 40, 50):
@@ -113,6 +136,11 @@ def run(case, boot=1, burst=False, trace=None):
             if path != expected:
                 last_bad[cls] = ms
         network.run(0.001, step=0.001)
+    if live:
+        session = network.routers[2].interfaces["to4"]
+        if (session.state != "FULL" or TARGET in session.learned
+                or (session.session, session.peer_session) != original_session):
+            raise AssertionError("expected withdrawal on an established session")
     customer = network.routers[7].interfaces["to1"].learned
     if customer.get(TARGET) != ((1, 5, 4) if expected[-2] == 5 else (1, 4)):
         raise AssertionError("customer did not learn final path")

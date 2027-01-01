@@ -39,3 +39,19 @@ class BoundaryTests(unittest.TestCase):
         self.assertIn((76, ("to3",), ("to3",), ("to2",)), trace)
         self.assertEqual(trace[-1], (156, ("to3",), ("to3",), ("to5",)))
         self.assertTrue(all(r["loop"] == 0 for r in run("internal_first_75")))
+
+    def test_live_withdrawal_pair(self):
+        for boot in (1, 2, 3):
+            for burst, end in ((False, 77), (True, 156)):
+                with self.subTest(boot=boot, burst=burst):
+                    trace = []
+                    rows = list(run("internal_first_75", boot, burst, trace, live=True))
+                    self.assertEqual(trace, [
+                        (0, ("to3",), ("to4",), ("to2",)),
+                        (76, ("to3",), ("to3",), ("to2",)),
+                        (end, ("to3",), ("to3",), ("to5",)),
+                    ])
+                    for row in rows:
+                        self.assertEqual(row["loop"], end - 76)
+                        self.assertEqual(row["unreachable"], 0)
+                        self.assertEqual(row["final_from_ms"], end)

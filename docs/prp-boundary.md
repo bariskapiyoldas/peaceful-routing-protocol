@@ -36,6 +36,19 @@ Router 5 withdraws its own prefix at 0, 20 and 40 ms and restores it at 10, 30 a
 
 The sweep followed an initial observation at 25 ms. Only the 75 ms burst case produced a sampled loop. The matrix also includes no failure, either failure alone, external failure first by 25 ms and both callback orders at the same instant. No control without background changes produced a sampled loop. All cases reached the expected path by the end of the observation window.
 
+## Withdrawal with the peering session up
+
+A separate [paired test](../tests/test_prp_boundary.py) repeats the 75 ms case while keeping link 2–4 up. A fixture on router 4 filters the destination only from its exports to router 2. The normal sender transmits a replacement table. Router 5 retains its route. The test checks that router 2 loses the peer route and the session identifiers remain unchanged.
+
+| Event at 75 ms | Background changes | Unreachable samples | Loop samples | Final path from (ms) |
+|---|---|---:|---:|---:|
+| Link down | None | 1 | 0 | 76 |
+| Link down | Six | 1 | 80 | 156 |
+| Live withdrawal | None | 0 | 1 | 77 |
+| Live withdrawal | Six | 0 | 80 | 156 |
+
+In both live trials router 2 switches at 76 ms. Router 3 switches at 77 or 156 ms. A burst is therefore unnecessary for a loop in this fixture. Its presence extends the observed disagreement by 79 samples in the live pair. This is a targeted follow-up selected after the sweep. The six additional simulations (two settings and three boots) are reproduced by the unit test and excluded from the sweep CSV.
+
 ## Reproduction and limits
 
 Run from the repository root with the PRP Python dependencies installed.
@@ -50,4 +63,4 @@ The [experiment](../benchmarks/prp_boundary.py) uses packet version 3, 1 ms link
 
 Each millisecond from 0 through 999, after local events and before the next simulator step, the observer follows the first installed next hop from 1 to 4. Peer, provider, unreachable and loop counts sum to 1,000 per row. The final_from_ms field gives the first sample of the uninterrupted final path through the end of the window. Table counts and outbound ROUTES bytes exclude warm-up and repeat across class rows. Count them once per simulation. The [regression test](../tests/test_prp_boundary.py) preserves the observed failure for comparison with future repairs.
 
-These are virtual forwarding snapshots. They cannot establish packet loss, loop frequency in operational networks or a speed advantage. Physical adjacency loss here differs from receiving a withdrawal over a live session. Next controls include a live-session withdrawal, an identical separate-stack trial, packet probes, CPU and memory measurements and independent replication.
+These are virtual forwarding snapshots. They cannot establish packet loss, loop frequency in operational networks or a speed advantage. Physical adjacency loss here differs from receiving a withdrawal over a live session. Next controls include a wider live-withdrawal sweep, an identical separate-stack trial, packet probes, CPU and memory measurements and independent replication.
