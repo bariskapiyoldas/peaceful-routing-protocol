@@ -2,13 +2,30 @@
 
 **Author and protocol designer** — Barış Kapıyoldaş
 **Possible publication route, on hold** — Experimental, Independent Stream  
-**Scope** — [Repository text](../draft/draft-kapiyoldas-prp-08.txt) · [RFCXML](../draft/draft-kapiyoldas-prp-08.xml) · [Datatracker](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/)
+**Published baseline** — [Repository text](../draft/draft-kapiyoldas-prp-08.txt) · [RFCXML](../draft/draft-kapiyoldas-prp-08.xml) · [Datatracker](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/)
 
 The [archive verification run](https://github.com/bariskapiyoldas/peaceful-routing-protocol/actions/runs/53021769518) confirmed that the IETF archive and [repository XML](https://github.com/bariskapiyoldas/peaceful-routing-protocol/blob/baf66028504681148655892bfdc9067d8549ea1e/draft/draft-kapiyoldas-prp-08.xml) match byte for byte. SHA-256 `0d65027c0e42e6580e2de1607028a6f59b8ebcccea14aa92dc6354299b46ee56`.
 
-## Publication decision on hold
+## Revision 09
 
-The [response to review section 2.1](prp-architecture-response.md) records the current position. No PRP-specific architectural advantage has been demonstrated. An Independent Stream submission is on hold. The [comparison plan](prp-architecture.md) sets out what would change that decision.
+[Candidate XML](../draft/draft-kapiyoldas-prp-09.xml) · [Reading copy](../draft/draft-kapiyoldas-prp-09.txt) · [Source and build instructions](../draft/README.md)
+
+Revision 09 is an unsubmitted response to architectural review. It preserves the packet formats, procedures, and examples in revision 08. It describes the application in Section 2, the hypotheses in Section 3, alternatives in Section 4, the ordered-update comparison in Section 12.1, coexistence in Section 19 and evaluation in Section 21.
+
+| Question | Evidence and remaining uncertainty |
+| --- | --- |
+| H1. Does the load metric consistently improve on simple steering? | [Twelve comparisons](prp-policy-transfer.md) yielded less excess volume in three cases, more in seven and equal volume in two. |
+| H2. Does the decision require a PRP router? | A separate selector matched all 1,440 observations given the same paths and measurements. The cost of acquiring those inputs remains open. |
+| H3. Does local delay match ordered updates on loop exposure? | [The ordering model](prp-ordered-fib.md) reduced 994 looping samples to zero. On sudden failure the unreachable count rose from 2,120 to 10,098. These are balanced-class snapshots with one branch selected. |
+| H4. Does integration shorten recovery after exit loss? | Untested against a separate IGP and BGP stack with equivalent policy. [Comparison design](prp-comparison-plan.md). |
+
+The [candidate validation run](https://github.com/bariskapiyoldas/peaceful-routing-protocol/actions/runs/53150723581) passed 513 unit tests, regenerated the XML, verified the examples with the Go codec and rendered the same text as the reading copy. Submission lint reported one comment for the Turkish characters in the author's name. Candidate XML SHA-256 `4f286eb27178c7478e9b3ddf19d70610088383141d7da7064598c727daf49f60`.
+
+The [evidence checks](../tests/test_prp09_evidence.py) cover the stored trial matrix, vector continuity, and internal references. Review the generated rendering, submission diagnostics and author information before posting. The [existing contribution record](../draft/draft-kapiyoldas-prp-09.txt#L1375) remains in the acknowledgments.
+
+## Independent Stream decision on hold
+
+The [response to review section 2.1](prp-architecture-response.md) records the current position. No PRP-specific architectural advantage has been demonstrated. An Independent Stream submission is on hold. The [comparison plan](prp-comparison-plan.md) sets out what would change that decision.
 
 ## Why study this experiment?
 
@@ -47,11 +64,11 @@ These are median process CPU times on one Linux x86-64 host. The last column inc
 
 Use the [matched comparison plan](prp-comparison-plan.md) to separate the effects of the algorithm, measurement source, repair and protocol implementation.
 
-1. **Section 1, application.** Can a conventional IGP and an ingress steering policy address the indivisible-flow problem under the same information and timing constraints? Identify a concrete operational requirement if they cannot.
-2. **Section 2, alternatives.** Specify an existing implementation and configuration for a matched trial. Separate the benefits of a policy from the effects of its transport, failure detector and forwarding hardware.
-3. **Section 18, evaluation.** Identify a trace on which a preselected alternative fails. Report the traffic class, excess volume, route changes, worst loop duration and reachability. Include negative results and the exact conditions needed to reproduce them.
+1. **Revision 08 Section 1, application.** Can a conventional IGP and an ingress steering policy address the indivisible-flow problem under the same information and timing constraints? Identify a concrete operational requirement if they cannot.
+2. **Revision 08 Section 2, alternatives.** Specify an existing implementation and configuration for a matched trial. Separate the benefits of a policy from the effects of its transport, failure detector and forwarding hardware.
+3. **Revision 08 Section 18, evaluation.** Identify a trace on which a preselected alternative fails. Report the traffic class, excess volume, route changes, worst loop duration and reachability. Include negative results and the exact conditions needed to reproduce them.
 
-An external architectural review has raised these questions. Independent replication of the experiments and independent protocol interoperability remain outstanding. A later revision is optional. Keep revision 08 unchanged while evaluating these questions.
+An external architectural review has raised these questions. Independent replication of the experiments and independent protocol interoperability remain outstanding. Revision 09 records the review response while the implementation remains fixed.
 
 ## Additional implementation exercises
 
@@ -63,7 +80,7 @@ An external architectural review has raised these questions. Independent replica
 Run from the repository root with Python 3.12, the cryptography package and Go installed.
 
 ```sh
-go run verification/prp_vectors.go draft/draft-kapiyoldas-prp-08.xml
+go run verification/prp_vectors.go draft/draft-kapiyoldas-prp-08.xml draft/draft-kapiyoldas-prp-09.xml
 python3 -m benchmarks.prpd_lsp_cost
 python3 -m benchmarks.prpd_microloops
 python3 -m benchmarks.prpd_stability

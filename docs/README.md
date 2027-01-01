@@ -6,6 +6,8 @@ Start with the [architectural answers](prp-architecture-response.md) and the [co
 
 ## Current routing work
 
+- [Revision 09 evidence and outstanding questions](prp-rfc-review.md#revision-09) · [Candidate RFCXML](../draft/draft-kapiyoldas-prp-09.xml)
+
 - [Peaceful Routing Protocol (PRP)](../README.md)
 - [Peaceful Routing Protocol history](../CHANGELOG.md)
 - [Architectural justification for PRP](prp-architecture-response.md)

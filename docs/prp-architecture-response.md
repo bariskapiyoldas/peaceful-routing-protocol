@@ -6,7 +6,7 @@
 
 **Decision.** Retain PRP as a laboratory vehicle. The evidence does not justify replacing any part of Internet routing or adopting a new wire protocol. The preferred engineering approach is to test existing routing and traffic engineering mechanisms first.
 
-This note addresses the architectural questions raised about Sections 1, 2 and 18. It supplements the archived text without changing the protocol. An answer that identifies a missing comparison leaves the corresponding research question open.
+This note addresses the architectural questions raised about Sections 1, 2 and 18 of revision 08. The [candidate cross-reference](prp-rfc-review.md#revision-09) maps these questions to revision 09. It supplements the archived text without changing the protocol. An answer that identifies a missing comparison leaves the corresponding research question open.
 
 ## 1. What application motivates the work?
 
@@ -50,7 +50,7 @@ Class-specific forwarding and repair form a second experiment. Security processi
 
 No. [Khanna and Zinky](https://pdos.csail.mit.edu/archive/decouto/papers/khanna89.pdf) describe the historical problem. [TeXCP](https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/sigcomm05_kandula.pdf) illustrates a different design space with traffic splitting. The PRP pilot keeps a single flow intact.
 
-Section 9 reports 120 changes in 600 seconds without damping and ten with damping. Those ten changes still represent oscillation. The default disables the explicit utilisation term. Measured delay and loss can themselves respond to traffic, so disabling that term does not prove general stability. The pilot fixed delay and loss to isolate one feedback channel.
+Section 9 of revision 08 reports 120 changes in 600 seconds without damping and ten with damping. Those ten changes still represent oscillation. The default disables the explicit utilisation term. Measured delay and loss can themselves respond to traffic, so disabling that term does not prove general stability. The pilot fixed delay and loss to isolate one feedback channel.
 
 The [matched traces](../results/prp-architecture.csv) show why the choice of control matters. At 800 Mbit/s with 500 Mbit/s background traffic on the preferred path, the load option reduces overload from 600 seconds to 25 seconds. A rule that switches away from a saturated path needs only five seconds and one change, compared with nine changes for the load option. With background traffic confined to the other path, the default avoids overload entirely while the load option creates 20 seconds of overload.
 
@@ -88,12 +88,12 @@ If a future study establishes a need, begin with offline replay and then shadow 
 
 ## 10. What would justify further protocol work?
 
-The unsubmitted [PRP-09 source](../draft/draft-kapiyoldas-prp-09.txt) adds the requested problem statement and hypotheses with rejection rules, and states that no replacement architecture is proposed.
+The unsubmitted [PRP-09 reading copy](../draft/draft-kapiyoldas-prp-09.txt) adds the requested problem statement and hypotheses with rejection rules, and states that no replacement architecture is proposed.
 
 **Decision as of this review.** The case for replacing existing protocols remains unproven. The next comparison uses the same traffic and failure schedules with an existing IGP. [Test design and rejection criteria](prp-comparison-plan.md).
 
 The [decision criteria](prp-architecture.md#decision-criteria-and-work-plan) separate a useful steering policy from a requirement for a new protocol. The pilot rejects a uniform advantage for the optional load term. The class-specific simulation now supplies a counterexample. Comparisons with actual routing stacks, packet-level failure tests and independent replication remain open.
 
-Section 18 also calls for independent interoperability, bounded route changes, absence of persistent loops after failures and real topologies of at least 100 routers. A finite run, a second codec and a simulated topology cannot establish these conditions. Meeting the implementation objectives would still leave the architectural question to be answered.
+Section 18 of revision 08 (Section 21 of revision 09) also calls for independent interoperability, bounded route changes, absence of persistent loops after failures and real topologies of at least 100 routers. A finite run, a second codec and a simulated topology cannot establish these conditions. Meeting the implementation objectives would still leave the architectural question to be answered.
 
-If existing mechanisms suffice, publish the comparative findings as research and retain PRP as a reproducible test vehicle. Reconsider a protocol revision only if reviewers can identify the contribution, reproduce it and explain why a smaller extension or composition would be inadequate.
+If existing mechanisms suffice, publish the comparative findings as research and retain PRP as a reproducible test vehicle. Reconsider a change to the protocol mechanisms only if reviewers can identify the contribution, reproduce it and explain why a smaller extension or composition would be inadequate.

@@ -4,6 +4,11 @@ See [Datatracker](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/) for th
 
 The original laboratory working name was UTSR. The repository uses Peaceful Routing Protocol (PRP) throughout. Earlier results refer to the same experiments. The topology has 21 directed links, correcting the count of 18 in early notes.
 
+## Revision 09 candidate · 1 January 2027
+
+- Added a problem statement, four hypotheses, deployment scope and a [comparison with ordered updates](docs/prp-ordered-fib.md). The draft retains the revision 08 packet formats and examples.
+- Extended automated rendering, submission checks and [evidence tests](tests/test_prp09_evidence.py) to the [candidate](draft/draft-kapiyoldas-prp-09.xml). The published revision remains 08.
+
 ## Policy transfer experiment · 1 January 2027
 
 - Recorded the workloads and comparator before measurement, then tested a [standalone ingress rule](docs/prp-policy-transfer.md) in replay and closed loop. No packet or daemon changes.

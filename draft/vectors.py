@@ -1,4 +1,4 @@
-"""Test vectors shared by PRP drafts 07 and 08."""
+"""Test vectors shared by PRP drafts 07, 08 and 09."""
 import ipaddress
 import os
 import sys

@@ -4,7 +4,7 @@ Can an existing method do better than what PRP does today against transient loop
 
 ## Method
 
-The [benchmark](../benchmarks/prp_ordered_fib.py) repeats the [microloop trial](../benchmarks/prpd_microloops.py): twelve random topologies of 20 routers, eight link losses each, and a fixed 0 to 100 ms forwarding programming time per router. Every 5 ms all ordered pairs are followed through the installed balanced-class tables. One unit is one pair observed looping or unreachable in one sample.
+The [benchmark](../benchmarks/prp_ordered_fib.py) repeats the [microloop trial](../benchmarks/prpd_microloops.py): twelve random topologies of 20 routers, eight link losses each, and a fixed 0 to 100 ms forwarding programming time per router. Every 5 ms the observer follows all ordered source and destination pairs through the installed balanced-class tables. It follows the first usable next hop after failure and the first listed next hop during maintenance. Other equal-cost branches can behave differently. One unit is one pair observed looping or unreachable in one sample.
 
 The ordered arm holds a router's new table for its rank times 110 ms. The rank is the height of the router's subtree in the forwarding trees that use the failed link.
 
@@ -30,7 +30,7 @@ Totals over all twelve topologies ([data](../results/prp-ordered-fib.csv)). The 
 
 For planned changes, ordering removed every sampled loop and loss, which the local delay did not. For sudden failures it removed the loops and lengthened the outage for pairs that no alternate protects. RFC 6976 is meant for use with a repair that covers the failure for as long as the ordering takes; the alternates here cover only some destinations.
 
-PRP has no mechanism that does better than this. A new ordering scheme is not justified until it is shown to improve on oFIB, or on loop-avoidance used with segment routing, on the same cases.
+The local delay did better on reachability after sudden failure and worse on loop exposure. Neither method dominated both measures. A new ordering scheme is not justified until it is shown to improve on oFIB, or on loop-avoidance used with segment routing, on the same cases.
 
 ## Limits
 

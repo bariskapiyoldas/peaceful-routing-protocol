@@ -5,7 +5,7 @@ See the [publication record](https://datatracker.ietf.org/doc/draft-kapiyoldas-p
 | Area | State | Still missing |
 |---|---|---|
 | Architectural need | [Review](../docs/prp-architecture-response.md) and [successful transfer of a two-path policy](../docs/prp-policy-transfer.md) | No demonstrated need to replace an existing IGP or BGP. Run the [matched trials](../docs/prp-comparison-plan.md). |
-| Specification | Packet formats, procedures, metrics, test vectors | A reader other than the author implementing from the text |
+| Specification | [Revision 09 candidate](draft-kapiyoldas-prp-09.xml) retains the revision 08 procedures and vectors | A reader other than the author implementing from the text |
 | Origin authentication | Ed25519 per LSP, prefix authorization | Directory distribution and path validation between domains |
 | Replay and keys | Session echo, durable boot number, link key change, segment receive window | Review by a security reviewer |
 | Transport of large messages | Segmentation, reordering window (simulated to 5 ms of jitter), limit of 8 incomplete messages per interface | Congestion control; fairness (the segment queue is first in, first out, with no priority among messages); measurement on real reordering links |
@@ -15,7 +15,7 @@ See the [publication record](https://datatracker.ietf.org/doc/draft-kapiyoldas-p
 | Load-aware routing | Optional, damped | Stable design for indivisible flows |
 | Convergence | [All-class observer](../docs/prp-class-repair.md) found transient exposure missed by the balanced class | Packet measurements, single-table comparison and a general prevention argument |
 | Interoperability | Python daemon and Go checks for three example values | Independently developed peer implementation |
-| Publication | Individual Internet-Draft. Publication on hold following architectural feedback | Comparative evidence, independent replication and a new publication decision |
+| Publication | Revision 08 posted. Revision 09 unsubmitted. Independent Stream request on hold | Comparative evidence, independent replication and a new publication decision |
 | Name | PRP kept by the author | Abbreviation also used by IEC 62439-3 |
 
 Segment pacing and an optional RFC 8333 local delay are implemented. Still missing: congestion control and complete microloop prevention.

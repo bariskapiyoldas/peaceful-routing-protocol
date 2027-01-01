@@ -31,6 +31,8 @@ A simulator study of [ordered forwarding updates](prp-ordered-fib.md) adds RFC 6
 
 ## C. Internal and external policy
 
+Revision 09 hypothesis H4 asks whether integration shortens recovery after exit loss. For each matched trial measure from the physical cut or the transmission of the withdrawal to the first time all observed branches use a permitted surviving exit continuously through the end of the observation window. Report detection time separately. Fix probe frequency, observation window and clock uncertainty before each trial. Retain unresolved trials as censored observations. Compare paired times separately for each event type and report the spread. A tie within timing resolution gives no evidence of a speed advantage.
+
 The [PRP simulation](prp-boundary.md) covers adjacency failures and unrelated prefix changes. Preserve its 75 ms case as a paired control. The targeted live-session withdrawal at 75 ms also reproduced a loop. The [scheduling study](prp-spf-timing.md) covers twelve offsets and two link delays. Include the [relay and parallel paths](prp-spf-stress.md) where the standby rule failed to reduce loop exposure. Match transmitted update rates as well as local input changes. Compare both failure modes against a separate stack with normal and prioritized exit processing. Record the FIB installation order at routers 2 and 3.
 
 Use two exits, a permitted primary route and an alternate learned under a different relationship. Record an explicit allow-list of permitted exports and keep it identical for the separate IGP/BGP and PRP trials. Run withdrawal alone, internal failure alone, both event orders and a simultaneous case. Include external update bursts during internal repair.

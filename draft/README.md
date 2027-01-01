@@ -2,7 +2,7 @@
 
 **Barış Kapıyoldaş** is the protocol designer, project owner, and author of the PRP specification.
 
-| Source | Content | State on 2026-12-31 |
+| Source | Content | State on 2027-01-01 |
 |---|---|---|
 | [draft-kapiyoldas-prp-06.xml](draft-kapiyoldas-prp-06.xml) | The PRP routing protocol | Published individual Internet-Draft (historical revision) |
 | [draft-kapiyoldas-prp-07.xml](draft-kapiyoldas-prp-07.xml) | Routing protocol with optional segmentation | Published individual Internet-Draft (historical revision) |
@@ -12,15 +12,16 @@
 | [Recovery capacity -01](https://datatracker.ietf.org/doc/draft-kapiyoldas-teas-recovery-capacity/01/) | Capacity reuse after coordinator change | Published individual Internet-Draft. The repository's earlier -01 working copy differs from the archive. |
 | [Recovery capacity -02](draft-kapiyoldas-teas-recovery-capacity-02.xml) · [Text](draft-kapiyoldas-teas-recovery-capacity-02.txt) | Byte counts, telemetry and admission controls E10–E15 | Published individual Internet-Draft · [Datatracker](https://datatracker.ietf.org/doc/draft-kapiyoldas-teas-recovery-capacity/02/) |
 
-See [Datatracker](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/) for publication status and [review notes](../docs/prp-rfc-review.md) for the evidence required before considering publication. The [architectural response](../docs/prp-architecture-response.md) supplements Sections 1, 2 and 18. Revision 08 remains fixed and the publication decision is on hold.
+See [Datatracker](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/) for publication status and [review notes](../docs/prp-rfc-review.md) for the evidence required before considering publication. The [architectural response](../docs/prp-architecture-response.md) addresses Sections 1, 2 and 18 of revision 08. Revision 09 records the response in Sections 2–4, 12.1, 19 and 21. The Independent Stream request remains on hold.
 
-`draft-kapiyoldas-prp-08.xml` is generated from `draft-kapiyoldas-prp-08.src`. Run these checks from the repository root.
+The [revision 09 source](draft-kapiyoldas-prp-09.src) generates the candidate XML. Specify the revision explicitly because the generator defaults to 08. Run from the repository root.
 
 ```sh
-python3 draft/make_core.py
-xml2rfc --text draft/draft-kapiyoldas-prp-08.xml
-idnits --offline draft/draft-kapiyoldas-prp-08.xml
-go run verification/prp_vectors.go draft/draft-kapiyoldas-prp-08.xml
+python3 draft/make_core.py --revision 09
+git diff --exit-code -- draft/draft-kapiyoldas-prp-09.xml
+xml2rfc --text --no-network --out /tmp/prp-09.txt draft/draft-kapiyoldas-prp-09.xml
+idnits --mode submission --fail-on errors draft/draft-kapiyoldas-prp-09.xml
+go run verification/prp_vectors.go draft/draft-kapiyoldas-prp-09.xml
 python3 -m unittest discover -s tests -t .
 python3 draft/check_examples.py
 ```

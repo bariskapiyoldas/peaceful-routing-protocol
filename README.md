@@ -11,7 +11,7 @@ The Peaceful Routing Protocol (PRP) is an experimental IPv4 routing protocol. Wi
 
 Two questions guide the experiments. How often does a route change when its cost depends on the traffic it carries? How often do transient loops occur when routers install new routes at different times?
 
-The [architectural review response](docs/prp-architecture-response.md) explains the application, the alternatives using existing protocols and the limits of the evidence. PRP-08 is the version on Datatracker; an unsubmitted [PRP-09 draft](draft/draft-kapiyoldas-prp-09.txt) adds the problem statement and hypotheses requested in review. PRP is an experimental vehicle, and no need to replace existing routing protocols has been established. In a [simulator comparison](docs/prp-ordered-fib.md), the ordered updates of RFC 6976 removed the sampled loops that PRP's local delay only reduced.
+The [architectural review response](docs/prp-architecture-response.md) explains the application, the alternatives using existing protocols and the limits of the evidence. [PRP-08](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/08/) remains the published revision. The [PRP-09 candidate](draft/draft-kapiyoldas-prp-09.txt) sets out the problem and four hypotheses. A [model of ordered updates](docs/prp-ordered-fib.md) eliminated the observed loops but increased unreachable samples after sudden failure. The evidence does not establish a need to replace existing protocols.
 
 The [documentation index](docs/README.md) separates the routing implementation from earlier design proposals and capacity experiments. The [review response](docs/prp-architecture-response.md) maps the open questions to tests and publication decisions.
 
@@ -114,8 +114,9 @@ A [scheduling experiment](docs/prp-spf-timing.md) found that the order in which 
 
 ## 5. Specification and implementation
 
-PRP is an individual Internet-Draft for controlled experiments. It has no IETF endorsement and does not interoperate with OSPF, IS-IS or BGP. Revisions 07 and 08 describe packet version 2 and the optional version 3. Both ends of a link must use the same packet version.
+PRP is an individual Internet-Draft for controlled experiments. It has no IETF endorsement and does not interoperate with OSPF, IS-IS or BGP. Revisions 07, 08 and the proposed revision 09 describe packet version 2 and the optional version 3. Both ends of a link must use the same packet version.
 
+- [Revision 09 for review, unsubmitted](draft/draft-kapiyoldas-prp-09.txt) · [RFCXML](draft/draft-kapiyoldas-prp-09.xml) · [Evidence and open questions](docs/prp-rfc-review.md#revision-09)
 - [Published Internet-Draft, revision 08](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/08/) · [Text](draft/draft-kapiyoldas-prp-08.txt) · [RFCXML](draft/draft-kapiyoldas-prp-08.xml)
 - [Routing protocol, revision 07](draft/draft-kapiyoldas-prp-07.txt) · [RFCXML](draft/draft-kapiyoldas-prp-07.xml)
 - [Draft history and companion documents](draft/README.md)
