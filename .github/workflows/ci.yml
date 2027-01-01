@@ -70,7 +70,7 @@ jobs:
           xml2rfc --text --no-network --out /tmp/prp/prp-08.txt draft/draft-kapiyoldas-prp-08.xml
           idnits --offline --fail-on errors --no-progress --no-color -o simple draft/draft-kapiyoldas-prp-07.xml
           sha256sum draft/draft-kapiyoldas-prp-08.xml | tee /tmp/prp/sha256.txt
-      - name: Compare revision 08 with the public IETF archive
+      - name: Compare revisions 08 and 09 with the IETF archive
         run: |
           python - <<'PYTHON'
           import hashlib, json
@@ -78,29 +78,34 @@ jobs:
           from pathlib import Path
           import xml.etree.ElementTree as ET
           name = "draft-kapiyoldas-prp"
-          doc = ET.parse("draft/draft-kapiyoldas-prp-08.xml").getroot()
-          assert doc.get("docName") == doc.find("front/seriesInfo").get("value") == name + "-08"
-          assert doc.get("category") == "exp" and doc.get("submissionType") == "independent"
+          report = []
           try:
               with urllib.request.urlopen("https://datatracker.ietf.org/api/v1/doc/document/" + name + "/", timeout=15) as response:
                   data = json.load(response)
               if data["name"] != name:
                   raise ValueError("document name mismatch")
-              rev = int(data["rev"])
-              result = f"Datatracker published {name}-{rev:02d}."
-              if rev >= 8:
-                  try:
-                      with urllib.request.urlopen("https://www.ietf.org/archive/id/" + name + "-08.xml", timeout=15) as response:
-                          archive = response.read(2000000)
-                      local = Path("draft/draft-kapiyoldas-prp-08.xml").read_bytes()
-                      result += " Archive SHA256 " + hashlib.sha256(archive).hexdigest()
-                      result += " (byte match)" if archive == local else " (different bytes, compare text before review)"
-                  except OSError:
-                      result += " Archive unavailable."
+              report.append(f"Datatracker published {name}-{int(data['rev']):02d}.")
           except (OSError, KeyError, ValueError, TypeError) as error:
-              result = f"Revision not verified. Check Datatracker manually ({type(error).__name__})."
-          print(result)
-          Path("/tmp/prp/revision.txt").write_text(result + "\n")
+              report.append(f"Revision not verified ({type(error).__name__}).")
+          for suffix in ("08", "09"):
+              stem = name + "-" + suffix
+              local = Path("draft", stem + ".xml").read_bytes()
+              doc = ET.fromstring(local)
+              assert doc.get("docName") == doc.find("front/seriesInfo").get("value") == stem
+              assert doc.get("category") == "exp" and doc.get("submissionType") == "independent"
+              try:
+                  with urllib.request.urlopen("https://www.ietf.org/archive/id/" + stem + ".xml", timeout=15) as response:
+                      archive = response.read(2000000)
+                  if ET.fromstring(archive).get("docName") != stem:
+                      raise ValueError("archive document mismatch")
+                  state = "byte match" if archive == local else "different bytes, review required"
+                  report.append(f"{stem} archive SHA256 {hashlib.sha256(archive).hexdigest()} ({state})")
+                  if archive != local:
+                      print(f"::warning::{stem} differs from IETF archive")
+              except (OSError, ValueError, ET.ParseError) as error:
+                  report.append(f"{stem} archive unavailable ({error}).")
+          print(*report, sep="\n")
+          Path("/tmp/prp/revision.txt").write_text("\n".join(report) + "\n")
           PYTHON
       - name: Render and check PRP -08, PRP -09 and capacity -00
         run: |
