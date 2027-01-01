@@ -102,14 +102,15 @@ jobs:
           print(result)
           Path("/tmp/prp/revision.txt").write_text(result + "\n")
           PYTHON
-      - name: Render and check the PRP -08 and capacity -00 drafts
+      - name: Render and check PRP -08, PRP -09 and capacity -00
         run: |
           set -eo pipefail
           mkdir -p /tmp/prp
-          for d in prp-08 prp-capacity-00; do
+          for d in prp-08 prp-09 prp-capacity-00; do
             xml2rfc --text --no-network --out /tmp/prp/$d.txt draft/draft-kapiyoldas-$d.xml
             idnits --mode submission --fail-on errors --no-progress --no-color -o simple draft/draft-kapiyoldas-$d.xml 2>&1 | tee /tmp/prp/$d-idnits.log
           done
+          sha256sum draft/draft-kapiyoldas-prp-09.xml | tee /tmp/prp/prp-09.sha256
       - name: Archive PRP rendering and lint results
         if: always()
         uses: actions/upload-artifact@v4
