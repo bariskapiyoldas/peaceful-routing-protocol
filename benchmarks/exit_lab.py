@@ -103,11 +103,39 @@ def probe(receive):
             now = time.monotonic_ns()
             try:
                 sock.sendto(struct.pack("!QQ", seq, now), (DEST, 39600))
-            except OSError:
-                pass
-            print(seq, now, flush=True)
+                error = 0
+            except OSError as exc:
+                error = exc.errno or -1
+            print(seq, now, error, flush=True)
             seq += 1
             time.sleep(0.005)
+
+
+def summarize(tx, rx, cut, expected, minimum=200):
+    """Use the continuous suffix of probe attempts, excluding the final shutdown race."""
+    attempts = [tuple(map(int, line.split())) for line in tx.splitlines()]
+    if any(len(row) != 3 or row[0] != i for i, row in enumerate(attempts)):
+        raise ValueError("invalid sender trace")
+    post = {seq: (stamp, error) for seq, stamp, error in attempts[:-1] if stamp >= cut}
+    received = {}
+    for line in rx.splitlines():
+        seq, stamp, arrival, dev = line.split()
+        seq = int(seq)
+        if seq not in post:
+            continue
+        if post[seq] != (int(stamp), 0) or int(arrival) < int(stamp) or seq in received:
+            raise ValueError("inconsistent receiver trace")
+        received[seq] = dev
+    stable = []
+    for seq in reversed(post):
+        if received.get(seq) != expected:
+            break
+        stable.append(seq)
+    if len(stable) < minimum:
+        raise RuntimeError("alternate not stable")
+    errors = sum(error != 0 for _, error in post.values())
+    return (round((post[stable[-1]][0] - cut) / 1e6, 3), len(post) - len(received),
+            len(post), errors)
 
 
 def route_change(log, wall):
@@ -229,24 +257,15 @@ def run(out, mode, rep, root):
         procs[-1].terminate()  # Stop the sender, then let the last packets arrive.
         procs[-1].wait(timeout=3)
         time.sleep(0.5)
-        rows = [line.split() for line in (out / "rx").read_text().splitlines()]
-        post = [(int(seq), int(t), dev) for seq, t, _, dev in rows if int(t) >= cut]
         moved = ("to3" in route(1) if EVENT == "internal-link"
                  else "to3" in route(1) and "to5" in route(3))
-        if not moved or len(post) < 200:
+        if not moved:
             raise RuntimeError("alternate missing")
-        end = int((out / "tx").read_text().splitlines()[-2].split()[0])
-        received = {i: (t, dev) for i, t, dev in post if i <= end}
-        start = end
-        while start in received and received[start][1] == EVENTS[EVENT]:
-            start -= 1
-        if end - start < 200:
-            raise RuntimeError("alternate not stable")
-        first = int(next(l.split()[0] for l in (out / "tx").read_text().splitlines()
-                         if int(l.split()[1]) >= cut))
+        recovery, lost, sent, local_errors = summarize(
+            (out / "tx").read_text(), (out / "rx").read_text(), cut, EVENTS[EVENT])
         changed = [route_change(out / f"{n}-mon", wall) for n in (1, 2, 3)]
-        print("EXIT_RESULT", mode, rep, round((received[start+1][0]-cut)/1e6, 3),
-              end-first+1-len(received), end-first+1, round((done-cut)/1e6, 3), *changed,
+        print("EXIT_RESULT", mode, rep, recovery, lost, sent,
+              round((done-cut)/1e6, 3), *changed, local_errors,
               sep=",", flush=True)
     except Exception:
         for n in made:
@@ -272,7 +291,9 @@ if __name__ == "__main__":
     if sys.argv[1] in ("rx", "tx"):
         probe(sys.argv[1] == "rx")
     else:
-        print("EXIT_RESULT,mode,rep,recovery_ms,lost,sent,cut_ms,route1_ms,route2_ms,route3_ms")
+        if EVENT not in EVENTS:
+            raise ValueError("unknown LAB_EVENT")
+        print("EXIT_RESULT,mode,rep,recovery_ms,lost,sent,cut_ms,route1_ms,route2_ms,route3_ms,local_send_errors")
         modes = (sys.argv[3].split(",") if len(sys.argv) > 3
                  else ["prp", "ospfd", "isisd", "ospfd-addpath", "isisd-addpath"])
         reps = int(sys.argv[2]) if len(sys.argv) > 2 else 3
