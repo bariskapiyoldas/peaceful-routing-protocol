@@ -35,6 +35,8 @@ Revision 09 hypothesis H4 asks whether integration shortens recovery after exit 
 
 The [PRP simulation](prp-boundary.md) covers adjacency failures and unrelated prefix changes. Preserve its 75 ms case as a paired control. The targeted live-session withdrawal at 75 ms also reproduced a loop. The [scheduling study](prp-spf-timing.md) covers twelve offsets and two link delays. Include the [relay and parallel paths](prp-spf-stress.md) where the standby rule failed to reduce loop exposure. Match transmitted update rates as well as local input changes. Compare both failure modes against a separate stack with normal and prioritized exit processing. Record the FIB installation order at routers 2 and 3.
 
+A [first measurement](prp-exit-lab.md) covers loss of the preferred exit link with carrier detection. The other event types remain open.
+
 Use two exits, a permitted primary route and an alternate learned under a different relationship. Record an explicit allow-list of permitted exports and keep it identical for the separate IGP/BGP and PRP trials. Run withdrawal alone, internal failure alone, both event orders and a simultaneous case. Include external update bursts during internal repair.
 
 Capture selected exits, advertisements at each boundary, internal repair latency, memory and update volume. A single forbidden export or disclosure of private topology fails the policy check. A faster decision cannot compensate for a policy violation. Report any difference in filtering semantics before attributing timing to integration.

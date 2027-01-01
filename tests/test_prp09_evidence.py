@@ -2,6 +2,7 @@
 import csv
 from itertools import product
 from pathlib import Path
+from statistics import median
 import unittest
 import xml.etree.ElementTree as ET
 
@@ -30,7 +31,7 @@ class Revision09Tests(unittest.TestCase):
             self.assertIn(link.get("target"), anchors)
         outcomes = new.findall(".//section[@anchor='hypotheses']/table/tbody/tr")
         self.assertEqual(len(outcomes), 4)
-        self.assertEqual(outcomes[-1].findall("td")[-1].text, "Not tested.")
+        self.assertTrue(outcomes[-1].findall("td")[-1].text.startswith("Open."))
 
     def test_policy_evidence(self):
         rows = records("prp-policy-transfer.csv")
@@ -43,6 +44,18 @@ class Revision09Tests(unittest.TestCase):
             self.assertEqual(len(row["prp_load"]), 120)
             self.assertEqual(row["prp_load"], row["ingress"])
             self.assertEqual(row["prp_load"], row["replay"])
+
+    def test_exit_evidence(self):
+        rows = records("prp-exit-lab.csv")
+        modes = ("prp", "ospfd", "isisd", "ospfd-addpath", "isisd-addpath")
+        self.assertEqual({(r["mode"], int(r["rep"])) for r in rows},
+                         set(product(modes, range(10))))
+        self.assertEqual(len(rows), 50)
+        medians = {m: median(float(r["recovery_ms"]) for r in rows if r["mode"] == m)
+                   for m in modes}
+        self.assertEqual(round(medians["prp"]), 12)
+        self.assertEqual({round(medians[m]) for m in ("ospfd", "isisd")}, {177})
+        self.assertTrue(all(125.5 <= medians[m] < 127 for m in modes[3:]))
 
     def test_ordering_evidence(self):
         rows = records("prp-ordered-fib.csv")

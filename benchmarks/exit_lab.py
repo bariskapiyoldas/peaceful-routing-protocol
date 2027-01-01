@@ -1,4 +1,5 @@
 """One-way exit-loss pilot. Run as root only on an isolated Linux lab host."""
+from datetime import datetime
 import json
 import os
 from pathlib import Path
@@ -29,7 +30,7 @@ def peers(n):
     return [a + b - n for a, b in EDGES if n in (a, b)]
 
 
-def config(n, daemon):
+def config(n, daemon, addpath=False):
     rid = f"10.255.0.{n}"
     lines = ["log stdout"]
     if daemon == "bgpd":
@@ -39,7 +40,7 @@ def config(n, daemon):
         for p in peers(n):
             internal = AS[n] == AS[p]
             ip = f"10.255.0.{p}" if internal else addr(p, n)
-            lines += [f" neighbor {ip} remote-as {AS[p]}"]
+            lines += [f" neighbor {ip} remote-as {AS[p]}", f" neighbor {ip} timers connect 1"]
             if internal:
                 lines += [f" neighbor {ip} update-source lo"]
             neighbors.append((ip, p, internal))
@@ -50,6 +51,8 @@ def config(n, daemon):
             lines += [f"  neighbor {ip} activate"]
             if internal:
                 lines += [f"  neighbor {ip} next-hop-self"]
+                if addpath:  # RFC 7911: the alternate exit is known before the loss.
+                    lines += [f"  neighbor {ip} addpath-tx-all-paths"]
             if n in (2, 3) and not internal:
                 lines += [f"  neighbor {ip} route-map BLOCK out"]
                 if n == 2:
@@ -97,9 +100,20 @@ def probe(receive):
             time.sleep(0.005)
 
 
+def route_change(log, wall):
+    """Milliseconds from the cut to the first change of the route to DEST."""
+    for line in log.read_text().splitlines():
+        if line.startswith("[") and DEST in line:
+            stamp = datetime.fromisoformat(line[1:line.index("]")]).timestamp()
+            if stamp >= wall:
+                return round((stamp - wall) * 1000, 1)
+    return ""
+
+
 def run(out, mode, rep, root):
     ns = {n: f"ex{os.getpid()}r{n}" for n in NODES}
     made, procs = [], []
+    igp, addpath = mode.split("-")[0], mode.endswith("-addpath")
 
     def command(n, *args):
         return ["ip", "netns", "exec", ns[n], *args]
@@ -117,6 +131,16 @@ def run(out, mode, rep, root):
                 return
             time.sleep(0.1)
         raise RuntimeError("convergence timeout")
+
+    def paths(n):  # BGP paths router n holds for DEST.
+        return sp.run(command(n, "vtysh", "--vty_socket", str(root / str(n)), "-d", "bgpd",
+                              "-c", f"show bgp ipv4 unicast {DEST}/32"),
+                      text=True, capture_output=True).stdout
+
+    def ready():  # Router 3 has its own exit; router 2 knows it only with ADD-PATH.
+        return mode == "prp" or (
+            "Paths: (2 available" in paths(3)
+            and f"Paths: ({2 if addpath else 1} available" in paths(2))
 
     def route(n):
         return sp.run(command(n, "ip", "route", "get", DEST), text=True,
@@ -155,14 +179,16 @@ def run(out, mode, rep, root):
             else:
                 import shutil
                 shutil.chown(d, user="frr", group="frr")
-                for name in ["zebra"] + ([mode] if n <= 3 else []) + ["bgpd"]:
+                for name in ["zebra"] + ([igp] if n <= 3 else []) + ["bgpd"]:
                     cfg = d / (name + ".conf")
-                    cfg.write_text(config(n, name))
+                    cfg.write_text(config(n, name, addpath))
                     launch(n, f"{n}-{name}", ["/usr/lib/frr/" + name, "-f", str(cfg),
                            "-i", str(d / (name + ".pid")), "-z", str(d / "zserv.api"),
                            "--vty_socket", str(d)])
                     time.sleep(0.15)
-        wait(lambda: "to2" in route(1) and "to4" in route(2) and "to4" in route(5), 100)
+        wait(lambda: "to2" in route(1) and "to4" in route(2) and "to4" in route(5) and ready(), 100)
+        for n in (1, 2, 3):  # Kernel route changes, stamped in wall-clock time.
+            launch(n, f"{n}-mon", ["ip", "-ts", "monitor", "route"])
         launch(4, "rx", PYTHON + ["rx"])
         time.sleep(0.3)
         launch(1, "tx", PYTHON + ["tx"])
@@ -170,11 +196,18 @@ def run(out, mode, rep, root):
         before = (out / "rx").read_text().splitlines()
         if len(before) < 200 or any(not line.endswith(" to2") for line in before[-200:]):
             raise RuntimeError("unstable primary")
-        cut = time.monotonic_ns()
+        if mode != "prp":  # Record which paths router 2 holds before the loss.
+            (out / "paths").write_text(paths(2))
+            if not ready():
+                raise RuntimeError("unexpected backup state")
+        wall, cut = time.time(), time.monotonic_ns()
         sp.run(command(2, "ip", "link", "set", "to4", "down"), check=True)
         done = time.monotonic_ns()
         (out / "event").write_text(f"{cut} {done}\n")
         time.sleep(12)
+        procs[-1].terminate()  # Stop the sender, then let the last packets arrive.
+        procs[-1].wait(timeout=3)
+        time.sleep(0.5)
         rows = [line.split() for line in (out / "rx").read_text().splitlines()]
         post = [(int(seq), int(t), dev) for seq, t, _, dev in rows if int(t) >= cut]
         if "to3" not in route(1) or "to5" not in route(3) or len(post) < 200:
@@ -188,8 +221,10 @@ def run(out, mode, rep, root):
             raise RuntimeError("alternate not stable")
         first = int(next(l.split()[0] for l in (out / "tx").read_text().splitlines()
                          if int(l.split()[1]) >= cut))
+        changed = [route_change(out / f"{n}-mon", wall) for n in (1, 2, 3)]
         print("EXIT_RESULT", mode, rep, round((received[start+1][0]-cut)/1e6, 3),
-              end-first+1-len(received), end-first+1, round((done-cut)/1e6, 3), flush=True)
+              end-first+1-len(received), end-first+1, round((done-cut)/1e6, 3), *changed,
+              sep=",", flush=True)
     except Exception:
         for n in made:
             sp.run(command(n, "ip", "route"))
@@ -214,9 +249,12 @@ if __name__ == "__main__":
     if sys.argv[1] in ("rx", "tx"):
         probe(sys.argv[1] == "rx")
     else:
-        modes = ["prp", "ospfd", "isisd"]
-        for rep in range(3):
-            for mode in modes[rep:] + modes[:rep]:
+        print("EXIT_RESULT,mode,rep,recovery_ms,lost,sent,cut_ms,route1_ms,route2_ms,route3_ms")
+        modes = ["prp", "ospfd", "isisd", "ospfd-addpath", "isisd-addpath"]
+        reps = int(sys.argv[2]) if len(sys.argv) > 2 else 3
+        for rep in range(reps):
+            first = rep % len(modes)
+            for mode in modes[first:] + modes[:first]:
                 out = Path(sys.argv[1]) / f"{mode}-{rep}"
                 out.mkdir()
                 with tempfile.TemporaryDirectory() as temp:
