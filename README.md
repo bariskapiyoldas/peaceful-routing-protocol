@@ -104,6 +104,10 @@ A loop affecting one pair for three consecutive samples contributes three observ
 
 The [all-path observer](prpd/diagnostics.py) checks every equal-cost forwarding branch in a snapshot. In one matched failure, the balanced and bulk classes showed no loop exposure while the latency class showed 22 looping pair-samples. A clean balanced table cannot establish safety for all classes. The [study](docs/prp-class-repair.md) includes all 32 trials and explains why these counts cannot be interpreted as packet loss.
 
+### 4.4. Does the steering decision require PRP packets?
+
+A [standalone ingress policy](docs/prp-policy-transfer.md) reproduced the load-sensitive path at all 1,440 sampled points across twelve runs, both in replay and with its own feedback. It assumed two available paths and identical access to measurements. The experiment isolates path selection. It leaves the cost of learning, installing and maintaining those paths open.
+
 ## 5. Specification and implementation
 
 PRP is an individual Internet-Draft for controlled experiments. It has no IETF endorsement and does not interoperate with OSPF, IS-IS or BGP. Revisions 07 and 08 describe packet version 2 and the optional version 3. Both ends of a link must use the same packet version.

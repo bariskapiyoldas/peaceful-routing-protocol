@@ -20,6 +20,7 @@ The intended readers are routing implementers and operators of isolated test net
 
 | Question | Reproducible evidence | Limit |
 | --- | --- | --- |
+| Does the two-path load decision require a new protocol? | [Policy transfer](prp-policy-transfer.md) reproduced all 1,440 sample choices with a standalone selector. | Requires pre-existing paths and telemetry. The experiment did not run an operational IGP. |
 | Can another codec reproduce the examples? | The [Go checker](../verification/prp_vectors.go) encodes HELLO, calculates its tag and reproduces the public key and signed LSP using the XML examples and standard libraries. | Same project. No peer adjacency or independent implementation claim. |
 | Does the local delay remove transient loops? | [12-seed simulation](../results/prpd-microloops.txt) sampled ordered pairs every 5 ms. Looping pair-samples fell from 2,003 to 994 at 300 ms delay. Unreachable pair-samples remained at 2,120. | A pair-sample is one ordered pair at one observation. Counts are neither distinct failures nor outage times. |
 | Does load damping stabilize the tested flow? | [Laboratory guide](prpd-lab.md) records 10 changes with damping and zero with load disabled in 600 seconds. | Oscillation remains possible. |

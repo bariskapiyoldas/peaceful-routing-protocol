@@ -1,6 +1,6 @@
 # Existing-protocol comparison plan
 
-**Status** · Proposed trials, with no operational comparison results yet. [Review questions](prp-architecture-response.md) · [Simulation evidence](prp-architecture.md) · [Class-specific observations](prp-class-repair.md)
+**Status** · [Decision-rule replay and closed-loop simulation completed](prp-policy-transfer.md). Operational trials with existing routing stacks remain open. [Review questions](prp-architecture-response.md) · [Simulation evidence](prp-architecture.md) · [Class-specific observations](prp-class-repair.md)
 
 ## Decision to make
 

@@ -78,7 +78,7 @@ A control dominates the load option on a trace if it has no greater excess volum
 | Saturation alone | 4 |
 | Neither, both tied | 4 |
 
-The next comparison should select one policy before seeing fresh traffic traces. Include demand exactly at the saturation threshold, background traffic on both paths, unequal capacities, delayed observations and times when neither path can accommodate the flow. These cases separate the two reactive rules that agree in this pilot.
+The [follow-up study](prp-policy-transfer.md) selected saturation control before measuring fresh traces. It introduced exact saturation, unequal capacities, delayed observations and periods when neither path could carry the flow. The load rule reduced excess volume in three of twelve comparisons with saturation. A local selector reproduced all sampled decisions without PRP messages, given the same path choices and measurements. The results support investigating existing steering mechanisms first.
 
 ## Reproduction
 

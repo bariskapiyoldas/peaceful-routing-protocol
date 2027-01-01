@@ -12,6 +12,7 @@ Start with the [architectural answers](prp-architecture-response.md) and the [co
 - [Does the experiment require a new routing protocol?](prp-architecture.md)
 - [PRP experimental publication review](prp-rfc-review.md)
 - [PRP reference implementation and laboratory guide](prpd-lab.md)
+- [Can an ingress policy reproduce the PRP load decision?](prp-policy-transfer.md)
 - [Existing-protocol comparison plan](prp-comparison-plan.md)
 - [Forwarding exposure by class](prp-class-repair.md)
 - [Internet-Draft sources](../draft/README.md)

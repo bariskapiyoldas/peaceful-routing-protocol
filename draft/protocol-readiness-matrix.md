@@ -4,7 +4,7 @@ See the [publication record](https://datatracker.ietf.org/doc/draft-kapiyoldas-p
 
 | Area | State | Still missing |
 |---|---|---|
-| Architectural need | [Response to review](../docs/prp-architecture-response.md) and matched steering controls | No demonstrated need to replace an existing IGP or BGP. Run the [matched trials](../docs/prp-comparison-plan.md). |
+| Architectural need | [Review](../docs/prp-architecture-response.md) and [successful transfer of a two-path policy](../docs/prp-policy-transfer.md) | No demonstrated need to replace an existing IGP or BGP. Run the [matched trials](../docs/prp-comparison-plan.md). |
 | Specification | Packet formats, procedures, metrics, test vectors | A reader other than the author implementing from the text |
 | Origin authentication | Ed25519 per LSP, prefix authorization | Directory distribution and path validation between domains |
 | Replay and keys | Session echo, durable boot number, link key change, segment receive window | Review by a security reviewer |

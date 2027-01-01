@@ -72,7 +72,9 @@ A boundary experiment would compare the same dual-exit topology and import/expor
 
 ## 8. Which benefits are specific to PRP?
 
-None has yet been isolated. The pilot evaluates one implementation of a policy. To separate causes, replay the same measurement trace and steering rule first outside PRP and then inside it. Next hold the forwarding objective fixed and vary only the distribution mechanism. Record differences in measurement freshness, decision time and forwarding installation. A benefit reproduced outside PRP belongs to the policy. A difference observed in one codebase still needs replication before it can support an architectural claim.
+No PRP-specific benefit has been isolated. A [standalone selector](prp-policy-transfer.md) reproduced the PRP load decisions at all 1,440 sampled points in twelve runs. It matched under both replay and feedback from its own choices. The comparison used predefined workloads and a common observation clock. It shows that selection can be separated from routing messages when the paths and measurements are already available.
+
+A more limited benefit appeared in three of twelve comparisons with a saturation rule, where the load policy reduced both excess volume and switching. The standalone selector reproduced those gains too. The next comparison must measure how an existing routing stack supplies the paths, transports observations and applies decisions. The results do not establish a deployment advantage or equivalence under failures.
 
 ## 9. How would incremental deployment and coexistence work?
 

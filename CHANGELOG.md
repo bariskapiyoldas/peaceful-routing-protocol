@@ -4,6 +4,10 @@ See [Datatracker](https://datatracker.ietf.org/doc/draft-kapiyoldas-prp/) for th
 
 The original laboratory working name was UTSR. The repository uses Peaceful Routing Protocol (PRP) throughout. Earlier results refer to the same experiments. The topology has 21 directed links, correcting the count of 18 in early notes.
 
+## Policy transfer experiment · 1 January 2027
+
+- Recorded the workloads and comparator before measurement, then tested a [standalone ingress rule](docs/prp-policy-transfer.md) in replay and closed loop. No packet or daemon changes.
+
 ## Architectural review and laboratory diagnostics · 1 January 2027
 
 - Recorded the [architectural response](docs/prp-architecture-response.md) and [two-path controls](docs/prp-architecture.md). The case for a new routing architecture remains open.
