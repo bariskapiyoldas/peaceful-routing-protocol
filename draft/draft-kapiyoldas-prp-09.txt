@@ -103,7 +103,7 @@ Table of Contents
      23.1.  Normative References . . . . . . . . . . . . . . . . . .  22
      23.2.  Informative References . . . . . . . . . . . . . . . . .  22
    Acknowledgments . . . . . . . . . . . . . . . . . . . . . . . . .  24
-   Author's Address  . . . . . . . . . . . . . . . . . . . . . . . .  24
+   Author's Address  . . . . . . . . . . . . . . . . . . . . . . . .  25
 
 
 
@@ -146,20 +146,20 @@ Internet-Draft          Peaceful Routing Protocol           January 2027
    Consider one administrative domain with two or more paths to a
    destination and a large flow that has to stay on one of them to avoid
    reordering.  Moving the flow changes the load that is measured next,
-   which can move it back.  The first question this experiment asks is
-   whether route selection that reacts to measured load carries less
-   traffic above capacity than simpler policies without changing paths
-   more often.  The second is how much transient looping and loss
-   remains while routers with per-class routes converge.
+   which can move it back.  The experiment principally investigates
+   adaptive routing: whether route selection that reacts to measured
+   load carries less traffic above capacity than simpler policies
+   without changing paths more often.  Convergence is a secondary
+   subject: how much transient looping and loss remains while routers
+   with per-class routes converge.  Protocol simplification, security,
+   and a new routing architecture are not subjects of the experiment;
+   the cost of signatures is measured as an overhead.
 
-   Neither question is new, and no deficiency of the Internet routing
-   architecture that calls for its replacement has been identified.
-   Three proposals need to be kept apart: a new algorithm or convergence
-   mechanism, an experimental protocol used to investigate mechanisms,
-   and a routing architecture for wider deployment.  This document makes
-   only the second.  It claims no new routing algorithm, and no
-   requirement has been identified that existing protocols together with
-   a controller cannot reasonably meet.
+
+
+
+
+
 
 
 
@@ -169,6 +169,15 @@ Kapiyoldas                 Expires 5 July 2027                  [Page 3]
 
 Internet-Draft          Peaceful Routing Protocol           January 2027
 
+
+   Neither question is new, and no deficiency of the Internet routing
+   architecture that calls for its replacement has been identified.
+   Three proposals need to be kept apart: a new algorithm or convergence
+   mechanism, an experimental protocol used to investigate mechanisms,
+   and a routing architecture for wider deployment.  This document makes
+   only the second.  It claims no new routing algorithm, and no
+   requirement has been identified that existing protocols together with
+   a controller cannot reasonably meet.
 
    A separate protocol is used because it allows the metric feedback to
    be varied while message handling and route computation are held
@@ -180,8 +189,8 @@ Internet-Draft          Peaceful Routing Protocol           January 2027
    This allows an external withdrawal, the choice of exit and the
    internal forwarding change to be traced in one experiment.  It does
    not merge the administrative authorities, trust anchors, policies or
-   information disclosure of domains, and no operational benefit of
-   combining the two functions has been shown.
+   information disclosure of domains.  No operational benefit of
+   combining the two functions is claimed.
 
 3.  Hypotheses
 
@@ -189,15 +198,6 @@ Internet-Draft          Peaceful Routing Protocol           January 2027
    results summarize small, deterministic simulations published with the
    reference implementation; they are not population estimates and were
    not measured against deployed protocol stacks.
-
-
-
-
-
-
-
-
-
 
 
 
@@ -257,11 +257,12 @@ Internet-Draft          Peaceful Routing Protocol           January 2027
 
                                  Table 1
 
-   A benefit that an existing protocol stack can reproduce is a finding
-   about the policy, not a reason for a new protocol.  Further protocol
-   work is justified only by a contribution that others can reproduce
-   and that a smaller extension or composition of existing mechanisms
-   cannot provide.
+   No benefit specific to PRP, as distinct from the algorithms it uses,
+   has been identified.  A benefit that an existing protocol stack can
+   reproduce is a finding about the policy, not a reason for a new
+   protocol.  Further protocol work is justified only by a contribution
+   that others can reproduce and that a smaller extension or composition
+   of existing mechanisms cannot provide.
 
 4.  Relationship to Existing Work
 
@@ -273,7 +274,6 @@ Internet-Draft          Peaceful Routing Protocol           January 2027
    The functions of PRP have precedents, and an experiment needs to be
    compared with them.  OSPF [RFC7471] and IS-IS [RFC8570] can advertise
    delay, loss, and bandwidth.  Flexible Algorithm [RFC9350] supports
-   additional path computations based on shared definitions.  Babel
 
 
 
@@ -282,6 +282,7 @@ Kapiyoldas                 Expires 5 July 2027                  [Page 5]
 Internet-Draft          Peaceful Routing Protocol           January 2027
 
 
+   additional path computations based on shared definitions.  Babel
    [RFC8966] can account for packet loss in its link costs.  The Path
    Computation Element architecture [RFC4655] allows paths to be
    selected outside the routing protocol.  BFD [RFC5880] provides
@@ -294,8 +295,14 @@ Internet-Draft          Peaceful Routing Protocol           January 2027
    relationships used in PRP.
 
    Route metrics that depend on the traffic they attract caused severe
-   instability in the ARPANET [KhannaZinky].  PRP introduces no new
-   solution to that problem.
+   instability in the ARPANET [KhannaZinky].  Administratively assigned
+   costs avoid that feedback.  Later work on adaptive traffic
+   engineering, for example TeXCP [TeXCP], divides traffic among several
+   paths; the case studied here is a flow that cannot be divided.  PRP
+   introduces no new solution to the stability problem.  The load metric
+   is therefore off unless configured.  Delay and loss also respond to
+   traffic, so leaving the load metric off does not by itself show that
+   PRP routing is stable.
 
 5.  Terminology
 
@@ -323,13 +330,6 @@ Internet-Draft          Peaceful Routing Protocol           January 2027
 
    Boot number:  A 32-bit number that strictly increases at each start
       of a router.
-
-
-
-
-
-
-
 
 
 
@@ -1324,6 +1324,10 @@ Internet-Draft          Peaceful Routing Protocol           January 2027
               Khanna, A. and J. Zinky, "The Revised ARPANET Routing
               Metric", ACM SIGCOMM 1989, September 1989.
 
+   [TeXCP]    Kandula, S., Katabi, D., Davie, B., and A. Charny,
+              "Walking the Tightrope: Responsive Yet Stable Traffic
+              Engineering", ACM SIGCOMM 2005, August 2005.
+
 Acknowledgments
 
    Baris Kapiyoldas is the designer of the Peaceful Routing Protocol,
@@ -1333,6 +1337,15 @@ Acknowledgments
    implementation, and testing.  The author is responsible for the
    content.
 
+
+
+
+
+Kapiyoldas                 Expires 5 July 2027                 [Page 24]
+
+Internet-Draft          Peaceful Routing Protocol           January 2027
+
+
 Author's Address
 
    Baris Kapiyoldas
@@ -1341,4 +1354,47 @@ Author's Address
 
 
 
-Kapiyoldas                 Expires 5 July 2027                 [Page 24]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Kapiyoldas                 Expires 5 July 2027                 [Page 25]
