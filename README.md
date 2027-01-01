@@ -11,6 +11,8 @@ The Peaceful Routing Protocol (PRP) is an experimental IPv4 routing protocol. Wi
 
 Two questions guide the experiments. How often does a route change when its cost depends on the traffic it carries? How often do transient loops occur when routers install new routes at different times?
 
+The [architectural review and comparison](docs/prp-architecture.md) examines whether existing routing mechanisms can address the same problem. In the first two-path simulation, the optional load metric showed no consistent advantage over a simple steering rule. Revision 08 remains the fixed experimental baseline.
+
 ## Notation and Definitions
 
 | Term | Meaning in PRP |

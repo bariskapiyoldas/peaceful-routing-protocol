@@ -1,0 +1,91 @@
+pattern,demand_mbps,policy,excess_mbit,overloaded_seconds,changes,last_half_changes,path_runs
+quiet,400,fixed_a,0,0,0,0,A120
+quiet,400,fixed_b,0,0,0,0,B120
+quiet,400,saturation,0,0,0,0,A120
+quiet,400,fit,0,0,0,0,A120
+quiet,400,prp_default,0,0,0,0,A120
+quiet,400,prp_load,0,0,0,0,A120
+quiet,600,fixed_a,0,0,0,0,A120
+quiet,600,fixed_b,0,0,0,0,B120
+quiet,600,saturation,0,0,0,0,A120
+quiet,600,fit,0,0,0,0,A120
+quiet,600,prp_default,0,0,0,0,A120
+quiet,600,prp_load,0,0,0,0,A120
+quiet,800,fixed_a,0,0,0,0,A120
+quiet,800,fixed_b,0,0,0,0,B120
+quiet,800,saturation,0,0,0,0,A120
+quiet,800,fit,0,0,0,0,A120
+quiet,800,prp_default,0,0,0,0,A120
+quiet,800,prp_load,0,0,10,2,A1 B1 A8 B1 A14 B1 A25 B1 A49 B1 A18
+busy_a,400,fixed_a,0,0,0,0,A120
+busy_a,400,fixed_b,0,0,0,0,B120
+busy_a,400,saturation,0,0,0,0,A120
+busy_a,400,fit,0,0,0,0,A120
+busy_a,400,prp_default,0,0,0,0,A120
+busy_a,400,prp_load,0,0,7,2,A1 B16 A1 B26 A1 B50 A1 B24
+busy_a,600,fixed_a,60000,600,0,0,A120
+busy_a,600,fixed_b,0,0,0,0,B120
+busy_a,600,saturation,500,5,1,0,A1 B119
+busy_a,600,fit,500,5,1,0,A1 B119
+busy_a,600,prp_default,60000,600,0,0,A120
+busy_a,600,prp_load,2000,20,7,2,A1 B16 A1 B26 A1 B50 A1 B24
+busy_a,800,fixed_a,180000,600,0,0,A120
+busy_a,800,fixed_b,0,0,0,0,B120
+busy_a,800,saturation,1500,5,1,0,A1 B119
+busy_a,800,fit,1500,5,1,0,A1 B119
+busy_a,800,prp_default,180000,600,0,0,A120
+busy_a,800,prp_load,7500,25,9,2,A1 B8 A1 B14 A1 B25 A1 B49 A1 B19
+busy_b,400,fixed_a,0,0,0,0,A120
+busy_b,400,fixed_b,0,0,0,0,B120
+busy_b,400,saturation,0,0,0,0,A120
+busy_b,400,fit,0,0,0,0,A120
+busy_b,400,prp_default,0,0,0,0,A120
+busy_b,400,prp_load,0,0,0,0,A120
+busy_b,600,fixed_a,0,0,0,0,A120
+busy_b,600,fixed_b,60000,600,0,0,B120
+busy_b,600,saturation,0,0,0,0,A120
+busy_b,600,fit,0,0,0,0,A120
+busy_b,600,prp_default,0,0,0,0,A120
+busy_b,600,prp_load,0,0,0,0,A120
+busy_b,800,fixed_a,0,0,0,0,A120
+busy_b,800,fixed_b,180000,600,0,0,B120
+busy_b,800,saturation,0,0,0,0,A120
+busy_b,800,fit,0,0,0,0,A120
+busy_b,800,prp_default,0,0,0,0,A120
+busy_b,800,prp_load,6000,20,8,2,A1 B1 A16 B1 A26 B1 A50 B1 A23
+swap,400,fixed_a,0,0,0,0,A120
+swap,400,fixed_b,0,0,0,0,B120
+swap,400,saturation,0,0,0,0,A120
+swap,400,fit,0,0,0,0,A120
+swap,400,prp_default,0,0,0,0,A120
+swap,400,prp_load,0,0,8,3,A1 B16 A1 B26 A1 B16 A7 B1 A51
+swap,600,fixed_a,30000,300,0,0,A120
+swap,600,fixed_b,30000,300,0,0,B120
+swap,600,saturation,1000,10,2,1,A1 B60 A59
+swap,600,fit,1000,10,2,1,A1 B60 A59
+swap,600,prp_default,30000,300,0,0,A120
+swap,600,prp_load,3000,30,10,5,A1 B16 A1 B26 A1 B16 A7 B1 A26 B1 A24
+swap,800,fixed_a,90000,300,0,0,A120
+swap,800,fixed_b,90000,300,0,0,B120
+swap,800,saturation,3000,10,2,1,A1 B60 A59
+swap,800,fit,3000,10,2,1,A1 B60 A59
+swap,800,prp_default,90000,300,0,0,A120
+swap,800,prp_load,12000,40,14,7,A1 B8 A1 B14 A1 B25 A1 B10 A7 B1 A13 B1 A26 B1 A10
+bursts,400,fixed_a,0,0,0,0,A120
+bursts,400,fixed_b,0,0,0,0,B120
+bursts,400,saturation,0,0,0,0,A120
+bursts,400,fit,0,0,0,0,A120
+bursts,400,prp_default,0,0,0,0,A120
+bursts,400,prp_load,0,0,10,2,A1 B2 A8 B1 A14 B1 A25 B3 A49 B3 A13
+bursts,600,fixed_a,30000,300,0,0,A120
+bursts,600,fixed_b,30000,300,0,0,B120
+bursts,600,saturation,30000,300,60,30,A1 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A1
+bursts,600,fit,30000,300,60,30,A1 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A1
+bursts,600,prp_default,30000,300,0,0,A120
+bursts,600,prp_load,30000,300,10,2,A1 B2 A8 B1 A14 B1 A25 B3 A49 B3 A13
+bursts,800,fixed_a,90000,300,0,0,A120
+bursts,800,fixed_b,90000,300,0,0,B120
+bursts,800,saturation,90000,300,60,30,A1 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A1
+bursts,800,fit,90000,300,60,30,A1 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A2 B2 A1
+bursts,800,prp_default,90000,300,0,0,A120
+bursts,800,prp_load,90000,300,10,2,A1 B2 A8 B1 A14 B1 A25 B3 A49 B3 A13

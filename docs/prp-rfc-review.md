@@ -6,7 +6,11 @@
 
 The [archive verification run](https://github.com/bariskapiyoldas/peaceful-routing-protocol/actions/runs/53021769518) confirmed that the IETF archive and [repository XML](https://github.com/bariskapiyoldas/peaceful-routing-protocol/blob/baf66028504681148655892bfdc9067d8549ea1e/draft/draft-kapiyoldas-prp-08.xml) match byte for byte. SHA-256 `0d65027c0e42e6580e2de1607028a6f59b8ebcccea14aa92dc6354299b46ee56`.
 
-## Why publish this experiment?
+## Publication decision on hold
+
+The [architectural review](prp-architecture.md) takes priority over the publication checklist below. The current experiment does not establish a need for a separate routing architecture. Reassess the draft cover email only after the comparative work and external review.
+
+## Why study this experiment?
 
 PRP gives implementers one IPv4 control plane in which to evaluate how signed link-state flooding, three forwarding classes and domain policy interact. A reproducible negative result motivates the work. When two routes compete for one indivisible flow, using measured load as a link cost can repeatedly reverse the selected route. The specification describes the feedback mechanism and disables it by default. Implementers can compare other policies under the same traffic and failure conditions.
 
