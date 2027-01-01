@@ -20,7 +20,7 @@ The bounded checker is deliberately small and reproducible. It does not
 claim an unbounded proof, distributed agreement, durable crash recovery,
 authenticated independent evidence or packet-level convergence.
 
-### Why canonical states matter
+## Why canonical states matter
 
 Two event sequences may differ in the order of rejected, duplicated or
 independent control messages while ending in the same modeled state.
