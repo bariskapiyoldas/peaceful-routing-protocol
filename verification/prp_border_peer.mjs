@@ -5,8 +5,10 @@ import assert from 'node:assert/strict';
 
 const version = Number(process.argv[2]);
 assert([2, 3].includes(version));
-const session = 9001n;
-let tx = 1n << 32n, rx = -1n, full = false, ack = 0n, learned = false;
+const boot = BigInt(process.argv[3] ?? '1');
+assert(boot > 0n && boot < (1n << 32n));
+const session = 9000n + boot;
+let tx = boot << 32n, rx = -1n, full = false, ack = 0n, learned = false;
 const tag = data => createHmac('sha256', Buffer.alloc(32, 90)).update(data).digest().subarray(0, 16);
 
 function packet(type, body) {
@@ -20,6 +22,13 @@ function packet(type, body) {
   h.writeBigUInt64BE(++tx, 16);
   const data = Buffer.concat([h, body]);
   return Buffer.concat([data, tag(data)]).toString('hex');
+}
+
+function initialHello() {
+  const hello = Buffer.alloc(46);
+  hello.writeUInt32BE(1, 0);
+  hello.writeBigUInt64BE(session, 24);
+  return packet(1, hello);
 }
 
 function receive(hex) {
@@ -96,6 +105,6 @@ function snapshot(count, revision) {
 
 for await (const line of createInterface({input: process.stdin})) {
   const cmd = JSON.parse(line);
-  const packets = cmd.rx ? cmd.rx.flatMap(receive) : snapshot(cmd.count, cmd.revision);
+  const packets = cmd.start ? [initialHello()] : cmd.rx ? cmd.rx.flatMap(receive) : snapshot(cmd.count, cmd.revision);
   console.log(JSON.stringify({packets, full, learned, ack: Number(ack)}));
 }

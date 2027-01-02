@@ -14,19 +14,23 @@ PEER = Path(__file__).resolve().parents[1] / "verification/prp_border_peer.mjs"
 
 @unittest.skipUnless(shutil.which("node"), "Node.js needed for the second peer")
 class PeerTests(unittest.TestCase):
-    def exercise(self, local, remote):
+    def exercise(self, local, remote, restart=False):
         queue = []
         link = Interface("border", b"Z"*32, 1000000, "peer", 1000)
         router = Router(1, 65001, [link], ["192.0.2.0/24"], boot=1,
                         send=lambda name, data: queue.append(data.hex()), install=lambda fib: None,
                         signing_key=trust.private_key(bytes(range(32))), directory=trust.Directory({}),
                         packet_version=local, random=lambda: 101, jitter=lambda: 0)
-        proc = subprocess.Popen(["node", str(PEER), str(remote)], stdin=subprocess.PIPE,
-                                stdout=subprocess.PIPE, text=True)
-        self.addCleanup(proc.stdout.close)
-        self.addCleanup(proc.stdin.close)
-        self.addCleanup(proc.wait, timeout=5)
-        self.addCleanup(proc.terminate)
+        def spawn(boot):
+            child = subprocess.Popen(["node", str(PEER), str(remote), str(boot)],
+                                     stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+            self.addCleanup(child.stdout.close)
+            self.addCleanup(child.stdin.close)
+            self.addCleanup(child.wait, timeout=5)
+            self.addCleanup(child.terminate)
+            return child
+
+        proc = spawn(1)
 
         def exchange(**args):
             print(json.dumps(args), file=proc.stdin, flush=True)
@@ -63,6 +67,36 @@ class PeerTests(unittest.TestCase):
         self.assertEqual(len(link.learned), 160)
         for cls in CLASSES:
             self.assertEqual(len(router.fib[cls]), 160)
+        if restart:
+            delayed = exchange(count=161, revision=2)["packets"]
+            if local == 3:
+                deliver(delayed[:1], 1.031)
+                self.assertTrue(router.assembly["border"].pending)
+            queue.clear()
+            proc.terminate()
+            proc.wait(timeout=5)
+            proc = spawn(2)
+            deliver(exchange(start=True)["packets"], 1.032)
+            self.assertFalse(link.learned)
+            for cls in CLASSES:
+                self.assertFalse(router.fib[cls])
+            if local == 3:
+                self.assertFalse(router.assembly["border"].pending)
+            for i in range(4):
+                state = flush(1.055 + i * 0.001)
+            self.assertEqual(link.state, "FULL")
+            self.assertTrue(state["full"] and state["learned"])
+            self.assertEqual(link.peer_session, 9002)
+            rejected = router.stats["rejected"]
+            deliver(delayed, 1.065)
+            self.assertEqual(router.stats["rejected"] - rejected, len(delayed))
+            self.assertFalse(link.learned)
+            deliver(exchange(count=80, revision=1)["packets"], 1.07)
+            self.assertEqual(flush(1.071)["ack"], 1)
+            deliver([], 1.18)
+            for cls in CLASSES:
+                self.assertEqual(len(router.fib[cls]), 80)
+            return
         queue.clear()  # Deliberately lose the first acknowledgment.
         deliver(exchange(count=160, revision=1)["packets"], 1.04)
         self.assertEqual(flush(1.041)["ack"], 1)
@@ -78,3 +112,8 @@ class PeerTests(unittest.TestCase):
         for versions in ((2, 2), (3, 3), (2, 3), (3, 2)):
             with self.subTest(versions=versions):
                 self.exercise(*versions)
+
+    def test_remote_process_restart(self):
+        for version in (2, 3):
+            with self.subTest(version=version):
+                self.exercise(version, version, restart=True)

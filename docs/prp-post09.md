@@ -23,6 +23,8 @@ All 556,812 source–destination, class and snapshot checks matched the expected
 
 The [Node.js peer](../verification/prp_border_peer.mjs) uses its own binary encoder, decoder and session state. The [test driver](../tests/test_prp_border_peer.py) exchanges whole packets with the Python engine over pipes. Matching packet versions 2 and 3 reach FULL and mismatches stay down. The peer checks a Python-originated prefix, advertises 160 prefixes, repeats a snapshot after a deliberately dropped acknowledgment, withdraws the table and resends an older version. The Python engine must keep the routes withdrawn. The version 3 run delivers three segments in reverse order and checks that a partial table remains invisible.
 
+The restart test terminates the Node.js process with an active table and starts a fresh process with a higher boot number and a new session. The Python router removes the 160 learned routes in all three classes. With version 3 it also clears a partial snapshot. After the next HELLO exchange the test delivers packets retained from the earlier session, verifies their rejection and checks installation of 80 new routes. This tests a remote restart on the scripted link. It leaves local durable-state recovery and independent interoperability open.
+
 The peer has fixed laboratory identities. It implements a subset of border behavior, with a scripted retry. It does not run an internal link-state database, install kernel routes or provide independent external validation. The signed-LSP example checker remains separate.
 
 ## Research plan
@@ -31,7 +33,7 @@ The peer has fixed laboratory identities. It implements a subset of border behav
 | --- | --- | --- |
 | 1 | Reproduce the [exit measurements](prp-exit-lab.md) with aligned observation clocks. [First withdrawal trials](prp-exit-lab.md#route-withdrawal) keep the BGP session up but trigger the two sides differently; match the triggers and explain the remaining delay. | Archive raw attempts, local send errors, receive timestamps, confirmed failure times, negotiated timers and installed routes. Retain trials that fail to converge. Separate the influence of each wait from batching cost at larger prefix counts. |
 | 2 | Run the indivisible-flow comparison on a live IGP. | Apply identical traffic and measurement schedules to fixed costs, a saturation rule, external steering and PRP. Report excess volume, switching frequency, observation age and installation latency together. Reconcile the [proposed baseline contract](https://github.com/bariskapiyoldas/peaceful-routing-protocol/pull/14) with the published revision before adopting it. |
-| 3 | Extend interoperability and fault coverage. | Exchange signed LSPs with a separate peer. Test restart, expiry, withdrawal during internal repair, and prohibited exports. Obtain reproduction by an implementer outside the project using the published specification. |
+| 3 | Extend interoperability and fault coverage. | Exchange signed LSPs with a separate peer. Test local restart, expiry, withdrawal during internal repair, and prohibited exports. Obtain reproduction by an implementer outside the project using the published specification. |
 | 4 | Reassess publication after technical feedback. | Record open review questions, reproducible negative results and the specific knowledge contributed beyond existing techniques. If existing mechanisms suffice, publish the comparison and retain the laboratory vehicle. Revisit an Independent Stream request only with a defensible experimental contribution. |
 
 ## Reproduction
