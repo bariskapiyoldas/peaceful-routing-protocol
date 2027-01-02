@@ -1,0 +1,21 @@
+name: Pre-09 research checks
+on:
+  push:
+    branches: [research/pre09-live-baselines]
+  pull_request:
+    paths:
+      - 'research/pre09_*.py'
+      - 'tests/test_pre09_*.py'
+      - '.github/workflows/pre09-research.yml'
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate pre-09 research helpers
+        run: python -m unittest discover -s tests -p 'test_pre09_*.py' -v
+      - name: Confirm namespace harness is safe by default
+        run: python research/pre09_trial_runner.py --output /tmp/prp09-dryrun.json
