@@ -66,6 +66,20 @@ These results assume fixed membership, one decision, one outstanding request per
 
 All traffic uses IPv4 loopback on one host. Writers are test clients with fixed identities. Fault injection drops messages in the receiving application. These checks do not demonstrate distributed consensus, secure identity, hardware persistence or multi-host availability.
 
+## What if an ingress is wrong?
+
+The draft states that it does not protect against a compromised ingress. [This model](../verification/teas_false_report.py) measures how far a check at the shared resource helps. It adds to the two-ingress case a faulty East and an event in which an accepted installation starts to carry traffic. It enumerates 60 event orders. The budget is again 2,500,000 bytes and each allocation 1,500,000.
+
+| East | Trust both reports | Also watch traffic at the resource | Assume one report may be wrong |
+| --- | ---: | ---: | ---: |
+| Correct | 0 of 9 admissions overcommit | 0 of 9 | no admissions |
+| Reports no pending work | 11 of 20 | 3 of 12 | no admissions |
+| Accepts the old command after its promise | 9 of 9 | 5 of 5 | no admissions |
+
+The observer is idealized: it sees any traffic already being carried, without delay. In every case it misses, the installation had been accepted but carried nothing when the successor decided. Observing the resource therefore cannot replace an ingress that fences and reports correctly.
+
+Planning for one wrong report means charging that ingress its largest possible allocation, which assumes an enforced per-ingress limit. Here that leaves too little room for the new request, so the successor never admits. Tolerating the fault costs that much reserved capacity. The [tests](../tests/test_teas_false_report.py) check the counts. They are event orders, not probabilities, and no router was tested.
+
 ## What does a packet count establish?
 
 The [socket experiment](../verification/teas_queue.py) uses old and new UDP sockets. The sender offers old traffic first. The application reads the new packet, peeks at the old socket without consuming its first datagram, then reads the old socket. Each expected old sequence accounts for 1,000 payload bytes.
@@ -91,6 +105,7 @@ python3 -m unittest discover -s tests -p 'test_teas*.py' -v
 python3 -m verification.teas_cut
 python3 -m verification.teas_delay
 python3 -m verification.teas_retry
+python3 -m verification.teas_false_report
 python3 -m verification.teas_queue
 python3 draft/check_examples.py
 ```
